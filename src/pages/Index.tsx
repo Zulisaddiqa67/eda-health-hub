@@ -90,9 +90,9 @@ const Index = () => {
             <p className="text-sm font-semibold">Emergency Services</p>
             <p className="text-xs text-muted-foreground mt-0.5">One-tap access to Police, Ambulance & Fire Brigade</p>
           </div>
-          <button className="text-sm font-semibold text-destructive px-5 py-2.5 rounded-xl bg-destructive/10 hover:bg-destructive/20 transition-colors">
+          <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="text-sm font-semibold text-destructive px-5 py-2.5 rounded-xl bg-destructive/10 hover:bg-destructive/20 transition-colors">
             SOS
-          </button>
+          </motion.button>
         </motion.div>
 
         <div className="grid grid-cols-3 gap-6">
@@ -106,7 +106,7 @@ const Index = () => {
             </div>
             <div className="space-y-3">
               {onDutyPharmacies.map((p) => (
-                <div key={p.name} className="bg-card rounded-2xl p-4 shadow-card border border-border hover:shadow-elevated transition-shadow cursor-pointer">
+                <motion.div whileHover={{ scale: 1.02, y: -2 }} transition={{ type: "spring", stiffness: 300, damping: 20 }} key={p.name} className="bg-card rounded-2xl p-4 shadow-card border border-border hover:shadow-elevated transition-shadow cursor-pointer">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                       <Building2 size={18} className="text-primary" />
@@ -123,7 +123,7 @@ const Index = () => {
                     </div>
                     <span className="text-[11px] text-primary font-medium bg-primary/10 px-2.5 py-0.5 rounded-full">{p.distance}</span>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </motion.section>
@@ -136,7 +136,7 @@ const Index = () => {
             </div>
             <div className="space-y-3">
               {nearbyPharmacies.map((p) => (
-                <div key={p.name} className="bg-card rounded-2xl p-5 shadow-card border border-border flex items-center gap-4 hover:shadow-elevated transition-shadow cursor-pointer">
+                <motion.div whileHover={{ scale: 1.01, y: -2 }} transition={{ type: "spring", stiffness: 300, damping: 20 }} key={p.name} className="bg-card rounded-2xl p-5 shadow-card border border-border flex items-center gap-4 hover:shadow-elevated transition-shadow cursor-pointer">
                   <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                     <Building2 size={20} className="text-primary" />
                   </div>
