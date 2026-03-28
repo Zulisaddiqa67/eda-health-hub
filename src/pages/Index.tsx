@@ -163,7 +163,7 @@ const Index = () => {
                     <span className="text-sm text-primary font-semibold">{p.distance}</span>
                     <p className="text-[10px] text-muted-foreground mt-0.5">away</p>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </motion.section>
