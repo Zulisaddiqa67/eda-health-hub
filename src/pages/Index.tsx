@@ -41,7 +41,7 @@ const Index = () => {
         {/* Stats Row */}
         <div className="grid grid-cols-4 gap-4">
           {stats.map((s, i) => (
-            <motion.div key={s.label} custom={i} initial="hidden" animate="visible" variants={fadeUp} className="bg-card rounded-2xl p-5 shadow-card border border-border">
+            <motion.div key={s.label} custom={i} initial="hidden" animate="visible" variants={fadeUp} whileHover={{ scale: 1.03, y: -4 }} transition={{ type: "spring", stiffness: 300, damping: 20 }} className="bg-card rounded-2xl p-5 shadow-card border border-border hover:shadow-elevated cursor-pointer transition-shadow">
               <div className="flex items-center justify-between mb-3">
                 <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
                   <s.icon size={18} className="text-primary" />
