@@ -1,5 +1,6 @@
 import { Home, Building2, Package, Stethoscope, User, LogOut, Bell, Shield, ChevronDown } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 
 const navItems = [
   { icon: Home, label: "Home", path: "/" },
