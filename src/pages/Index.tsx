@@ -64,7 +64,10 @@ const Index = () => {
               initial="hidden"
               animate="visible"
               variants={fadeUp}
-              className={`${card.color} rounded-2xl p-6 flex items-center gap-4 shadow-card hover:shadow-elevated transition-all active:scale-[0.98] transform text-left`}
+              whileHover={{ scale: 1.03, y: -4 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 300, damping: 20 }}
+              className={`${card.color} rounded-2xl p-6 flex items-center gap-4 shadow-card hover:shadow-elevated transition-shadow text-left`}
             >
               <div className="w-14 h-14 rounded-2xl bg-background/20 flex items-center justify-center shrink-0">
                 <card.icon size={26} />
