@@ -82,7 +82,7 @@ const Index = () => {
         </div>
 
         {/* Emergency Banner */}
-        <motion.div custom={7} initial="hidden" animate="visible" variants={fadeUp} className="bg-destructive/8 border border-destructive/20 rounded-2xl p-5 flex items-center gap-4">
+        <motion.div custom={7} initial="hidden" animate="visible" variants={fadeUp} whileHover={{ scale: 1.01 }} className="bg-destructive/8 border border-destructive/20 rounded-2xl p-5 flex items-center gap-4 cursor-pointer transition-shadow hover:shadow-elevated">
           <div className="w-12 h-12 rounded-xl bg-destructive/15 flex items-center justify-center shrink-0">
             <AlertTriangle size={22} className="text-destructive" />
           </div>
