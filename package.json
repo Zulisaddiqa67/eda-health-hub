@@ -1,0 +1,11 @@
+{
+  "name": "eda-health-hub",
+  "version": "1.0.0",
+  "description": "Monorepo to run frontend and backend",
+  "scripts": {
+    "dev": "concurrently \"cd frontend && npm run dev\" \"cd backend && .\\mvnw.cmd spring-boot:run\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

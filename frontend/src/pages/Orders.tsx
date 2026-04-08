@@ -1,60 +1,43 @@
-import { useState } from "react";
-import { Package, Clock, CheckCircle2, Truck, MapPin, Phone, MessageCircle, Shield, Eye, ChevronRight } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Package, Clock, CheckCircle2, Truck, MapPin, Phone, MessageCircle, Shield, Eye, ChevronRight, Loader2, AlertCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 import AppLayout from "@/components/AppLayout";
+import { useAuth } from "@/context/AuthContext";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-type OrderStatus = "confirmed" | "preparing" | "in_delivery" | "delivered";
+type OrderStatus = "CREATED" | "VALIDATED" | "PREPARING" | "READY" | "PICKED_UP" | "DELIVERED";
 
-interface Order {
-  id: string;
-  status: OrderStatus;
-  pharmacy: string;
-  items: { name: string; qty: number }[];
-  total: string;
-  date: string;
-  rider?: string;
-  riderPhone?: string;
-  otp?: string;
-  estimatedTime?: string;
-  address: string;
+interface OrderItem {
+  medicineId: number;
+  medicineName?: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
 }
 
-const mockOrders: Order[] = [
-  {
-    id: "ORD-2401", status: "in_delivery", pharmacy: "Pharmacie Centrale",
-    items: [{ name: "Paracetamol 500mg", qty: 2 }, { name: "Amoxicilline 1g", qty: 1 }],
-    total: "4,500 FCFA", date: "Today, 14:32", rider: "Kouadio Yves", riderPhone: "+225 07 11 22 33",
-    otp: "4821", estimatedTime: "12 min", address: "Cocody Angré, Star 8"
-  },
-  {
-    id: "ORD-2398", status: "preparing", pharmacy: "Pharmacie Soleil",
-    items: [{ name: "Oméprazole 20mg", qty: 1 }], total: "3,500 FCFA", date: "Today, 13:15",
-    estimatedTime: "25 min", address: "Cocody Angré, Star 8"
-  },
-  {
-    id: "ORD-2395", status: "confirmed", pharmacy: "Pharmacie du Port",
-    items: [{ name: "Vitamine C 500mg", qty: 3 }], total: "2,700 FCFA", date: "Today, 11:48",
-    estimatedTime: "40 min", address: "Cocody Angré, Star 8"
-  },
-  {
-    id: "ORD-2390", status: "delivered", pharmacy: "Pharmacie Sainte-Anne",
-    items: [{ name: "Doliprane 1000mg", qty: 1 }, { name: "Ibuprofène 400mg", qty: 2 }],
-    total: "3,500 FCFA", date: "Yesterday, 16:20", address: "Cocody Angré, Star 8"
-  },
-  {
-    id: "ORD-2385", status: "delivered", pharmacy: "Pharmacie Centrale",
-    items: [{ name: "Amoxicilline 1g", qty: 1 }], total: "2,500 FCFA", date: "Mar 25, 09:10", address: "Cocody Angré, Star 8"
-  },
-];
+interface Order {
+  id: number;
+  status: OrderStatus;
+  pharmacyId: number;
+  pharmacyName?: string;
+  items: OrderItem[];
+  totalAmount: number;
+  createdAt: string;
+  otpCode?: string;
+  address?: string; // We'll mock this for now
+}
 
-const statusConfig: Record<OrderStatus, { label: string; icon: typeof Package; color: string; bg: string }> = {
-  confirmed: { label: "Confirmed", icon: CheckCircle2, color: "text-info", bg: "bg-info/10" },
-  preparing: { label: "Preparing", icon: Clock, color: "text-warning", bg: "bg-warning/10" },
-  in_delivery: { label: "In Delivery", icon: Truck, color: "text-primary", bg: "bg-primary/10" },
-  delivered: { label: "Delivered", icon: CheckCircle2, color: "text-success", bg: "bg-success/10" },
+const statusConfig: Record<OrderStatus, { label: string; icon: any; color: string; bg: string }> = {
+  CREATED: { label: "Confirmed", icon: CheckCircle2, color: "text-info", bg: "bg-info/10" },
+  VALIDATED: { label: "Validated", icon: CheckCircle2, color: "text-info", bg: "bg-info/10" },
+  PREPARING: { label: "Preparing", icon: Clock, color: "text-warning", bg: "bg-warning/10" },
+  READY: { label: "Ready", icon: Package, color: "text-success", bg: "bg-success/10" },
+  PICKED_UP: { label: "In Delivery", icon: Truck, color: "text-primary", bg: "bg-primary/10" },
+  DELIVERED: { label: "Delivered", icon: CheckCircle2, color: "text-success", bg: "bg-success/10" },
 };
 
-const timelineSteps: OrderStatus[] = ["confirmed", "preparing", "in_delivery", "delivered"];
+const timelineSteps: OrderStatus[] = ["CREATED", "PREPARING", "PICKED_UP", "DELIVERED"];
 
 const fadeUp = {
   hidden: { opacity: 0, y: 14 },
@@ -62,14 +45,45 @@ const fadeUp = {
 };
 
 const Orders = () => {
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(mockOrders[0]);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [tab, setTab] = useState<"active" | "history">("active");
+  const { token, user } = useAuth();
 
-  const activeOrders = mockOrders.filter((o) => o.status !== "delivered");
-  const historyOrders = mockOrders.filter((o) => o.status === "delivered");
+  const { data: orders = [], isLoading, error } = useQuery<Order[]>({
+    queryKey: ["orders", tab],
+    queryFn: async () => {
+      const res = await fetch("/api/v1/orders", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error("Failed to fetch orders");
+      const data = await res.json();
+      
+      // Filter based on tab
+      const mapped = data.map((o: any) => ({
+        ...o,
+        pharmacyName: "Pharmacie EDAH", // Mocked for now
+        address: "Cocody Angré, Star 8", // Mocked for now
+      }));
+
+      return mapped;
+    },
+    enabled: !!token,
+  });
+
+  const activeOrders = orders.filter((o) => o.status !== "DELIVERED");
+  const historyOrders = orders.filter((o) => o.status === "DELIVERED");
   const displayOrders = tab === "active" ? activeOrders : historyOrders;
 
-  const getStepIndex = (status: OrderStatus) => timelineSteps.indexOf(status);
+  useEffect(() => {
+    if (displayOrders.length > 0 && !selectedOrder) {
+      setSelectedOrder(displayOrders[0]);
+    }
+  }, [displayOrders, selectedOrder]);
+
+  const getStepIndex = (status: OrderStatus) => {
+    const idx = timelineSteps.indexOf(status);
+    return idx === -1 ? 0 : idx;
+  };
 
   return (
     <AppLayout title="My Orders" subtitle="Track and manage your deliveries">
@@ -79,7 +93,10 @@ const Orders = () => {
           {(["active", "history"] as const).map((t) => (
             <button
               key={t}
-              onClick={() => { setTab(t); setSelectedOrder(t === "active" ? activeOrders[0] : historyOrders[0]); }}
+              onClick={() => { 
+                setTab(t); 
+                setSelectedOrder(null); 
+              }}
               className={`px-5 py-2 rounded-lg text-sm font-medium transition-all capitalize ${
                 tab === t ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground"
               }`}
@@ -89,11 +106,29 @@ const Orders = () => {
           ))}
         </div>
 
-        <div className="grid grid-cols-5 gap-6">
+        {error && (
+          <Alert variant="destructive" className="mb-6">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>Could not load orders. Please try again later.</AlertDescription>
+          </Alert>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
           {/* Order List */}
-          <div className="col-span-2 space-y-3">
-            {displayOrders.map((order, i) => {
-              const cfg = statusConfig[order.status];
+          <div className="lg:col-span-2 space-y-3">
+            {isLoading ? (
+              <div className="flex flex-col items-center justify-center p-12 bg-card rounded-2xl border border-dashed text-muted-foreground">
+                <Loader2 className="h-8 w-8 animate-spin mb-2" />
+                <p>Loading orders...</p>
+              </div>
+            ) : displayOrders.length === 0 ? (
+              <div className="flex flex-col items-center justify-center p-12 bg-card rounded-2xl border border-dashed text-muted-foreground text-center">
+                <Package className="h-10 w-10 mb-2 opacity-20" />
+                <p>No {tab} orders found.</p>
+              </div>
+            ) : displayOrders.map((order, i) => {
+              const cfg = statusConfig[order.status] || statusConfig.CREATED;
               const isSelected = selectedOrder?.id === order.id;
               return (
                 <motion.div
@@ -108,18 +143,20 @@ const Orders = () => {
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-primary">{order.id}</span>
+                    <span className="text-xs font-bold text-primary">ORD-{order.id}</span>
                     <span className={`flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.color}`}>
                       <cfg.icon size={10} /> {cfg.label}
                     </span>
                   </div>
-                  <p className="text-sm font-semibold">{order.pharmacy}</p>
+                  <p className="text-sm font-semibold">{order.pharmacyName}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {order.items.map((item) => `${item.qty}x ${item.name}`).join(", ")}
+                    {order.items?.map((item) => `${item.quantity}x ${item.medicineName || "Medicine"}`).join(", ")}
                   </p>
                   <div className="flex items-center justify-between mt-3 pt-2 border-t border-border">
-                    <span className="text-sm font-bold">{order.total}</span>
-                    <span className="text-[10px] text-muted-foreground">{order.date}</span>
+                    <span className="text-sm font-bold">{order.totalAmount.toLocaleString()} FCFA</span>
+                    <span className="text-[10px] text-muted-foreground">
+                      {new Date(order.createdAt).toLocaleDateString()}
+                    </span>
                   </div>
                 </motion.div>
               );
@@ -127,9 +164,9 @@ const Orders = () => {
           </div>
 
           {/* Order Detail */}
-          <div className="col-span-3">
+          <div className="lg:col-span-3">
             <AnimatePresence mode="wait">
-              {selectedOrder && (
+              {selectedOrder ? (
                 <motion.div
                   key={selectedOrder.id}
                   initial={{ opacity: 0, x: 20 }}
@@ -140,9 +177,9 @@ const Orders = () => {
                   {/* Header */}
                   <div className="p-6 border-b border-border">
                     <div className="flex items-center justify-between mb-1">
-                      <h2 className="font-display text-lg font-bold">{selectedOrder.id}</h2>
+                      <h2 className="font-display text-lg font-bold">ORD-{selectedOrder.id}</h2>
                       {(() => {
-                        const cfg = statusConfig[selectedOrder.status];
+                        const cfg = statusConfig[selectedOrder.status] || statusConfig.CREATED;
                         return (
                           <span className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full ${cfg.bg} ${cfg.color}`}>
                             <cfg.icon size={14} /> {cfg.label}
@@ -150,19 +187,21 @@ const Orders = () => {
                         );
                       })()}
                     </div>
-                    <p className="text-sm text-muted-foreground">{selectedOrder.pharmacy} • {selectedOrder.date}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {selectedOrder.pharmacyName} • {new Date(selectedOrder.createdAt).toLocaleString()}
+                    </p>
                   </div>
 
                   {/* Timeline */}
                   <div className="px-6 py-5">
-                    <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center justify-between mb-8 overflow-x-auto pb-2 px-1">
                       {timelineSteps.map((step, i) => {
                         const cfg = statusConfig[step];
                         const currentIdx = getStepIndex(selectedOrder.status);
                         const isPast = i <= currentIdx;
                         const isCurrent = i === currentIdx;
                         return (
-                          <div key={step} className="flex items-center flex-1">
+                          <div key={step} className="flex items-center flex-1 min-w-[70px]">
                             <div className="flex flex-col items-center">
                               <div className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
                                 isCurrent ? "bg-primary text-primary-foreground shadow-card scale-110" :
@@ -170,12 +209,12 @@ const Orders = () => {
                               }`}>
                                 <cfg.icon size={16} />
                               </div>
-                              <span className={`text-[10px] mt-1.5 font-medium ${isPast ? "text-foreground" : "text-muted-foreground"}`}>
+                              <span className={`text-[9px] mt-1.5 font-medium whitespace-nowrap ${isPast ? "text-foreground" : "text-muted-foreground"}`}>
                                 {cfg.label}
                               </span>
                             </div>
                             {i < timelineSteps.length - 1 && (
-                              <div className={`flex-1 h-0.5 mx-2 rounded-full mt-[-18px] ${
+                              <div className={`flex-1 h-0.5 mx-2 rounded-full mt-[-18px] min-w-[30px] ${
                                 i < currentIdx ? "bg-primary" : "bg-border"
                               }`} />
                             )}
@@ -184,19 +223,12 @@ const Orders = () => {
                       })}
                     </div>
 
-                    {selectedOrder.estimatedTime && selectedOrder.status !== "delivered" && (
-                      <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 mb-5 text-center">
-                        <p className="text-xs text-muted-foreground">Estimated delivery</p>
-                        <p className="text-xl font-display font-bold text-primary mt-0.5">{selectedOrder.estimatedTime}</p>
-                      </div>
-                    )}
-
                     {/* OTP */}
-                    {selectedOrder.otp && selectedOrder.status === "in_delivery" && (
+                    {selectedOrder.otpCode && selectedOrder.status === "PICKED_UP" && (
                       <div className="bg-card border-2 border-dashed border-primary/30 rounded-2xl p-5 mb-5 text-center">
                         <Shield size={20} className="mx-auto text-primary mb-2" />
                         <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Delivery Verification Code</p>
-                        <p className="text-3xl font-display font-bold text-primary tracking-[0.4em] mt-2">{selectedOrder.otp}</p>
+                        <p className="text-3xl font-display font-bold text-primary tracking-[0.4em] mt-2">{selectedOrder.otpCode}</p>
                         <p className="text-[10px] text-muted-foreground mt-2">Share this code with the rider to confirm delivery</p>
                       </div>
                     )}
@@ -204,10 +236,10 @@ const Orders = () => {
                     {/* Items */}
                     <div className="space-y-2 mb-5">
                       <h3 className="text-sm font-semibold mb-2">Order Items</h3>
-                      {selectedOrder.items.map((item) => (
-                        <div key={item.name} className="flex items-center justify-between bg-muted rounded-xl px-4 py-3">
-                          <span className="text-sm">{item.name}</span>
-                          <span className="text-sm font-medium text-muted-foreground">x{item.qty}</span>
+                      {selectedOrder.items?.map((item, idx) => (
+                        <div key={idx} className="flex items-center justify-between bg-muted rounded-xl px-4 py-3">
+                          <span className="text-sm">{item.medicineName || `Medicine #${item.medicineId}`}</span>
+                          <span className="text-sm font-medium text-muted-foreground">x{item.quantity}</span>
                         </div>
                       ))}
                     </div>
@@ -221,32 +253,17 @@ const Orders = () => {
                       </div>
                     </div>
 
-                    {/* Rider / Communication */}
-                    {selectedOrder.rider && (
-                      <div className="flex items-center gap-3 bg-card border border-border rounded-xl p-4">
-                        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                          <Truck size={18} className="text-primary" />
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-sm font-semibold">{selectedOrder.rider}</p>
-                          <p className="text-[10px] text-muted-foreground">Your delivery rider</p>
-                        </div>
-                        <button className="p-2.5 rounded-xl bg-primary/10 hover:bg-primary/20 transition-colors">
-                          <Phone size={16} className="text-primary" />
-                        </button>
-                        <button className="p-2.5 rounded-xl bg-muted hover:bg-muted/80 transition-colors">
-                          <MessageCircle size={16} className="text-muted-foreground" />
-                        </button>
-                      </div>
-                    )}
-
                     {/* Total */}
                     <div className="flex items-center justify-between mt-5 pt-4 border-t border-border">
                       <span className="text-sm text-muted-foreground">Total</span>
-                      <span className="text-xl font-display font-bold">{selectedOrder.total}</span>
+                      <span className="text-xl font-display font-bold">{selectedOrder.totalAmount.toLocaleString()} FCFA</span>
                     </div>
                   </div>
                 </motion.div>
+              ) : (
+                <div className="flex h-full items-center justify-center p-12 bg-card/50 rounded-2xl border border-dashed border-border text-muted-foreground">
+                  <p>Select an order to view details</p>
+                </div>
               )}
             </AnimatePresence>
           </div>
