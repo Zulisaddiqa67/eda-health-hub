@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Monorepo to run frontend and backend",
   "scripts": {
-    "dev": "npm --prefix frontend run dev",
-    "build": "npm --prefix frontend run build",
-    "build:dev": "npm --prefix frontend run build:dev"
+    "dev": "cd frontend && npx vite",
+    "build": "cd frontend && npx vite build",
+    "build:dev": "cd frontend && npx vite build --mode development"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
