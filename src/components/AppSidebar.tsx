@@ -1,5 +1,6 @@
 import { Home, Building2, Package, Stethoscope, User, LogOut, Bell, Shield, ChevronDown } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 
 const navItems = [
   { icon: Home, label: "Home", path: "/" },
@@ -33,10 +34,13 @@ const AppSidebar = () => {
         {navItems.map((item) => {
           const isActive = location.pathname === item.path;
           return (
-            <button
+            <motion.button
               key={item.path}
               onClick={() => navigate(item.path)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+              whileHover={{ x: 4 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                 isActive
                   ? "bg-primary text-primary-foreground shadow-card"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -44,7 +48,7 @@ const AppSidebar = () => {
             >
               <item.icon size={20} strokeWidth={isActive ? 2.2 : 1.8} />
               {item.label}
-            </button>
+            </motion.button>
           );
         })}
       </nav>
