@@ -3,9 +3,11 @@
   "version": "1.0.0",
   "description": "Monorepo to run frontend and backend",
   "scripts": {
-    "dev": "cd frontend && npx vite",
-    "build": "cd frontend && npx vite build",
-    "build:dev": "cd frontend && npx vite build --mode development"
+    "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "frontend": "npm run dev --prefix frontend",
+    "backend": "mvnw.cmd -pl backend spring-boot:run",
+    "build": "npm run build --prefix frontend",
+    "build:dev": "npm run build:dev --prefix frontend"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"

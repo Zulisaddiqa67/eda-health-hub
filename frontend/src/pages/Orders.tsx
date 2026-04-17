@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Package, Clock, CheckCircle2, Truck, MapPin, Phone, MessageCircle, Shield, Eye, ChevronRight, Loader2, AlertCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useQuery } from "@tanstack/react-query";
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/context/AuthContext";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -44,31 +43,56 @@ const fadeUp = {
   visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.05, duration: 0.3 } }),
 };
 
+const mockOrders: Order[] = [
+  {
+    id: 1001,
+    status: "PICKED_UP",
+    pharmacyId: 1,
+    pharmacyName: "Health Pharmacy",
+    items: [
+      { medicineId: 1, medicineName: "Doliprane 1000mg", quantity: 2, unitPrice: 1500, totalPrice: 3000 },
+      { medicineId: 3, medicineName: "Vitamin C Upsa", quantity: 1, unitPrice: 1200, totalPrice: 1200 }
+    ],
+    totalAmount: 5200,
+    createdAt: new Date().toISOString(),
+    otpCode: "8472",
+    address: "Rue du Commerce, Plateau, Abidjan"
+  },
+  {
+    id: 1002,
+    status: "DELIVERED",
+    pharmacyId: 2,
+    pharmacyName: "Star Pharmacy",
+    items: [
+      { medicineId: 4, medicineName: "Ventolin Inhaler", quantity: 1, unitPrice: 4500, totalPrice: 4500 }
+    ],
+    totalAmount: 5500,
+    createdAt: new Date(Date.now() - 86400000).toISOString(),
+    address: "Boulevard VGE, Marcory"
+  },
+  {
+    id: 1003,
+    status: "PREPARING",
+    pharmacyId: 5,
+    pharmacyName: "North Pharmacy",
+    items: [
+      { medicineId: 2, medicineName: "Amoxicillin 500mg", quantity: 1, unitPrice: 2500, totalPrice: 2500 },
+      { medicineId: 5, medicineName: "Ibuprofen 400mg", quantity: 2, unitPrice: 1800, totalPrice: 3600 }
+    ],
+    totalAmount: 7100,
+    createdAt: new Date(Date.now() - 3600000).toISOString(),
+    address: "Cocody Centre"
+  }
+];
+
 const Orders = () => {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [tab, setTab] = useState<"active" | "history">("active");
   const { token, user } = useAuth();
 
-  const { data: orders = [], isLoading, error } = useQuery<Order[]>({
-    queryKey: ["orders", tab],
-    queryFn: async () => {
-      const res = await fetch("/api/v1/orders", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error("Failed to fetch orders");
-      const data = await res.json();
-      
-      // Filter based on tab
-      const mapped = data.map((o: any) => ({
-        ...o,
-        pharmacyName: "Pharmacie EDAH", // Mocked for now
-        address: "Cocody Angré, Star 8", // Mocked for now
-      }));
-
-      return mapped;
-    },
-    enabled: !!token,
-  });
+  const orders = mockOrders;
+  const isLoading = false;
+  const error = null;
 
   const activeOrders = orders.filter((o) => o.status !== "DELIVERED");
   const historyOrders = orders.filter((o) => o.status === "DELIVERED");
@@ -87,7 +111,7 @@ const Orders = () => {
 
   return (
     <AppLayout title="My Orders" subtitle="Track and manage your deliveries">
-      <div className="max-w-6xl">
+      <div className="w-full">
         {/* Tabs */}
         <div className="flex items-center gap-1 bg-muted rounded-xl p-1 w-fit mb-6">
           {(["active", "history"] as const).map((t) => (

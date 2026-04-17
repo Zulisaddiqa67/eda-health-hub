@@ -1,0 +1,155 @@
+[33mcommit e0dd2e7032bd4bd71b1c03377006d681c12b232a[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: umerfarooqQC <umer.farooq1123@gmail.com>
+Date:   Wed Apr 8 14:55:10 2026 +0500
+
+    cleanup ignored files
+
+[33mcommit 3fc52ba648f75666c60f7a781479f3e38433c35c[m
+Author: umerfarooqQC <umer.farooq1123@gmail.com>
+Date:   Wed Apr 8 14:54:20 2026 +0500
+
+    cleanup ignored files
+
+[33mcommit 1029a33a040cd716158fd59ede1937eab993a2c3[m
+Merge: dddee07 43a3ea5
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 18:55:44 2026 +0000
+
+    Add hover animations to UI
+    
+    Implemented hover and subtle motion effects across widgets, cards, buttons, and sidebar in Index.tsx and AppSidebar.tsx. Updated motion variants to include scale, y-offset, and shadow transitions for improved interactivity on desktop.
+    
+    X-Lovable-Edit-ID: edt-66ff7a30-e277-40e0-8d59-ff1c240cb271
+    Co-authored-by: umerfarooqQC <17195326+umerfarooqQC@users.noreply.github.com>
+
+[33mcommit 43a3ea5b68abefaf01c48852b934fc80bcb68980[m
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 18:55:36 2026 +0000
+
+    Hover animations added
+    
+    Co-authored-by: umerfarooqQC <17195326+umerfarooqQC@users.noreply.github.com>
+
+[33mcommit 93164afd20d03cfe6cc334222c0ccf23e0c5df92[m
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 18:55:29 2026 +0000
+
+    Add hover animations
+    
+    Co-authored-by: umerfarooqQC <17195326+umerfarooqQC@users.noreply.github.com>
+
+[33mcommit 58e9c6bca6b1c2891e7c04a52ba93e08d789d487[m
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 18:55:23 2026 +0000
+
+    Add hover animations
+    
+    Co-authored-by: umerfarooqQC <17195326+umerfarooqQC@users.noreply.github.com>
+
+[33mcommit 1ee6dd4570c561cd210a9a0b6683bcaaa17ada4d[m
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 18:55:16 2026 +0000
+
+    Add hover animation to widgets
+    
+    Co-authored-by: umerfarooqQC <17195326+umerfarooqQC@users.noreply.github.com>
+
+[33mcommit cbf0775d1725131726dce973a70e821bdefee0d1[m
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 18:55:01 2026 +0000
+
+    Add hover animations to widgets
+    
+    Co-authored-by: umerfarooqQC <17195326+umerfarooqQC@users.noreply.github.com>
+
+[33mcommit ed3d10f7bcf258768189eb43f9ecaebf95f42bad[m
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 18:54:56 2026 +0000
+
+    Add hover animations to widgets
+    
+    Co-authored-by: umerfarooqQC <17195326+umerfarooqQC@users.noreply.github.com>
+
+[33mcommit 26a91b29232a75f3561b788416cecac9e899f6c1[m
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 18:54:46 2026 +0000
+
+    Changes
+    
+    Co-authored-by: umerfarooqQC <17195326+umerfarooqQC@users.noreply.github.com>
+
+[33mcommit dddee07002ec5fa6e7749dacc65e14c008128c6d[m
+Merge: 6c620fc 4ec3397
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 17:25:36 2026 +0000
+
+    Adjust corner radius curvature
+    
+    Adjusted UI radii to be less rounded by decreasing CSS variable and Tailwind radii:
+    - Reduced base radius to 0.5rem
+    - Updated border radius scale (2xl/3xl) to smaller rounded values for squarer corners
+    
+    X-Lovable-Edit-ID: edt-1373b82b-facd-4b29-8973-46518c26890d
+
+[33mcommit 4ec3397552e7532064c7d4233aee7f6b27af653e[m
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 17:25:29 2026 +0000
+
+    Changes
+
+[33mcommit 6c620fc4d57f1315734e2116430ca2cacc0b6a4d[m
+Merge: 9de9aab 0cc0727
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 17:24:10 2026 +0000
+
+    Migrate to web layout with sidebar
+    
+    Replace mobile bottom nav with a web-friendly sidebar, add full web pages: Pharmacies, Orders, Consult, Profile, and adjust AppLayout/AppSidebar to support desktop layout and web UI.
+    
+    X-Lovable-Edit-ID: edt-dd127b56-b9c8-4a44-b3b6-5b7489f871b8
+
+[33mcommit 0cc0727a41edf6b32144bd8d2feb3cfcb5efcb80[m
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 17:23:35 2026 +0000
+
+    Web layout with sidebar
+
+[33mcommit 9de9aab470f6a74915e7a4499aeab2c163d08761[m
+Merge: 1bc8809 9e4bb32
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 17:14:57 2026 +0000
+
+    Implement initial UI scaffolding
+    
+    Set up design system scaffolding and core client/pharmacy dashboards:
+    - Added design tokens and Tailwind config
+    - Implemented BottomNav and FloatingSpinner components
+    - Built Client Home (Index) page with header, search, action cards, on-duty/nearby lists
+    - Implemented PharmacyDashboard with order columns, inventory, and modal for prescription/OTP
+    - Wired basic routes and scaffolding for future Telemedicine/admin dashboards
+    
+    X-Lovable-Edit-ID: edt-8dff449b-1204-4e8f-a807-4ec8b8faf2b5
+
+[33mcommit 9e4bb32e1347b719d60e0fe9df6241c0701adaf5[m
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 17:14:20 2026 +0000
+
+    Update lockfile and deps
+
+[33mcommit b5e4579f636851ac1b8daed39bf74596f428c29c[m
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 17:11:58 2026 +0000
+
+    Update Bun lockfile and deps
+
+[33mcommit 08778cc6fb4fd611b6f4bedce1d0d78509255679[m
+Author: gpt-engineer-app[bot] <159125892+gpt-engineer-app[bot]@users.noreply.github.com>
+Date:   Sat Mar 28 17:11:41 2026 +0000
+
+    Work in progress
+
+[33mcommit 1bc8809146a69d1b07fbc624cbe0d1cf40f401e5[m
+Author: Lovable <noreply@lovable.dev>
+Date:   Wed Jan 1 00:00:00 2025 +0000
+
+    template: vite_react_shadcn_ts_2026-03-20

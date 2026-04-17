@@ -62,6 +62,18 @@
     --font-body: 'DM Sans', system-ui, sans-serif;
   }
 
+  /* Doctor Portal Premium Overrides (Indigo/Blue) */
+  .doctor-portal {
+    --primary: 230 85% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 230 25% 96%;
+    --secondary-foreground: 230 60% 25%;
+    --accent: 250 90% 65%;
+    --accent-foreground: 0 0% 100%;
+    --ring: 230 85% 55%;
+    --sidebar-primary: 230 85% 55%;
+  }
+
   .dark {
     --background: 220 20% 7%;
     --foreground: 210 20% 95%;
@@ -118,5 +130,42 @@
   }
   .shadow-elevated {
     box-shadow: var(--shadow-elevated);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Premium Glassmorphism & Depth */
+  .glass {
+    @apply bg-white/70 backdrop-blur-md border border-white/20;
+  }
+  .glass-dark {
+    @apply bg-slate-900/70 backdrop-blur-md border border-white/10;
+  }
+  .glass-indigo {
+    @apply bg-indigo-500/10 backdrop-blur-md border border-indigo-500/20;
+  }
+  
+  .glow-primary {
+    box-shadow: 0 0 20px -5px hsl(var(--primary) / 0.3);
+  }
+  
+  .depth-1 {
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  }
+  .depth-2 {
+    @apply shadow-soft;
+  }
+  .depth-3 {
+    @apply shadow-elevated;
+  }
+  
+  .text-glow {
+    text-shadow: 0 0 10px hsl(var(--primary) / 0.2);
   }
 }

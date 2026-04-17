@@ -35,10 +35,10 @@ const fadeUp = {
 const Profile = () => {
   return (
     <AppLayout title="Profile" subtitle="Manage your account and preferences">
-      <div className="max-w-5xl">
-        <div className="grid grid-cols-3 gap-6">
+      <div className="w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column */}
-          <div className="col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-6">
             {/* Profile Card */}
             <motion.div initial="hidden" animate="visible" custom={0} variants={fadeUp} className="bg-card rounded-2xl p-6 shadow-card border border-border">
               <div className="flex items-start gap-5">

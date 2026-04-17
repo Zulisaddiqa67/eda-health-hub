@@ -1,7 +1,9 @@
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import AppSidebar from "./AppSidebar";
-import FloatingSpinner from "./FloatingSpinner";
-import { Bell, Search } from "lucide-react";
+import { Bell, Search, ShoppingCart } from "lucide-react";
+import UnifiedCart from "./UnifiedCart";
+import BottomNav from "./BottomNav";
+import { useCart } from "@/context/CartContext";
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -11,26 +13,57 @@ interface AppLayoutProps {
 }
 
 const AppLayout = ({ children, title, subtitle, headerActions }: AppLayoutProps) => {
+  const [showCart, setShowCart] = useState(false);
+  const { cartItems, setCartItems } = useCart();
+
+  const handleSearchClick = () => {
+    setCartItems([
+      { id: 1, name: "Doliprane 1000mg", format: "Box of 8 tablets", price: 1500, pharmacyId: 1, pharmacyName: "Pharma Santé", distance: "1.2 km", quantity: 1, requiresPrescription: false },
+      { id: 2, name: "Amoxicillin 500mg", format: "Box of 12 capsules", price: 2500, pharmacyId: 1, pharmacyName: "Pharma Santé", distance: "1.2 km", quantity: 1, requiresPrescription: true },
+      { id: 3, name: "Vitamin C Upsa", format: "Effervescent tubes", price: 1200, pharmacyId: 1, pharmacyName: "Pharma Santé", distance: "1.2 km", quantity: 1, requiresPrescription: false },
+      { id: 4, name: "Ventolin Inhaler", format: "100mcg - 200 doses", price: 4500, pharmacyId: 2, pharmacyName: "Etoile Pharmacy", distance: "2.5 km", quantity: 1, requiresPrescription: true }
+    ]);
+    setShowCart(true);
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <AppSidebar />
-      <div className="ml-64">
+      <div className="md:ml-64 pb-20 md:pb-0">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-card/80 backdrop-blur-xl border-b border-border px-8 py-4">
+        <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-border px-6 md:px-8 py-3 md:py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="font-display text-xl font-bold">{title}</h1>
-              {subtitle && <p className="text-sm text-muted-foreground mt-0.5">{subtitle}</p>}
+              <div className="md:hidden flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shrink-0">
+                  <span className="text-primary-foreground font-display font-bold text-[10px]">EP</span>
+                </div>
+                <span className="font-display font-bold text-base tracking-tight text-foreground">EDAH-PHARMA</span>
+              </div>
+              <div className="hidden md:block">
+                <h1 className="font-display text-xl font-bold">{title}</h1>
+                {subtitle && <p className="text-sm text-muted-foreground mt-0.5">{subtitle}</p>}
+              </div>
             </div>
             <div className="flex items-center gap-3">
               {headerActions}
-              <div className="relative">
+              <div className="relative hidden md:block">
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
                   placeholder="Search..."
-                  className="h-10 pl-9 pr-4 rounded-xl bg-muted border-0 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 w-64 transition-shadow"
+                  onClick={handleSearchClick}
+                  className="h-10 pl-9 pr-4 rounded-xl bg-muted border-0 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 w-64 transition-shadow cursor-default"
+                  readOnly
                 />
               </div>
+              <button onClick={() => setShowCart(true)} className="relative p-2.5 rounded-xl bg-muted hover:bg-muted/80 transition-colors">
+                <ShoppingCart size={18} className="text-muted-foreground" />
+                {cartItems.length > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-primary text-primary-foreground rounded-full text-[9px] font-bold flex items-center justify-center">
+                    {cartItems.reduce((acc, item) => acc + item.quantity, 0)}
+                  </span>
+                )}
+              </button>
               <button className="relative p-2.5 rounded-xl bg-muted hover:bg-muted/80 transition-colors">
                 <Bell size={18} className="text-muted-foreground" />
                 <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-destructive text-destructive-foreground rounded-full text-[9px] font-bold flex items-center justify-center">2</span>
@@ -38,11 +71,11 @@ const AppLayout = ({ children, title, subtitle, headerActions }: AppLayoutProps)
             </div>
           </div>
         </header>
-        <main className="p-8">
-          {children}
+        <main className="px-4 py-6 md:p-8">
+          {showCart ? <UnifiedCart onBack={() => setShowCart(false)} /> : children}
         </main>
+        <BottomNav />
       </div>
-      <FloatingSpinner />
     </div>
   );
 };
