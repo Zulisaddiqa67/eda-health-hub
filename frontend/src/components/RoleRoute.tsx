@@ -7,18 +7,16 @@ interface RoleRouteProps {
 }
 
 const RoleRoute: React.FC<RoleRouteProps> = ({ allowedRoles }) => {
-  const { user, isAuthenticated } = useAuth();
+  // Bypassing role-based security for testing as requested
+  // const { user, isAuthenticated } = useAuth();
 
-  // Bypassing Auth & Role checks for development purposes
-  /*
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
+  // if (!isAuthenticated) {
+  //   return <Navigate to="/login" replace />;
+  // }
 
-  if (!user || !allowedRoles.includes(user.role)) {
-    return <Navigate to="/unauthorized" replace />;
-  }
-  */
+  // if (!user || !allowedRoles.includes(user.role)) {
+  //   return <Navigate to="/unauthorized" replace />;
+  // }
 
   return <Outlet />;
 };

@@ -18,6 +18,7 @@ import PharmacyOrderDetail from "./pages/PharmacyDashboard/OrderDetailView.tsx";
 import PharmacyInventory from "./pages/PharmacyDashboard/Inventory.tsx";
 import PharmacyMedicineView from "./pages/PharmacyDashboard/MedicineProductFullView.tsx";
 import PharmacyReports from "./pages/PharmacyDashboard/Reports.tsx";
+import PharmacySettings from "./pages/PharmacyDashboard/Settings.tsx";
 import PharmacyLogin from "./pages/PharmacyDashboard/Login.tsx";
 import Login from "./pages/Login.tsx";
 import Register from "./pages/Register.tsx";
@@ -29,6 +30,9 @@ import OnboardingWizard from "./pages/DoctorPortal/OnboardingWizard.tsx";
 import DoctorDashboardLayout from "./pages/DoctorPortal/Dashboard/Layout.tsx";
 import DoctorOverview from "./pages/DoctorPortal/Dashboard/Overview.tsx";
 import DoctorSchedule from "./pages/DoctorPortal/Dashboard/Schedule.tsx";
+import DoctorPatients from "./pages/DoctorPortal/Dashboard/Patients.tsx";
+import DoctorNotifications from "./pages/DoctorPortal/Dashboard/Notifications.tsx";
+import DoctorSettings from "./pages/DoctorPortal/Dashboard/Settings.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 import RoleRoute from "./components/RoleRoute";
@@ -75,9 +79,9 @@ const App = () => (
                   <Route index element={<DoctorOverview />} />
                   <Route path="appointments" element={<DoctorOverview />} />
                   <Route path="schedule" element={<DoctorSchedule />} />
-                  <Route path="patients" element={<DoctorOverview />} />
-                  <Route path="notifications" element={<DoctorOverview />} />
-                  <Route path="settings" element={<DoctorOverview />} />
+                  <Route path="patients" element={<DoctorPatients />} />
+                  <Route path="notifications" element={<DoctorNotifications />} />
+                  <Route path="settings" element={<DoctorSettings />} />
                 </Route>
               </Route>
 
@@ -91,7 +95,7 @@ const App = () => (
                   <Route path="inventory/new" element={<PharmacyMedicineView />} />
                   <Route path="inventory/:id" element={<PharmacyMedicineView />} />
                   <Route path="reports" element={<PharmacyReports />} />
-                  <Route path="settings" element={<PharmacyOverview />} />
+                  <Route path="settings" element={<PharmacySettings />} />
                   <Route path="support" element={<PharmacyOverview />} />
                 </Route>
               </Route>

@@ -1,6 +1,9 @@
 package com.edahpharma.api.model;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -10,15 +13,13 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class OrderItem {
-
-    private Long id;
-    private Long orderId;
-    private Long medicineId;
+    private String orderItemId;
+    private String orderId;
+    private String orderItemType; // medcine, product
+    private String itemId;
     private Integer quantity;
+    private BigDecimal tax;
     private BigDecimal unitPrice;
     private BigDecimal totalPrice;
     private LocalDateTime createdAt;
-    
-    // For convenience when viewing the order, we might want to also fetch the medicine name
-    private String medicineName;
 }

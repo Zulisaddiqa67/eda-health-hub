@@ -5,7 +5,7 @@ import com.edahpharma.api.dto.order.OrderItemResponse;
 import com.edahpharma.api.dto.order.OrderRequest;
 import com.edahpharma.api.dto.order.OrderResponse;
 import com.edahpharma.api.entity.User;
-import com.edahpharma.api.entity.enums.OrderStatus;
+import com.edahpharma.api.entity.enums.*;
 import com.edahpharma.api.exception.ResourceNotFoundException;
 import com.edahpharma.api.model.Medicine;
 import com.edahpharma.api.model.Order;
@@ -20,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import java.util.stream.Collectors;
 
 @Service
@@ -36,36 +35,47 @@ public class OrderService {
         User client = userRepository.findByEmail(clientEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Client not found"));
 
-        // Get Pharmacy ID from request
-        Long pharmacyId = request.getPharmacyId();
-        
         List<OrderItem> items = new ArrayList<>();
-        BigDecimal totalAmount = BigDecimal.ZERO;
+        BigDecimal itemsPrice = BigDecimal.ZERO;
         
-        for (OrderItemRequest itemRequest : request.getItems()) {
-            Medicine medicine = medicineRepository.findById(itemRequest.getMedicineId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Medicine not found: " + itemRequest.getMedicineId()));
-            
-            // Generate snapshot of price
-            BigDecimal itemTotal = medicine.getPrice().multiply(new BigDecimal(itemRequest.getQuantity()));
-            totalAmount = totalAmount.add(itemTotal);
-            
-            OrderItem orderItem = OrderItem.builder()
-                    .medicineId(medicine.getId())
-                    .medicineName(medicine.getName())
-                    .quantity(itemRequest.getQuantity())
-                    .unitPrice(medicine.getPrice())
-                    .totalPrice(itemTotal)
-                    .build();
-            items.add(orderItem);
+        if (request.getItems() != null) {
+            for (OrderItemRequest itemRequest : request.getItems()) {
+                // Currently only medicine supported in this logic, could expand to Product later
+                Medicine medicine = medicineRepository.findById(itemRequest.getItemId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Item not found: " + itemRequest.getItemId()));
+                
+                BigDecimal itemTotal = medicine.getPrice().multiply(new BigDecimal(itemRequest.getQuantity()));
+                itemsPrice = itemsPrice.add(itemTotal);
+                
+                OrderItem orderItem = OrderItem.builder()
+                        .orderItemType(itemRequest.getOrderItemType() != null ? itemRequest.getOrderItemType() : "medcine")
+                        .itemId(medicine.getId())
+                        .quantity(itemRequest.getQuantity())
+                        .unitPrice(medicine.getPrice())
+                        .tax(itemRequest.getTax() != null ? itemRequest.getTax() : BigDecimal.ZERO)
+                        .totalPrice(itemTotal)
+                        .build();
+                items.add(orderItem);
+            }
         }
 
+        BigDecimal price = request.getPrice() != null ? request.getPrice() : itemsPrice;
+
         Order order = Order.builder()
-                .clientId(client.getId())
-                .pharmacyId(pharmacyId)
-                .totalAmount(totalAmount)
-                .status(OrderStatus.CREATED)
-                .otpCode(generateOtp())
+                .userId(client.getId())
+                .pharmacyId(request.getPharmacyId())
+                .pickupDeliveryAddressId(request.getPickupDeliveryAddressId())
+                .destinationDeliveryAddressId(request.getDestinationDeliveryAddressId())
+                .orderType(request.getOrderType() != null ? request.getOrderType() : OrderType.PRODUCTS)
+                .price(price)
+                .tax(request.getTax() != null ? request.getTax() : BigDecimal.ZERO)
+                .deliveryFee(request.getDeliveryFee() != null ? request.getDeliveryFee() : BigDecimal.ZERO)
+                .platformFee(request.getPlatformFee() != null ? request.getPlatformFee() : BigDecimal.ZERO)
+                .discount(request.getDiscount() != null ? request.getDiscount() : BigDecimal.ZERO)
+                .totalOrderAmount(request.getTotalOrderAmount() != null ? request.getTotalOrderAmount() : price)
+                .orderStatus(OrderStatus.PENDING)
+                .paymentStatus(PaymentStatus.PENDING)
+                .paymentMethod(request.getPaymentMethod())
                 .items(items)
                 .build();
                 
@@ -73,7 +83,7 @@ public class OrderService {
         return mapToResponse(savedOrder);
     }
 
-    public OrderResponse getOrderById(Long id) {
+    public OrderResponse getOrderById(String id) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + id));
         return mapToResponse(order);
@@ -86,33 +96,42 @@ public class OrderService {
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
-    
-    private String generateOtp() {
-        Random random = new Random();
-        int otp = 100000 + random.nextInt(900000);
-        return String.valueOf(otp);
-    }
 
     private OrderResponse mapToResponse(Order order) {
         List<OrderItemResponse> itemResponses = new ArrayList<>();
         if (order.getItems() != null) {
             itemResponses = order.getItems().stream().map(item -> OrderItemResponse.builder()
-                    .id(item.getId())
-                    .medicineId(item.getMedicineId())
-                    .medicineName(item.getMedicineName())
+                    .orderItemId(item.getOrderItemId())
+                    .orderId(item.getOrderId())
+                    .orderItemType(item.getOrderItemType())
+                    .itemId(item.getItemId())
                     .quantity(item.getQuantity())
+                    .tax(item.getTax())
                     .unitPrice(item.getUnitPrice())
                     .totalPrice(item.getTotalPrice())
+                    .createdAt(item.getCreatedAt())
                     .build()).collect(Collectors.toList());
         }
 
         return OrderResponse.builder()
                 .id(order.getId())
-                .clientId(order.getClientId())
+                .userId(order.getUserId())
                 .pharmacyId(order.getPharmacyId())
-                .totalAmount(order.getTotalAmount())
-                .status(order.getStatus().name())
+                .pickupDeliveryAddressId(order.getPickupDeliveryAddressId())
+                .destinationDeliveryAddressId(order.getDestinationDeliveryAddressId())
+                .deliveryRiderId(order.getDeliveryRiderId())
+                .orderType(order.getOrderType())
+                .price(order.getPrice())
+                .tax(order.getTax())
+                .deliveryFee(order.getDeliveryFee())
+                .platformFee(order.getPlatformFee())
+                .discount(order.getDiscount())
+                .totalOrderAmount(order.getTotalOrderAmount())
+                .orderStatus(order.getOrderStatus())
+                .paymentStatus(order.getPaymentStatus())
+                .paymentMethod(order.getPaymentMethod())
                 .createdAt(order.getCreatedAt())
+                .updatedAt(order.getUpdatedAt())
                 .items(itemResponses)
                 .build();
     }

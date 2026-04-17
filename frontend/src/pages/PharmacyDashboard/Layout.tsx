@@ -7,12 +7,15 @@ import { DashboardProvider } from "@/context/DashboardContext";
 const PharmacyDashboardLayout = () => {
   return (
     <DashboardProvider>
-      <div className="flex h-screen bg-background overflow-hidden">
+      <div className="flex h-screen bg-background overflow-hidden font-body">
+        {/* Fixed Sidebar */}
         <Sidebar />
-        <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        
+        {/* Main Content Area */}
+        <div className="flex-1 flex flex-col min-w-0 md:pl-64 transition-all duration-300">
           <Header />
-          <main className="flex-1 overflow-y-auto p-8">
-            <div className="max-w-[1600px] mx-auto">
+          <main className="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
+            <div className="max-w-[1600px] mx-auto animate-in fade-in slide-in-from-bottom-4 duration-700">
               <Outlet />
             </div>
           </main>

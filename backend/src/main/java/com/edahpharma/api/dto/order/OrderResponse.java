@@ -1,5 +1,6 @@
 package com.edahpharma.api.dto.order;
 
+import com.edahpharma.api.entity.enums.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,12 +15,24 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class OrderResponse {
-    private Long id;
-    private Long clientId;
-    private Long pharmacyId;
-    private BigDecimal totalAmount;
-    private String status;
+    private String id;
+    private String userId;
+    private String pharmacyId;
+    private String pickupDeliveryAddressId;
+    private String destinationDeliveryAddressId;
+    private String deliveryRiderId;
+    private OrderType orderType;
+    private BigDecimal price;
+    private BigDecimal tax;
+    private BigDecimal deliveryFee;
+    private BigDecimal platformFee;
+    private BigDecimal discount;
+    private BigDecimal totalOrderAmount;
+    private OrderStatus orderStatus;
+    private PaymentStatus paymentStatus;
+    private PaymentMethod paymentMethod;
+    private String otpCode;
     private LocalDateTime createdAt;
-    
+    private LocalDateTime updatedAt;
     private List<OrderItemResponse> items;
 }

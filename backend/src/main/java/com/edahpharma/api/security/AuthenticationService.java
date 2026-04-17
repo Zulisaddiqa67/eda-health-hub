@@ -25,23 +25,23 @@ public class AuthenticationService {
     private final AuthenticationManager authenticationManager;
 
     public AuthenticationResponse register(RegisterRequest request) {
-        // Enforce rule: Only Admin create Admin account.
-        if (request.getRole() == Role.ADMIN) {
+        // Enforce rule: Only Super Admin can create other Super Admin accounts.
+        if (request.getRole() == Role.SUPER_ADMIN) {
             boolean isCurrentUserAdmin = false;
             var authentication = SecurityContextHolder.getContext().getAuthentication();
             if (authentication != null && authentication.isAuthenticated()) {
                 isCurrentUserAdmin = authentication.getAuthorities().stream()
-                        .anyMatch(a -> a.getAuthority().equals("ADMIN"));
+                        .anyMatch(a -> a.getAuthority().equals("SUPER_ADMIN"));
             }
             
             if (!isCurrentUserAdmin) {
-                throw new AccessDeniedException("Only existing administrators can create a new ADMIN account.");
+                throw new AccessDeniedException("Only existing administrators can create a new SUPER_ADMIN account.");
             }
         }
 
         var user = User.builder()
                 .email(request.getEmail())
-                .password(passwordEncoder.encode(request.getPassword()))
+                .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .phone(request.getPhone())
                 .role(request.getRole() != null ? request.getRole() : Role.CLIENT) // Default
                 .status("ACTIVE")

@@ -62,17 +62,8 @@
     --font-body: 'DM Sans', system-ui, sans-serif;
   }
 
-  /* Doctor Portal Premium Overrides (Indigo/Blue) */
-  .doctor-portal {
-    --primary: 230 85% 55%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 230 25% 96%;
-    --secondary-foreground: 230 60% 25%;
-    --accent: 250 90% 65%;
-    --accent-foreground: 0 0% 100%;
-    --ring: 230 85% 55%;
-    --sidebar-primary: 230 85% 55%;
-  }
+  /* Unifying portals under the main EDAH-PHARMA theme */
+  /* .doctor-portal overrides removed to ensure "same theme" consistency */
 
   .dark {
     --background: 220 20% 7%;

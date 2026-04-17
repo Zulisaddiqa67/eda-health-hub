@@ -2,32 +2,28 @@ package com.edahpharma.api.repository;
 
 import com.edahpharma.api.entity.User;
 import com.edahpharma.api.entity.enums.Role;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
-import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
-import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
+@RequiredArgsConstructor
 public class UserRepository {
 
     private final JdbcTemplate jdbcTemplate;
 
-    public UserRepository(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
-    }
-
     private final RowMapper<User> userRowMapper = (rs, rowNum) -> User.builder()
-            .id(rs.getLong("id"))
+            .id(rs.getString("id"))
             .email(rs.getString("email"))
-            .password(rs.getString("password_hash"))
+            .passwordHash(rs.getString("password_hash"))
             .phone(rs.getString("phone"))
             .role(Role.fromValue(rs.getString("role")))
+            .pharmacyId(rs.getString("pharmacy_id"))
+            .pharmacyChainId(rs.getString("pharmacy_chain_id"))
             .status(rs.getString("status"))
             .createdAt(rs.getTimestamp("created_at") != null ? rs.getTimestamp("created_at").toLocalDateTime() : null)
             .updatedAt(rs.getTimestamp("updated_at") != null ? rs.getTimestamp("updated_at").toLocalDateTime() : null)
@@ -41,31 +37,29 @@ public class UserRepository {
 
     public User save(User user) {
         if (user.getId() == null) {
-            String sql = "INSERT INTO users (email, password_hash, phone, role, status) VALUES (?, ?, ?, ?, ?)";
+            String uuid = java.util.UUID.randomUUID().toString();
+            user.setId(uuid);
+            String sql = "INSERT INTO users (id, email, password_hash, phone, role, pharmacy_id, pharmacy_chain_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
             
-            KeyHolder keyHolder = new GeneratedKeyHolder();
-            jdbcTemplate.update(connection -> {
-                PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-                int ind = 1;
-                ps.setString(ind++, user.getEmail());
-                ps.setString(ind++, user.getPassword());
-                ps.setString(ind++, user.getPhone());
-                ps.setString(ind++, user.getRole().name());
-                ps.setString(ind++, user.getStatus() != null ? user.getStatus() : "ACTIVE");
-                return ps;
-            }, keyHolder);
-
-            Number key = keyHolder.getKey();
-            if (key != null) {
-                user.setId(key.longValue());
-            }
+            jdbcTemplate.update(sql, 
+                user.getId(),
+                user.getEmail(),
+                user.getPasswordHash(),
+                user.getPhone(),
+                user.getRole().name(),
+                user.getPharmacyId(),
+                user.getPharmacyChainId(),
+                user.getStatus() != null ? user.getStatus() : "ACTIVE"
+            );
         } else {
-            String sql = "UPDATE users SET email = ?, password_hash = ?, phone = ?, role = ?, status = ? WHERE id = ?";
+            String sql = "UPDATE users SET email = ?, password_hash = ?, phone = ?, role = ?, pharmacy_id = ?, pharmacy_chain_id = ?, status = ? WHERE id = ?";
             jdbcTemplate.update(sql, 
                 user.getEmail(), 
-                user.getPassword(), 
+                user.getPasswordHash(), 
                 user.getPhone(), 
                 user.getRole().name(), 
+                user.getPharmacyId(),
+                user.getPharmacyChainId(),
                 user.getStatus(), 
                 user.getId());
         }
@@ -75,5 +69,15 @@ public class UserRepository {
     public List<User> findAllByRole(Role role) {
         String sql = "SELECT * FROM users WHERE role = ?";
         return jdbcTemplate.query(sql, userRowMapper, role.name());
+    }
+
+    public List<User> findByPharmacyId(String pharmacyId) {
+        String sql = "SELECT * FROM users WHERE pharmacy_id = ?";
+        return jdbcTemplate.query(sql, userRowMapper, pharmacyId);
+    }
+
+    public List<User> findByPharmacyChainId(String chainId) {
+        String sql = "SELECT * FROM users WHERE pharmacy_chain_id = ?";
+        return jdbcTemplate.query(sql, userRowMapper, chainId);
     }
 }

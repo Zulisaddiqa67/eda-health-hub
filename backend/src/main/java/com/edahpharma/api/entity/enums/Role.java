@@ -1,10 +1,12 @@
 package com.edahpharma.api.entity.enums;
 
 public enum Role {
+    SUPER_ADMIN,
+    CHAIN_ADMIN,
+    PHARMACY_ADMIN,
+    PHARMACY_STAFF,
     CLIENT,
-    PHARMACY,
-    DRIVER,
-    ADMIN;
+    DRIVER;
 
     public static Role fromValue(String value) {
         if (value == null) return CLIENT;

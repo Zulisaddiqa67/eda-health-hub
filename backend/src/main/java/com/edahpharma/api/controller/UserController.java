@@ -21,7 +21,7 @@ public class UserController {
 
     @GetMapping("/pharmacies")
     public ResponseEntity<List<UserResponse>> getPharmacies() {
-        List<UserResponse> pharmacies = userRepository.findAllByRole(Role.PHARMACY)
+        List<UserResponse> pharmacies = userRepository.findAllByRole(Role.PHARMACY_ADMIN)
                 .stream()
                 .map(user -> UserResponse.builder()
                         .id(user.getId())

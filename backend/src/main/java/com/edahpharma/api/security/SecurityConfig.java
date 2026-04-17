@@ -37,11 +37,11 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/api/v1/public/**").permitAll()
                         
-                        // RBAC Setup matches frontend and business logic requirements
-                        .requestMatchers("/api/v1/client/**").hasAnyAuthority("CLIENT", "ADMIN")
-                        .requestMatchers("/api/v1/pharmacy/**").hasAnyAuthority("PHARMACY", "ADMIN")
-                        .requestMatchers("/api/v1/driver/**").hasAnyAuthority("DRIVER", "ADMIN")
-                        .requestMatchers("/api/v1/admin/**").hasAuthority("ADMIN")
+                        // Hierarchical RBAC
+                        .requestMatchers("/api/v1/client/**").hasAnyAuthority("CLIENT", "SUPER_ADMIN")
+                        .requestMatchers("/api/v1/pharmacy/**").hasAnyAuthority("CHAIN_ADMIN", "PHARMACY_ADMIN", "PHARMACY_STAFF", "SUPER_ADMIN")
+                        .requestMatchers("/api/v1/driver/**").hasAnyAuthority("DRIVER", "SUPER_ADMIN")
+                        .requestMatchers("/api/v1/admin/**").hasAuthority("SUPER_ADMIN")
                         
                         .anyRequest().authenticated()
                 )

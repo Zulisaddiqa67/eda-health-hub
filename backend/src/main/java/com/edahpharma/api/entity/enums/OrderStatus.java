@@ -1,10 +1,11 @@
 package com.edahpharma.api.entity.enums;
 
 public enum OrderStatus {
-    CREATED,
-    VALIDATED,
-    PREPARING,
-    READY,
-    PICKED_UP,
-    DELIVERED
+    PENDING,
+    CONFIRMED,
+    PROCESSING,
+    OUT_FOR_DELIVERY,
+    DELIVERED,
+    CANCELLED,
+    REFUNDED
 }

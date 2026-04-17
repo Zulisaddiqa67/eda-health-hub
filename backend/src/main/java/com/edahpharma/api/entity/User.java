@@ -16,11 +16,13 @@ import java.util.List;
 @Builder
 public class User implements UserDetails {
 
-    private Long id;
+    private String id;
     private String email;
-    private String password; // Bcrypt hashed
+    private String passwordHash; // Bcrypt hashed
     private String phone;
     private Role role;
+    private String pharmacyId;
+    private String pharmacyChainId;
     @Builder.Default
     private String status = "ACTIVE";
     private LocalDateTime createdAt;
@@ -35,7 +37,7 @@ public class User implements UserDetails {
 
     @Override
     public String getPassword() {
-        return password;
+        return passwordHash;
     }
 
     @Override

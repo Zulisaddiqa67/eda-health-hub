@@ -23,7 +23,7 @@ public class MedicineController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MedicineResponse> getMedicineById(@PathVariable Long id) {
+    public ResponseEntity<MedicineResponse> getMedicineById(@PathVariable String id) {
         return ResponseEntity.ok(medicineService.getMedicineById(id));
     }
 
@@ -33,12 +33,12 @@ public class MedicineController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<MedicineResponse> updateMedicine(@PathVariable Long id, @RequestBody MedicineRequest request) {
+    public ResponseEntity<MedicineResponse> updateMedicine(@PathVariable String id, @RequestBody MedicineRequest request) {
         return ResponseEntity.ok(medicineService.updateMedicine(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteMedicine(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteMedicine(@PathVariable String id) {
         medicineService.deleteMedicine(id);
         return ResponseEntity.noContent().build();
     }
