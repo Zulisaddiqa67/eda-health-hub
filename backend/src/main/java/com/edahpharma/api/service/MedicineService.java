@@ -73,31 +73,49 @@ public class MedicineService {
                 .orElseThrow(() -> new ResourceNotFoundException("Medicine not found with id: " + id));
         
         // Check usage lock
-        int usageCount = stockRepository.countUsage(id);
+        int usageCount = stockRepository.countUsage(id, "MEDICINE");
         String currentUser = SecurityContextHolder.getContext().getAuthentication().getName();
         boolean isSuperAdmin = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("SUPER_ADMIN") || a.getAuthority().equals("ADMIN"));
 
         if (usageCount > 0 && !isSuperAdmin && !currentUser.equals(medicine.getCreatedBy())) {
-            throw new RuntimeException("Global medicine details are locked as it is being stocked by other pharmacies. Only Super Admin or the Creator (if not stocked elsewhere) can edit global details.");
+            throw new RuntimeException("Global medicine details are locked as it is being stocked by other pharmacies.");
         }
 
-        medicine.setName(request.getName());
-        medicine.setGenericName(request.getGenericName());
-        medicine.setBrandName(request.getBrandName());
-        medicine.setPrescriptionRequired(request.getPrescriptionRequired());
-        medicine.setPrice(request.getPrice());
-        medicine.setStockQuantity(request.getStockQuantity());
-        medicine.setBatchNumber(request.getBatchNumber());
-        medicine.setExpiryDate(request.getExpiryDate());
-        medicine.setStatus(request.getStatus());
+        // Update ALL fields
+        if (request.getName() != null)               medicine.setName(request.getName());
+        if (request.getGenericName() != null)        medicine.setGenericName(request.getGenericName());
+        if (request.getBrandName() != null)          medicine.setBrandName(request.getBrandName());
+        if (request.getActiveSalt() != null)         medicine.setActiveSalt(request.getActiveSalt());
+        if (request.getSaltStrength() != null)       medicine.setSaltStrength(request.getSaltStrength());
+        if (request.getSaltForm() != null)           medicine.setSaltForm(request.getSaltForm());
+        if (request.getCombinationSalts() != null)   medicine.setCombinationSalts(request.getCombinationSalts());
+        if (request.getDosageForm() != null)         medicine.setDosageForm(request.getDosageForm());
+        if (request.getPackSize() != null)           medicine.setPackSize(request.getPackSize());
+        if (request.getBarcode() != null)            medicine.setBarcode(request.getBarcode());
+        if (request.getSku() != null)                medicine.setSku(request.getSku());
+        if (request.getCategoryId() != null)         medicine.setCategoryId(request.getCategoryId());
+        if (request.getManufacturerId() != null)     medicine.setManufacturerId(request.getManufacturerId());
+        if (request.getPrescriptionRequired() != null) medicine.setPrescriptionRequired(request.getPrescriptionRequired());
+        if (request.getStorageCondition() != null)   medicine.setStorageCondition(request.getStorageCondition());
+        if (request.getSideEffects() != null)        medicine.setSideEffects(request.getSideEffects());
+        if (request.getUsageInstructions() != null)  medicine.setUsageInstructions(request.getUsageInstructions());
+        if (request.getIndications() != null)        medicine.setIndications(request.getIndications());
+        if (request.getContraindications() != null)  medicine.setContraindications(request.getContraindications());
+        if (request.getAvoidDrugUsage() != null)     medicine.setAvoidDrugUsage(request.getAvoidDrugUsage());
+        if (request.getPrice() != null)              medicine.setPrice(request.getPrice());
+        if (request.getStockQuantity() != null)      medicine.setStockQuantity(request.getStockQuantity());
+        if (request.getBatchNumber() != null)        medicine.setBatchNumber(request.getBatchNumber());
+        if (request.getExpiryDate() != null)         medicine.setExpiryDate(request.getExpiryDate());
+        if (request.getImageUrl() != null)           medicine.setImageUrl(request.getImageUrl());
+        if (request.getStatus() != null)             medicine.setStatus(request.getStatus());
         
         Medicine saved = medicineRepository.save(medicine);
         return mapToResponse(saved);
     }
 
     public void deleteMedicine(String id) {
-        if (stockRepository.countUsage(id) > 0) {
+        if (stockRepository.countUsage(id, "MEDICINE") > 0) {
             throw new RuntimeException("Cannot delete medicine as it is being stocked by pharmacies.");
         }
         if (medicineRepository.findById(id).isEmpty()) {
@@ -112,7 +130,23 @@ public class MedicineService {
                 .name(medicine.getName())
                 .genericName(medicine.getGenericName())
                 .brandName(medicine.getBrandName())
+                .activeSalt(medicine.getActiveSalt())
+                .saltStrength(medicine.getSaltStrength())
+                .saltForm(medicine.getSaltForm())
+                .combinationSalts(medicine.getCombinationSalts())
+                .dosageForm(medicine.getDosageForm())
+                .packSize(medicine.getPackSize())
+                .barcode(medicine.getBarcode())
+                .sku(medicine.getSku())
+                .categoryId(medicine.getCategoryId())
+                .manufacturerId(medicine.getManufacturerId())
                 .prescriptionRequired(medicine.getPrescriptionRequired())
+                .storageCondition(medicine.getStorageCondition())
+                .sideEffects(medicine.getSideEffects())
+                .usageInstructions(medicine.getUsageInstructions())
+                .indications(medicine.getIndications())
+                .contraindications(medicine.getContraindications())
+                .avoidDrugUsage(medicine.getAvoidDrugUsage())
                 .price(medicine.getPrice())
                 .stockQuantity(medicine.getStockQuantity())
                 .batchNumber(medicine.getBatchNumber())

@@ -18,6 +18,9 @@ public class Category {
     private String categoryType; // enum: PRODUCT, MEDICINE, DEVICE, SUPPLY, WELLNESS
     private String description;
     private Boolean isActive;
+    private String approvalStatus; // enum: PENDING, APPROVED, REJECTED
+    private String createdByRole;
+    private String createdById;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

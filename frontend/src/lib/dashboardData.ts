@@ -9,6 +9,15 @@ export interface DashboardOrderItem {
 
 export type DashboardOrderStatus = "New" | "Preparing" | "Ready" | "Completed" | "Cancelled";
 
+export interface Category {
+  categoryId: string;
+  categoryName: string;
+  parentId: string | null;
+  categoryType: string;
+  description: string;
+  isActive: boolean;
+}
+
 export interface DashboardOrder {
   id: string;
   customerName: string;
@@ -38,6 +47,7 @@ export interface DashboardInventoryItem {
   status: "Available" | "Out of Stock";
   image: string;
   isPrescriptionRequired: boolean;
+  itemType: "MEDICINE" | "PRODUCT";
   description?: string;
   fullDescription?: string;
   rating?: number;
@@ -47,6 +57,9 @@ export interface DashboardInventoryItem {
   precautions?: string;
   pharmacyId?: string | number;
   pharmacyName?: string;
+  brandName?: string;
+  dosageForm?: string;
+  activeSalt?: string;
 }
 
 export const mockDashboardOrders: DashboardOrder[] = [
@@ -123,6 +136,7 @@ export const mockDashboardInventory: DashboardInventoryItem[] = [
     stockQuantity: 145,
     status: "Available",
     isPrescriptionRequired: false,
+    itemType: "MEDICINE",
     image: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=200&h=200&fit=crop"
   },
   {
@@ -133,6 +147,7 @@ export const mockDashboardInventory: DashboardInventoryItem[] = [
     stockQuantity: 12,
     status: "Available",
     isPrescriptionRequired: true,
+    itemType: "MEDICINE",
     image: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=200&h=200&fit=crop"
   },
   {
@@ -143,6 +158,7 @@ export const mockDashboardInventory: DashboardInventoryItem[] = [
     stockQuantity: 0,
     status: "Out of Stock",
     isPrescriptionRequired: false,
+    itemType: "MEDICINE",
     image: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=200&h=200&fit=crop"
   },
   {
@@ -153,6 +169,7 @@ export const mockDashboardInventory: DashboardInventoryItem[] = [
     stockQuantity: 89,
     status: "Available",
     isPrescriptionRequired: true,
+    itemType: "MEDICINE",
     image: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=200&h=200&fit=crop"
   }
 ];

@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 public class UserResponse {
     private String id;
     private String email;
+    private String fullName;
     private String phone;
     private Role role;
     private String status;

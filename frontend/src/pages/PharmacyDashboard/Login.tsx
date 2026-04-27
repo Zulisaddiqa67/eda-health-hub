@@ -1,19 +1,54 @@
 
-import { useState } from "react";
-import { Store, Lock, Mail, ChevronRight, HelpCircle, ShieldCheck } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Store, Lock, Mail, ChevronRight, HelpCircle, ShieldCheck, AlertCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const PharmacyLogin = () => {
   const navigate = useNavigate();
+  const { login, isAuthenticated, user } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (isAuthenticated) {
+      if (user?.role === "DOCTOR") {
+        navigate("/doctor/dashboard");
+      } else if (user?.role?.includes("PHARMACY")) {
+        navigate("/pharmacy-dashboard");
+      } else {
+        navigate("/");
+      }
+    }
+  }, [isAuthenticated, user, navigate]);
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // Simulate login delay
-    setTimeout(() => {
+    setError("");
+
+    try {
+      const response = await fetch("/api/v1/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Invalid email or password");
+      }
+
+      const data = await response.json();
+      login(data.token, data.user);
       navigate("/pharmacy-dashboard");
-    }, 1200);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -58,6 +93,13 @@ const PharmacyLogin = () => {
           </div>
 
           <form onSubmit={handleLogin} className="space-y-6">
+            {error && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Error</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
             <div className="space-y-2">
               <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-2">Pharmacy Code or Email</label>
               <div className="relative group">
@@ -65,6 +107,8 @@ const PharmacyLogin = () => {
                 <input 
                   type="text" 
                   required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="w-full h-14 bg-muted border-0 rounded-2xl pl-12 pr-4 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                   placeholder="pharmacy@edah.ci"
                 />
@@ -81,6 +125,8 @@ const PharmacyLogin = () => {
                 <input 
                   type="password" 
                   required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   className="w-full h-14 bg-muted border-0 rounded-2xl pl-12 pr-4 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                   placeholder="••••••••"
                 />

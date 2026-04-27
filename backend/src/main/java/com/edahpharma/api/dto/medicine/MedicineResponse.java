@@ -39,6 +39,7 @@ public class MedicineResponse {
     private String batchNumber;
     private java.time.LocalDate expiryDate;
     private String imageUrl;
+    private String fileId;
     private Boolean status;
     private String createdBy;
     private java.time.LocalDateTime createdAt;

@@ -12,13 +12,17 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProductRequest {
-    private String productId;
     private String productName;
-    private String productType;
-    private Integer categoryId;
+    private String productType;   // MEDICINE | DEVICE | SUPPLY | WELLNESS
+    private String categoryId;    // UUID string matching categories table
+    private String brandName;
+    private String manufacturer;
     private String description;
     private String imageUrl;
     private BigDecimal price;
+    private BigDecimal discountPrice;
     private Integer stockQuantity;
-    private String status;
+    private String barcode;
+    private Boolean isPrescriptionRequired;
+    private String status;        // ACTIVE | INACTIVE | OUT_OF_STOCK
 }

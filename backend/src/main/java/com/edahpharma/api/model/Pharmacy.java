@@ -33,4 +33,11 @@ public class Pharmacy {
     private LocalDateTime updatedAt;
     private String pharmaciescol;
     private String documentApproval; // pending, verified, suspended
+    private String tags;
+    private String taxId;
+    private java.time.LocalDate licenseExpiryDate;
+    private String pharmacistName;
+    private String pharmacistLicenseNumber;
+    private Integer establishedYear;
+    private String verificationNotes;
 }

@@ -19,7 +19,7 @@ public class ProductRepository {
             .productId(rs.getString("product_id"))
             .productName(rs.getString("product_name"))
             .productType(rs.getString("product_type"))
-            .categoryId(rs.getInt("category_id"))
+            .categoryId(rs.getString("category_id"))
             .brandName(rs.getString("brand_name"))
             .manufacturer(rs.getString("manufacturer"))
             .description(rs.getString("description"))
@@ -45,16 +45,21 @@ public class ProductRepository {
         return list.stream().findFirst();
     }
 
+    private String toNullIfEmpty(String str) {
+        return (str == null || str.trim().isEmpty()) ? null : str;
+    }
+
     public Product save(Product product) {
+        String catId = toNullIfEmpty(product.getCategoryId());
         if (product.getProductId() == null) {
             product.setProductId(java.util.UUID.randomUUID().toString());
             String sql = "INSERT INTO products (product_id, product_name, product_type, category_id, brand_name, manufacturer, description, price, discount_price, stock_quantity, image_url, barcode, is_prescription_required, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             jdbcTemplate.update(sql, 
-                product.getProductId(), product.getProductName(), product.getProductType(), product.getCategoryId(), product.getBrandName(), product.getManufacturer(), product.getDescription(), product.getPrice(), product.getDiscountPrice(), product.getStockQuantity(), product.getImageUrl(), product.getBarcode(), product.getIsPrescriptionRequired(), product.getStatus(), product.getCreatedBy());
+                product.getProductId(), product.getProductName(), product.getProductType(), catId, product.getBrandName(), product.getManufacturer(), product.getDescription(), product.getPrice(), product.getDiscountPrice(), product.getStockQuantity(), product.getImageUrl(), product.getBarcode(), product.getIsPrescriptionRequired(), product.getStatus(), product.getCreatedBy());
         } else {
             String sql = "UPDATE products SET product_name = ?, product_type = ?, category_id = ?, brand_name = ?, manufacturer = ?, description = ?, price = ?, discount_price = ?, stock_quantity = ?, image_url = ?, barcode = ?, is_prescription_required = ?, status = ?, created_by = ? WHERE product_id = ?";
             jdbcTemplate.update(sql, 
-                product.getProductName(), product.getProductType(), product.getCategoryId(), product.getBrandName(), product.getManufacturer(), product.getDescription(), product.getPrice(), product.getDiscountPrice(), product.getStockQuantity(), product.getImageUrl(), product.getBarcode(), product.getIsPrescriptionRequired(), product.getStatus(), product.getCreatedBy(), product.getProductId());
+                product.getProductName(), product.getProductType(), catId, product.getBrandName(), product.getManufacturer(), product.getDescription(), product.getPrice(), product.getDiscountPrice(), product.getStockQuantity(), product.getImageUrl(), product.getBarcode(), product.getIsPrescriptionRequired(), product.getStatus(), product.getCreatedBy(), product.getProductId());
         }
         return product;
     }

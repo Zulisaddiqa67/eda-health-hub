@@ -1,17 +1,19 @@
-import { Home, Building2, Package, Stethoscope, User, LogOut, Bell, Shield, ChevronDown } from "lucide-react";
+import { LogOut, Shield, User } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
-
-const navItems = [
-  { icon: Home, label: "Home", path: "/" },
-  { icon: Building2, label: "Pharmacies", path: "/pharmacies" },
-  { icon: Package, label: "Orders", path: "/orders" },
-  { icon: Stethoscope, label: "Consult", path: "/consult" },
-  { icon: User, label: "Profile", path: "/profile" },
-];
+import { useAuth } from "@/context/AuthContext";
+import { getSidebarNavigation } from "@/config/routes.config";
 
 const AppSidebar = () => {
+  const navItems = getSidebarNavigation("client").sort((a, b) => a.order - b.order);
+
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   return (
     <aside className="fixed left-0 top-0 bottom-0 w-64 bg-card border-r border-border hidden md:flex flex-col z-40">
@@ -32,6 +34,7 @@ const AppSidebar = () => {
       <nav className="flex-1 p-3 space-y-1">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path;
+          const Icon = item.icon;
           return (
             <button
               key={item.path}
@@ -42,7 +45,7 @@ const AppSidebar = () => {
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
-              <item.icon size={20} strokeWidth={isActive ? 2.2 : 1.8} />
+              <Icon size={20} strokeWidth={isActive ? 2.2 : 1.8} />
               {item.label}
             </button>
           );
@@ -64,10 +67,15 @@ const AppSidebar = () => {
             <User size={18} className="text-primary" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold truncate">Amara Koné</p>
-            <p className="text-[10px] text-muted-foreground">Client Account</p>
+            <p className="text-sm font-semibold truncate">{user?.fullName || user?.email || "Guest"}</p>
+            <p className="text-[10px] text-muted-foreground capitalize">
+              {user?.role?.replace(/_/g, ' ').toLowerCase() || "Client account"}
+            </p>
           </div>
-          <button className="p-1.5 rounded-lg hover:bg-muted transition-colors">
+          <button 
+            onClick={handleLogout}
+            className="p-1.5 rounded-lg hover:bg-muted transition-colors"
+          >
             <LogOut size={16} className="text-muted-foreground" />
           </button>
         </div>

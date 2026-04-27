@@ -20,6 +20,7 @@ public class UserRepository {
             .id(rs.getString("id"))
             .email(rs.getString("email"))
             .passwordHash(rs.getString("password_hash"))
+            .fullName(rs.getString("full_name"))
             .phone(rs.getString("phone"))
             .role(Role.fromValue(rs.getString("role")))
             .pharmacyId(rs.getString("pharmacy_id"))
@@ -39,12 +40,13 @@ public class UserRepository {
         if (user.getId() == null) {
             String uuid = java.util.UUID.randomUUID().toString();
             user.setId(uuid);
-            String sql = "INSERT INTO users (id, email, password_hash, phone, role, pharmacy_id, pharmacy_chain_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO users (id, email, password_hash, full_name, phone, role, pharmacy_id, pharmacy_chain_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
             
             jdbcTemplate.update(sql, 
                 user.getId(),
                 user.getEmail(),
                 user.getPasswordHash(),
+                user.getFullName(),
                 user.getPhone(),
                 user.getRole().name(),
                 user.getPharmacyId(),
@@ -52,10 +54,11 @@ public class UserRepository {
                 user.getStatus() != null ? user.getStatus() : "ACTIVE"
             );
         } else {
-            String sql = "UPDATE users SET email = ?, password_hash = ?, phone = ?, role = ?, pharmacy_id = ?, pharmacy_chain_id = ?, status = ? WHERE id = ?";
+            String sql = "UPDATE users SET email = ?, password_hash = ?, full_name = ?, phone = ?, role = ?, pharmacy_id = ?, pharmacy_chain_id = ?, status = ? WHERE id = ?";
             jdbcTemplate.update(sql, 
                 user.getEmail(), 
                 user.getPasswordHash(), 
+                user.getFullName(),
                 user.getPhone(), 
                 user.getRole().name(), 
                 user.getPharmacyId(),

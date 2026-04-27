@@ -16,7 +16,7 @@ public class Product {
     private String productId;
     private String productName;
     private String productType; // MEDICINE, DEVICE, SUPPLY, WELLNESS
-    private Integer categoryId; // Note: Dump says INT(11) for category_id in products table
+    private String categoryId;  // UUID - references categories.category_id
     private String brandName;
     private String manufacturer;
     private String description;

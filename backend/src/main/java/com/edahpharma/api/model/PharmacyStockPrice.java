@@ -14,7 +14,8 @@ import java.time.LocalDateTime;
 @Builder
 public class PharmacyStockPrice {
     private String pharmacyId;
-    private String medicineId;
+    private String itemId;
+    private String itemType; // MEDICINE or PRODUCT
     private Integer stocks;
     private BigDecimal price;
     private String createdBy;

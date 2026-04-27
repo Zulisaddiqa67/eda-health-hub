@@ -16,12 +16,18 @@ public class ProductResponse {
     private String productId;
     private String productName;
     private String productType;
-    private Integer categoryId;
+    private String categoryId;
+    private String brandName;
+    private String manufacturer;
     private String description;
-    private String imageUrl;
     private BigDecimal price;
+    private BigDecimal discountPrice;
     private Integer stockQuantity;
+    private String imageUrl;
+    private String barcode;
+    private Boolean isPrescriptionRequired;
     private String status;
+    private String createdBy;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

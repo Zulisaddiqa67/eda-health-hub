@@ -37,5 +37,6 @@ public class MedicineRequest {
     private String batchNumber;
     private java.time.LocalDate expiryDate;
     private String imageUrl;
+    private String fileId;
     private Boolean status;
 }

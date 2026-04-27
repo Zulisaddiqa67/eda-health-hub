@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
 import { 
   Stethoscope, 
   ArrowRight, 
@@ -17,7 +18,20 @@ import { cn } from "@/lib/utils";
 
 const DoctorSignup = () => {
   const navigate = useNavigate();
+  const { isAuthenticated, user } = useAuth();
   const [step, setStep] = useState<'form' | 'otp'>('form');
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      if (user?.role === "DOCTOR") {
+        navigate("/doctor/dashboard");
+      } else if (user?.role?.includes("PHARMACY")) {
+        navigate("/pharmacy-dashboard");
+      } else {
+        navigate("/");
+      }
+    }
+  }, [isAuthenticated, user, navigate]);
   const [isLoading, setIsLoading] = useState(false);
   const [timer, setTimer] = useState(59);
 

@@ -65,7 +65,8 @@ public class PharmacyStockService {
         
         PharmacyStockPrice stock = PharmacyStockPrice.builder()
                 .pharmacyId(pharmacyId)
-                .medicineId(request.getMedicineId())
+                .itemId(request.getItemId())
+                .itemType(request.getItemType())
                 .stocks(request.getStocks())
                 .price(request.getPrice())
                 .createdBy(updatedBy)

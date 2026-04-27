@@ -13,7 +13,8 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 public class StockUpdateRequest {
     private String pharmacyId; // Required for Super Admin, optional otherwise
-    private String medicineId;
+    private String itemId;
+    private String itemType;
     private Integer stocks;
     private BigDecimal price;
 }

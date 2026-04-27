@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class RegisterRequest {
     private String email;
+    private String fullName;
     private String password;
     private String phone;
     private Role role; // Added so users can select to be CLIENT, PHARMACY, DRIVER.

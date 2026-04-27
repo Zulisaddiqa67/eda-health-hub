@@ -3,6 +3,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 interface User {
   id: string;
   email: string;
+  fullName?: string;
   role: string;
 }
 
@@ -17,22 +18,21 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-
-  useEffect(() => {
-    const storedToken = localStorage.getItem("token");
+  const [user, setUser] = useState<User | null>(() => {
     const storedUser = localStorage.getItem("user");
-    if (storedToken && storedUser && storedUser !== "undefined") {
+    if (storedUser && storedUser !== "undefined") {
       try {
-        setToken(storedToken);
-        setUser(JSON.parse(storedUser));
+        return JSON.parse(storedUser);
       } catch (e) {
         console.error("Failed to parse user from localStorage", e);
-        logout();
+        return null;
       }
     }
-  }, []);
+    return null;
+  });
+  
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem("token"));
+
 
   const login = (newToken: string, newUser: User) => {
     setToken(newToken);

@@ -36,6 +36,13 @@ public class PharmacyRepository {
             .updatedAt(rs.getTimestamp("updated_at") != null ? rs.getTimestamp("updated_at").toLocalDateTime() : null)
             .pharmaciescol(rs.getString("pharmaciescol"))
             .documentApproval(rs.getString("document_approval"))
+            .tags(rs.getString("tags"))
+            .taxId(rs.getString("tax_id"))
+            .licenseExpiryDate(rs.getDate("license_expiry_date") != null ? rs.getDate("license_expiry_date").toLocalDate() : null)
+            .pharmacistName(rs.getString("pharmacist_name"))
+            .pharmacistLicenseNumber(rs.getString("pharmacist_license_number"))
+            .establishedYear(rs.getObject("established_year") != null ? rs.getInt("established_year") : null)
+            .verificationNotes(rs.getString("verification_notes"))
             .build();
 
     public List<Pharmacy> findAll() {
@@ -51,13 +58,15 @@ public class PharmacyRepository {
     public Pharmacy save(Pharmacy pharmacy) {
         if (pharmacy.getPharmacyId() == null) {
             pharmacy.setPharmacyId(java.util.UUID.randomUUID().toString());
-            String sql = "INSERT INTO pharmacies (pharmacy_id, pharmacy_name, license_number, owner_name, phone, email, address, city, province, country, latitude, longitude, is_24_hours, status, pharmacy_chain_id, created_by, pharmaciescol, document_approval) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO pharmacies (pharmacy_id, pharmacy_name, license_number, owner_name, phone, email, address, city, province, country, latitude, longitude, is_24_hours, status, pharmacy_chain_id, created_by, pharmaciescol, document_approval, tags, tax_id, license_expiry_date, pharmacist_name, pharmacist_license_number, established_year, verification_notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             jdbcTemplate.update(sql, 
-                pharmacy.getPharmacyId(), pharmacy.getPharmacyName(), pharmacy.getLicenseNumber(), pharmacy.getOwnerName(), pharmacy.getPhone(), pharmacy.getEmail(), pharmacy.getAddress(), pharmacy.getCity(), pharmacy.getProvince(), pharmacy.getCountry(), pharmacy.getLatitude(), pharmacy.getLongitude(), pharmacy.getIs24Hours(), pharmacy.getStatus(), pharmacy.getPharmacyChainId(), pharmacy.getCreatedBy(), pharmacy.getPharmaciescol(), pharmacy.getDocumentApproval());
+                pharmacy.getPharmacyId(), pharmacy.getPharmacyName(), pharmacy.getLicenseNumber(), pharmacy.getOwnerName(), pharmacy.getPhone(), pharmacy.getEmail(), pharmacy.getAddress(), pharmacy.getCity(), pharmacy.getProvince(), pharmacy.getCountry(), pharmacy.getLatitude(), pharmacy.getLongitude(), pharmacy.getIs24Hours(), pharmacy.getStatus(), pharmacy.getPharmacyChainId(), pharmacy.getCreatedBy(), pharmacy.getPharmaciescol(), pharmacy.getDocumentApproval(), pharmacy.getTags(),
+                pharmacy.getTaxId(), pharmacy.getLicenseExpiryDate(), pharmacy.getPharmacistName(), pharmacy.getPharmacistLicenseNumber(), pharmacy.getEstablishedYear(), pharmacy.getVerificationNotes());
         } else {
-            String sql = "UPDATE pharmacies SET pharmacy_name = ?, license_number = ?, owner_name = ?, phone = ?, email = ?, address = ?, city = ?, province = ?, country = ?, latitude = ?, longitude = ?, is_24_hours = ?, status = ?, pharmacy_chain_id = ?, created_by = ?, pharmaciescol = ?, document_approval = ? WHERE pharmacy_id = ?";
+            String sql = "UPDATE pharmacies SET pharmacy_name = ?, license_number = ?, owner_name = ?, phone = ?, email = ?, address = ?, city = ?, province = ?, country = ?, latitude = ?, longitude = ?, is_24_hours = ?, status = ?, pharmacy_chain_id = ?, created_by = ?, pharmaciescol = ?, document_approval = ?, tags = ?, tax_id = ?, license_expiry_date = ?, pharmacist_name = ?, pharmacist_license_number = ?, established_year = ?, verification_notes = ? WHERE pharmacy_id = ?";
             jdbcTemplate.update(sql, 
-                pharmacy.getPharmacyName(), pharmacy.getLicenseNumber(), pharmacy.getOwnerName(), pharmacy.getPhone(), pharmacy.getEmail(), pharmacy.getAddress(), pharmacy.getCity(), pharmacy.getProvince(), pharmacy.getCountry(), pharmacy.getLatitude(), pharmacy.getLongitude(), pharmacy.getIs24Hours(), pharmacy.getStatus(), pharmacy.getPharmacyChainId(), pharmacy.getCreatedBy(), pharmacy.getPharmaciescol(), pharmacy.getDocumentApproval(), pharmacy.getPharmacyId());
+                pharmacy.getPharmacyName(), pharmacy.getLicenseNumber(), pharmacy.getOwnerName(), pharmacy.getPhone(), pharmacy.getEmail(), pharmacy.getAddress(), pharmacy.getCity(), pharmacy.getProvince(), pharmacy.getCountry(), pharmacy.getLatitude(), pharmacy.getLongitude(), pharmacy.getIs24Hours(), pharmacy.getStatus(), pharmacy.getPharmacyChainId(), pharmacy.getCreatedBy(), pharmacy.getPharmaciescol(), pharmacy.getDocumentApproval(), pharmacy.getTags(),
+                pharmacy.getTaxId(), pharmacy.getLicenseExpiryDate(), pharmacy.getPharmacistName(), pharmacy.getPharmacistLicenseNumber(), pharmacy.getEstablishedYear(), pharmacy.getVerificationNotes(), pharmacy.getPharmacyId());
         }
         return pharmacy;
     }

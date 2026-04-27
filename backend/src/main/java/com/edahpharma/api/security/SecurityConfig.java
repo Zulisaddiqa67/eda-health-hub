@@ -19,6 +19,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
+    private final RateLimitFilter rateLimitFilter;
     private final AuthenticationProvider authenticationProvider;
 
     @Bean
@@ -34,19 +35,32 @@ public class SecurityConfig {
                     return corsConfiguration;
                 }))
                 .authorizeHttpRequests(req -> req
+                        .requestMatchers("/api/v1/categories/**").permitAll()
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/api/v1/public/**").permitAll()
+                        .requestMatchers("/api/files/public/**").permitAll()
+
+                        // Schedule Rules
+                        .requestMatchers("/api/v1/schedules/**").hasAnyRole("CHAIN_ADMIN", "PHARMACY_ADMIN", "PHARMACY_STAFF", "SUPER_ADMIN", "DOCTOR")
+
+                        // Public read for medicines and products (GET only)
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/medicines/**").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/products/**").permitAll()
                         
                         // Hierarchical RBAC
-                        .requestMatchers("/api/v1/client/**").hasAnyAuthority("CLIENT", "SUPER_ADMIN")
-                        .requestMatchers("/api/v1/pharmacy/**").hasAnyAuthority("CHAIN_ADMIN", "PHARMACY_ADMIN", "PHARMACY_STAFF", "SUPER_ADMIN")
-                        .requestMatchers("/api/v1/driver/**").hasAnyAuthority("DRIVER", "SUPER_ADMIN")
-                        .requestMatchers("/api/v1/admin/**").hasAuthority("SUPER_ADMIN")
+                        .requestMatchers("/api/v1/client/**").hasAnyRole("CLIENT", "SUPER_ADMIN")
+                        .requestMatchers("/api/v1/pharmacy/**").hasAnyRole("CHAIN_ADMIN", "PHARMACY_ADMIN", "PHARMACY_STAFF", "SUPER_ADMIN")
+                        .requestMatchers("/api/v1/pharmacy/documents/**").hasAnyRole("CHAIN_ADMIN", "PHARMACY_ADMIN", "PHARMACY_STAFF", "SUPER_ADMIN")
+                        .requestMatchers("/api/v1/medicines/**").hasAnyRole("CHAIN_ADMIN", "PHARMACY_ADMIN", "PHARMACY_STAFF", "SUPER_ADMIN")
+                        .requestMatchers("/api/v1/products/**").hasAnyRole("CHAIN_ADMIN", "PHARMACY_ADMIN", "PHARMACY_STAFF", "SUPER_ADMIN")
+                        .requestMatchers("/api/v1/driver/**").hasAnyRole("DRIVER", "SUPER_ADMIN")
+                        .requestMatchers("/api/v1/admin/**").hasRole("SUPER_ADMIN")
                         
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider)
+                .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

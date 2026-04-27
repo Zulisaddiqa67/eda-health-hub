@@ -1,11 +1,6 @@
 import { useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { 
-  BarChart3, 
-  Calendar as CalendarIcon, 
-  Clock, 
-  Settings, 
-  Users, 
   LogOut, 
   Bell, 
   Search, 
@@ -18,19 +13,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { mockDocStats } from "@/lib/doctorData";
+import { getSidebarNavigation } from "@/config/routes.config";
 
 const DoctorDashboardLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const menuItems = [
-    { icon: BarChart3, label: "Overview", path: "/doctor/dashboard" },
-    { icon: CalendarIcon, label: "Appointments", path: "/doctor/dashboard/appointments" },
-    { icon: Users, label: "My Patients", path: "/doctor/dashboard/patients" },
-    { icon: Clock, label: "Schedule", path: "/doctor/dashboard/schedule" },
-    { icon: Bell, label: "Notifications", path: "/doctor/dashboard/notifications" },
-    { icon: Settings, label: "Practice Settings", path: "/doctor/dashboard/settings" },
-  ];
+  const menuItems = getSidebarNavigation("doctor").sort((a, b) => a.order - b.order);
 
   return (
     <div className="min-h-screen bg-background font-body relative">

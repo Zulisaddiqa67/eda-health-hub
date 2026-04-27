@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
 import { 
   Stethoscope, 
   ArrowRight, 
@@ -12,7 +13,20 @@ import { Label } from "@/components/ui/label";
 
 const DoctorLogin = () => {
   const navigate = useNavigate();
+  const { isAuthenticated, user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      if (user?.role === "DOCTOR") {
+        navigate("/doctor/dashboard");
+      } else if (user?.role?.includes("PHARMACY")) {
+        navigate("/pharmacy-dashboard");
+      } else {
+        navigate("/");
+      }
+    }
+  }, [isAuthenticated, user, navigate]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();

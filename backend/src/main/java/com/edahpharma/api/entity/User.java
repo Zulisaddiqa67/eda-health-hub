@@ -19,6 +19,7 @@ public class User implements UserDetails {
     private String id;
     private String email;
     private String passwordHash; // Bcrypt hashed
+    private String fullName;
     private String phone;
     private Role role;
     private String pharmacyId;
@@ -32,7 +33,7 @@ public class User implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority(role.name()));
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
     @Override

@@ -6,6 +6,7 @@ import com.edahpharma.api.exception.ResourceNotFoundException;
 import com.edahpharma.api.model.Product;
 import com.edahpharma.api.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -30,16 +31,22 @@ public class ProductService {
     }
 
     public ProductResponse createProduct(ProductRequest request) {
+        String createdBy = SecurityContextHolder.getContext().getAuthentication().getName();
         Product product = Product.builder()
-                .productId(request.getProductId())
                 .productName(request.getProductName())
-                .productType(request.getProductType())
+                .productType(request.getProductType() != null ? request.getProductType() : "WELLNESS")
                 .categoryId(request.getCategoryId())
+                .brandName(request.getBrandName())
+                .manufacturer(request.getManufacturer())
                 .description(request.getDescription())
                 .imageUrl(request.getImageUrl())
                 .price(request.getPrice())
-                .stockQuantity(request.getStockQuantity())
-                .status(request.getStatus())
+                .discountPrice(request.getDiscountPrice())
+                .stockQuantity(request.getStockQuantity() != null ? request.getStockQuantity() : 0)
+                .barcode(request.getBarcode())
+                .isPrescriptionRequired(request.getIsPrescriptionRequired() != null ? request.getIsPrescriptionRequired() : false)
+                .status(request.getStatus() != null ? request.getStatus() : "ACTIVE")
+                .createdBy(createdBy)
                 .build();
         Product saved = productRepository.save(product);
         return mapToResponse(saved);
@@ -52,11 +59,16 @@ public class ProductService {
         product.setProductName(request.getProductName());
         product.setProductType(request.getProductType());
         product.setCategoryId(request.getCategoryId());
+        product.setBrandName(request.getBrandName());
+        product.setManufacturer(request.getManufacturer());
         product.setDescription(request.getDescription());
         product.setImageUrl(request.getImageUrl());
         product.setPrice(request.getPrice());
+        product.setDiscountPrice(request.getDiscountPrice());
         product.setStockQuantity(request.getStockQuantity());
-        product.setStatus(request.getStatus());
+        product.setBarcode(request.getBarcode());
+        product.setIsPrescriptionRequired(request.getIsPrescriptionRequired());
+        if (request.getStatus() != null) product.setStatus(request.getStatus());
 
         Product saved = productRepository.save(product);
         return mapToResponse(saved);
@@ -75,11 +87,17 @@ public class ProductService {
                 .productName(product.getProductName())
                 .productType(product.getProductType())
                 .categoryId(product.getCategoryId())
+                .brandName(product.getBrandName())
+                .manufacturer(product.getManufacturer())
                 .description(product.getDescription())
-                .imageUrl(product.getImageUrl())
                 .price(product.getPrice())
+                .discountPrice(product.getDiscountPrice())
                 .stockQuantity(product.getStockQuantity())
+                .imageUrl(product.getImageUrl())
+                .barcode(product.getBarcode())
+                .isPrescriptionRequired(product.getIsPrescriptionRequired())
                 .status(product.getStatus())
+                .createdBy(product.getCreatedBy())
                 .createdAt(product.getCreatedAt())
                 .updatedAt(product.getUpdatedAt())
                 .build();

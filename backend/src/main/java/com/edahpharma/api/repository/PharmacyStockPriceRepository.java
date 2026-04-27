@@ -17,7 +17,8 @@ public class PharmacyStockPriceRepository {
 
     private final RowMapper<PharmacyStockPrice> rowMapper = (rs, rowNum) -> PharmacyStockPrice.builder()
             .pharmacyId(rs.getString("pharmacy_id"))
-            .medicineId(rs.getString("medicine_id"))
+            .itemId(rs.getString("item_id"))
+            .itemType(rs.getString("item_type"))
             .stocks(rs.getInt("stocks"))
             .price(rs.getBigDecimal("price"))
             .createdBy(rs.getString("created_by"))
@@ -30,33 +31,36 @@ public class PharmacyStockPriceRepository {
         return jdbcTemplate.query(sql, rowMapper, pharmacyId);
     }
 
-    public List<PharmacyStockPrice> findByMedicineId(String medicineId) {
-        String sql = "SELECT * FROM pharmacies_stock_price WHERE medicine_id = ?";
-        return jdbcTemplate.query(sql, rowMapper, medicineId);
+    public List<PharmacyStockPrice> findByItemId(String itemId, String itemType) {
+        String sql = "SELECT * FROM pharmacies_stock_price WHERE item_id = ? AND item_type = ?";
+        return jdbcTemplate.query(sql, rowMapper, itemId, itemType);
     }
 
-    public Optional<PharmacyStockPrice> findByPharmacyAndMedicine(String pharmacyId, String medicineId) {
-        String sql = "SELECT * FROM pharmacies_stock_price WHERE pharmacy_id = ? AND medicine_id = ?";
-        List<PharmacyStockPrice> list = jdbcTemplate.query(sql, rowMapper, pharmacyId, medicineId);
+    public Optional<PharmacyStockPrice> findByPharmacyAndItem(String pharmacyId, String itemId, String itemType) {
+        String sql = "SELECT * FROM pharmacies_stock_price WHERE pharmacy_id = ? AND item_id = ? AND item_type = ?";
+        List<PharmacyStockPrice> list = jdbcTemplate.query(sql, rowMapper, pharmacyId, itemId, itemType);
         return list.stream().findFirst();
     }
 
     public void save(PharmacyStockPrice stock) {
-        String checkSql = "SELECT COUNT(*) FROM pharmacies_stock_price WHERE pharmacy_id = ? AND medicine_id = ?";
-        Integer count = jdbcTemplate.queryForObject(checkSql, Integer.class, stock.getPharmacyId(), stock.getMedicineId());
+        String checkSql = "SELECT COUNT(*) FROM pharmacies_stock_price WHERE pharmacy_id = ? AND item_id = ? AND item_type = ?";
+        Integer count = jdbcTemplate.queryForObject(checkSql, Integer.class, 
+            stock.getPharmacyId(), stock.getItemId(), stock.getItemType());
 
         if (count != null && count > 0) {
-            String sql = "UPDATE pharmacies_stock_price SET stocks = ?, price = ?, updated_at = CURRENT_TIMESTAMP WHERE pharmacy_id = ? AND medicine_id = ?";
-            jdbcTemplate.update(sql, stock.getStocks(), stock.getPrice(), stock.getPharmacyId(), stock.getMedicineId());
+            String sql = "UPDATE pharmacies_stock_price SET stocks = ?, price = ?, updated_at = CURRENT_TIMESTAMP WHERE pharmacy_id = ? AND item_id = ? AND item_type = ?";
+            jdbcTemplate.update(sql, stock.getStocks(), stock.getPrice(), 
+                stock.getPharmacyId(), stock.getItemId(), stock.getItemType());
         } else {
-            String sql = "INSERT INTO pharmacies_stock_price (pharmacy_id, medicine_id, stocks, price, created_by) VALUES (?, ?, ?, ?, ?)";
-            jdbcTemplate.update(sql, stock.getPharmacyId(), stock.getMedicineId(), stock.getStocks(), stock.getPrice(), stock.getCreatedBy());
+            String sql = "INSERT INTO pharmacies_stock_price (pharmacy_id, item_id, item_type, stocks, price, created_by) VALUES (?, ?, ?, ?, ?, ?)";
+            jdbcTemplate.update(sql, stock.getPharmacyId(), stock.getItemId(), stock.getItemType(), 
+                stock.getStocks(), stock.getPrice(), stock.getCreatedBy());
         }
     }
 
-    public int countUsage(String medicineId) {
-        String sql = "SELECT COUNT(*) FROM pharmacies_stock_price WHERE medicine_id = ?";
-        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, medicineId);
+    public int countUsage(String itemId, String itemType) {
+        String sql = "SELECT COUNT(*) FROM pharmacies_stock_price WHERE item_id = ? AND item_type = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, itemId, itemType);
         return count != null ? count : 0;
     }
 }

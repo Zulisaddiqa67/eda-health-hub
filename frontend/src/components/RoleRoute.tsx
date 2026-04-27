@@ -7,16 +7,28 @@ interface RoleRouteProps {
 }
 
 const RoleRoute: React.FC<RoleRouteProps> = ({ allowedRoles }) => {
-  // Bypassing role-based security for testing as requested
-  // const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
-  // if (!isAuthenticated) {
-  //   return <Navigate to="/login" replace />;
-  // }
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
 
-  // if (!user || !allowedRoles.includes(user.role)) {
-  //   return <Navigate to="/unauthorized" replace />;
-  // }
+  if (!user || !allowedRoles.includes(user.role)) {
+    // Smart redirect based on actual user role
+    // This prevents users from getting "stuck" on unauthorized screens if they visit the root URL `/`
+    if (user?.role?.includes("PHARMACY")) {
+      return <Navigate to="/pharmacy-dashboard" replace />;
+    }
+    if (user?.role === "DOCTOR") {
+      return <Navigate to="/doctor/dashboard" replace />;
+    }
+    if (user?.role === "CLIENT") {
+      return <Navigate to="/" replace />;
+    }
+    
+    // Fallback if role is completely unknown
+    return <Navigate to="/unauthorized" replace />;
+  }
 
   return <Outlet />;
 };

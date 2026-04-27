@@ -57,18 +57,25 @@ public class MedicineRepository {
         return list.stream().findFirst();
     }
 
+    private String toNullIfEmpty(String str) {
+        return (str == null || str.trim().isEmpty()) ? null : str;
+    }
+
     public Medicine save(Medicine medicine) {
+        String catId = toNullIfEmpty(medicine.getCategoryId());
+        String manufId = toNullIfEmpty(medicine.getManufacturerId());
+
         if (medicine.getId() == null) {
             String uuid = java.util.UUID.randomUUID().toString();
             medicine.setId(uuid);
             String sql = "INSERT INTO medicines (id, name, generic_name, brand_name, active_salt, salt_strength, salt_form, combination_salts, dosage_form, pack_size, barcode, sku, category_id, manufacturer_id, prescription_required, storage_condition, side_effects, usage_instructions, indications, contraindications, avoid_drug_usage, price, stock_quantity, batch_number, expiry_date, image_url, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             
             jdbcTemplate.update(sql, 
-                medicine.getId(), medicine.getName(), medicine.getGenericName(), medicine.getBrandName(), medicine.getActiveSalt(), medicine.getSaltStrength(), medicine.getSaltForm(), medicine.getCombinationSalts(), medicine.getDosageForm(), medicine.getPackSize(), medicine.getBarcode(), medicine.getSku(), medicine.getCategoryId(), medicine.getManufacturerId(), medicine.getPrescriptionRequired(), medicine.getStorageCondition(), medicine.getSideEffects(), medicine.getUsageInstructions(), medicine.getIndications(), medicine.getContraindications(), medicine.getAvoidDrugUsage(), medicine.getPrice(), medicine.getStockQuantity(), medicine.getBatchNumber(), medicine.getExpiryDate(), medicine.getImageUrl(), medicine.getStatus(), medicine.getCreatedBy());
+                medicine.getId(), medicine.getName(), medicine.getGenericName(), medicine.getBrandName(), medicine.getActiveSalt(), medicine.getSaltStrength(), medicine.getSaltForm(), medicine.getCombinationSalts(), medicine.getDosageForm(), medicine.getPackSize(), medicine.getBarcode(), medicine.getSku(), catId, manufId, medicine.getPrescriptionRequired(), medicine.getStorageCondition(), medicine.getSideEffects(), medicine.getUsageInstructions(), medicine.getIndications(), medicine.getContraindications(), medicine.getAvoidDrugUsage(), medicine.getPrice(), medicine.getStockQuantity(), medicine.getBatchNumber(), medicine.getExpiryDate(), medicine.getImageUrl(), medicine.getStatus(), medicine.getCreatedBy());
         } else {
             String sql = "UPDATE medicines SET name = ?, generic_name = ?, brand_name = ?, active_salt = ?, salt_strength = ?, salt_form = ?, combination_salts = ?, dosage_form = ?, pack_size = ?, barcode = ?, sku = ?, category_id = ?, manufacturer_id = ?, prescription_required = ?, storage_condition = ?, side_effects = ?, usage_instructions = ?, indications = ?, contraindications = ?, avoid_drug_usage = ?, price = ?, stock_quantity = ?, batch_number = ?, expiry_date = ?, image_url = ?, status = ?, created_by = ? WHERE id = ?";
             jdbcTemplate.update(sql, 
-                medicine.getName(), medicine.getGenericName(), medicine.getBrandName(), medicine.getActiveSalt(), medicine.getSaltStrength(), medicine.getSaltForm(), medicine.getCombinationSalts(), medicine.getDosageForm(), medicine.getPackSize(), medicine.getBarcode(), medicine.getSku(), medicine.getCategoryId(), medicine.getManufacturerId(), medicine.getPrescriptionRequired(), medicine.getStorageCondition(), medicine.getSideEffects(), medicine.getUsageInstructions(), medicine.getIndications(), medicine.getContraindications(), medicine.getAvoidDrugUsage(), medicine.getPrice(), medicine.getStockQuantity(), medicine.getBatchNumber(), medicine.getExpiryDate(), medicine.getImageUrl(), medicine.getStatus(), medicine.getCreatedBy(), medicine.getId());
+                medicine.getName(), medicine.getGenericName(), medicine.getBrandName(), medicine.getActiveSalt(), medicine.getSaltStrength(), medicine.getSaltForm(), medicine.getCombinationSalts(), medicine.getDosageForm(), medicine.getPackSize(), medicine.getBarcode(), medicine.getSku(), catId, manufId, medicine.getPrescriptionRequired(), medicine.getStorageCondition(), medicine.getSideEffects(), medicine.getUsageInstructions(), medicine.getIndications(), medicine.getContraindications(), medicine.getAvoidDrugUsage(), medicine.getPrice(), medicine.getStockQuantity(), medicine.getBatchNumber(), medicine.getExpiryDate(), medicine.getImageUrl(), medicine.getStatus(), medicine.getCreatedBy(), medicine.getId());
         }
         return medicine;
     }

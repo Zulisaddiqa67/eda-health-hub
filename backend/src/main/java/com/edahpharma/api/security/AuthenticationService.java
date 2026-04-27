@@ -42,6 +42,7 @@ public class AuthenticationService {
         var user = User.builder()
                 .email(request.getEmail())
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
+                .fullName(request.getFullName())
                 .phone(request.getPhone())
                 .role(request.getRole() != null ? request.getRole() : Role.CLIENT) // Default
                 .status("ACTIVE")
@@ -55,6 +56,7 @@ public class AuthenticationService {
                 .user(UserResponse.builder()
                         .id(user.getId())
                         .email(user.getEmail())
+                        .fullName(user.getFullName())
                         .phone(user.getPhone())
                         .role(user.getRole())
                         .status(user.getStatus())
@@ -79,6 +81,7 @@ public class AuthenticationService {
                 .user(UserResponse.builder()
                         .id(user.getId())
                         .email(user.getEmail())
+                        .fullName(user.getFullName())
                         .phone(user.getPhone())
                         .role(user.getRole())
                         .status(user.getStatus())
