@@ -1,0 +1,62 @@
+# --- General ---
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+Thumbs.db
+*.log
+*.tmp
+*.bak
+*.swp
+*.tar
+*.zip
+*.gz
+
+# --- IDEs ---
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.settings/
+.nbproject/
+
+# --- Docker ---
+.docker/
+docker-compose.override.yml
+# Do NOT ignore docker-compose.yml or Dockerfile!
+
+# --- Node / Frontend ---
+node_modules/
+dist/
+build/
+.npm/
+.eslintcache
+.stylelintcache
+frontend/dist/
+frontend/node_modules/
+frontend/.env
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+
+# --- Java / Backend ---
+target/
+backend/target/
+backend/.env
+backend/uploads/
+.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+*.ear
+
+# --- Specific to this project ---
+dnnasdas
+eda-app.tar
+frontend.md
+lint_output.txt
+graphify-out/
+.agent/

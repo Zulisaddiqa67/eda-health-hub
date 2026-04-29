@@ -1,11 +1,11 @@
-# Graph Report - D:\work\eda-health-hub  (2026-04-20)
+# Graph Report - D:\work\eda-health-hub  (2026-04-27)
 
 ## Corpus Check
-- 187 files · ~635,109 words
+- 188 files · ~635,324 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 490 nodes · 445 edges · 158 communities detected
+- 495 nodes · 451 edges · 158 communities detected
 - Extraction: 78% EXTRACTED · 22% INFERRED · 0% AMBIGUOUS · INFERRED: 98 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
@@ -194,44 +194,44 @@
 ## Communities
 
 ### Community 0 - "Community 0"
-Cohesion: 0.07
-Nodes (5): CategoryController, CategoryRepository, FileRepository, MedicineRepository, PharmacyRepository
+Cohesion: 0.06
+Nodes (6): CategoryController, CategoryRepository, FileRepository, MedicineRepository, PharmacyRepository, PharmacyStockPriceRepository
 
 ### Community 1 - "Community 1"
-Cohesion: 0.13
-Nodes (4): MedicineService, OrderService, ProductRepository, ProductService
+Cohesion: 0.09
+Nodes (6): FileService, MedicineService, OrderService, PharmacyController, ProductRepository, ProductService
 
 ### Community 2 - "Community 2"
-Cohesion: 0.13
-Nodes (4): AuthenticationService, JwtAuthenticationFilter, JwtService, User
+Cohesion: 0.09
+Nodes (5): AuthenticationService, JwtAuthenticationFilter, JwtService, OrderRepository, User
 
 ### Community 3 - "Community 3"
 Cohesion: 0.09
-Nodes (5): ApplicationConfig, OrderRepository, SecurityConfig, UserController, UserRepository
+Nodes (6): Category, InventoryService, PharmacyDocumentController, PharmacyStockService, UserController, UserRepository
 
 ### Community 4 - "Community 4"
-Cohesion: 0.09
-Nodes (5): FileController, FileService, Header(), NotFound(), PharmacyController
-
-### Community 5 - "Community 5"
 Cohesion: 0.15
 Nodes (11): handleCategoryChange(), handleChange(), handleFileUpload(), set(), Toaster(), addToRemoveQueue(), dispatch(), genId() (+3 more)
 
-### Community 6 - "Community 6"
-Cohesion: 0.14
-Nodes (4): Category, InventoryService, PharmacyDocumentController, PharmacyStockService
-
-### Community 7 - "Community 7"
+### Community 5 - "Community 5"
 Cohesion: 0.33
 Nodes (1): GlobalExceptionHandler
 
-### Community 8 - "Community 8"
+### Community 6 - "Community 6"
 Cohesion: 0.22
 Nodes (5): fetchCategories(), handleCreate(), handleStatusUpdate(), toggleExpand(), PharmacyDocumentRepository
 
-### Community 9 - "Community 9"
+### Community 7 - "Community 7"
+Cohesion: 0.22
+Nodes (3): FileController, Header(), NotFound()
+
+### Community 8 - "Community 8"
 Cohesion: 0.25
 Nodes (2): ScheduleController, ScheduleRepository
+
+### Community 9 - "Community 9"
+Cohesion: 0.28
+Nodes (2): ApplicationConfig, SecurityConfig
 
 ### Community 10 - "Community 10"
 Cohesion: 0.25
@@ -247,27 +247,27 @@ Nodes (1): ProductController
 
 ### Community 13 - "Community 13"
 Cohesion: 0.33
-Nodes (1): PharmacyStockPriceRepository
+Nodes (0): 
 
 ### Community 14 - "Community 14"
 Cohesion: 0.33
-Nodes (0): 
+Nodes (3): useAuth(), ProtectedRoute(), RoleRoute()
 
 ### Community 15 - "Community 15"
 Cohesion: 0.33
-Nodes (3): useAuth(), ProtectedRoute(), RoleRoute()
-
-### Community 16 - "Community 16"
-Cohesion: 0.33
 Nodes (0): 
 
-### Community 17 - "Community 17"
+### Community 16 - "Community 16"
 Cohesion: 0.4
 Nodes (2): fetchData(), handleFileSelect()
 
-### Community 18 - "Community 18"
+### Community 17 - "Community 17"
 Cohesion: 0.4
 Nodes (1): OrderController
+
+### Community 18 - "Community 18"
+Cohesion: 0.6
+Nodes (1): RateLimitFilter
 
 ### Community 19 - "Community 19"
 Cohesion: 0.4
@@ -1076,17 +1076,17 @@ Nodes (0):
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `UserRepository` connect `Community 3` to `Community 1`, `Community 6`?**
+- **Why does `UserRepository` connect `Community 3` to `Community 1`, `Community 2`?**
   _High betweenness centrality (0.014) - this node is a cross-community bridge._
-- **Why does `PharmacyController` connect `Community 4` to `Community 0`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
-- **Why does `CategoryController` connect `Community 0` to `Community 4`?**
+- **Why does `PharmacyController` connect `Community 1` to `Community 0`, `Community 2`?**
+  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+- **Why does `CategoryController` connect `Community 0` to `Community 1`, `Community 7`?**
   _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `User` (e.g. with `.register()` and `.authenticate()`) actually correct?**
   _`User` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `AuthenticationRequest`, `AuthenticationResponse`, `RegisterRequest` to the rest of the system?**
   _25 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.07 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.13 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09 - nodes in this community are weakly interconnected._

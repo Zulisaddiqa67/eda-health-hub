@@ -4,6 +4,7 @@ import { Store, Lock, Mail, ChevronRight, HelpCircle, ShieldCheck, AlertCircle }
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import apiFetch from "@/api/apiClient";
 
 const PharmacyLogin = () => {
   const navigate = useNavigate();
@@ -31,9 +32,8 @@ const PharmacyLogin = () => {
     setError("");
 
     try {
-      const response = await fetch("/api/v1/auth/login", {
+      const response = await apiFetch("/api/v1/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
 

@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { UserPlus, Mail, Lock, Phone, AlertCircle, Loader2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { motion } from "framer-motion";
+import apiFetch from "@/api/apiClient";
 
 const Register = () => {
   const [email, setEmail] = useState("");
@@ -37,9 +38,8 @@ const Register = () => {
 
     try {
       // Register with role CLIENT by default
-      const response = await fetch("/api/v1/auth/register", {
+      const response = await apiFetch("/api/v1/auth/register", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password, phone, role: "CLIENT" }),
       });
 

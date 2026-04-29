@@ -37,6 +37,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { LocationPicker } from "@/components/PharmacyDashboard/LocationPicker";
+import apiFetch from "@/api/apiClient";
 
 interface Pharmacy {
   pharmacyId: string;
@@ -94,7 +95,7 @@ const Settings = () => {
 
   const fetchData = async () => {
     try {
-      const pRes = await fetch("/api/v1/pharmacy/my", {
+      const pRes = await apiFetch("/api/v1/pharmacy/my", {
         headers: { Authorization: `Bearer ${token}` }
       });
       console.log("Pharmacy fetch status:", pRes.status);
@@ -102,7 +103,7 @@ const Settings = () => {
         const pData = await pRes.json();
         setPharmacy(pData);
         
-        const sRes = await fetch(`/api/v1/schedules/PHARMACY/${pData.pharmacyId}`, {
+        const sRes = await apiFetch(`/api/v1/schedules/PHARMACY/${pData.pharmacyId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         console.log("Schedules fetch status:", sRes.status);
@@ -125,7 +126,7 @@ const Settings = () => {
           }
         }
 
-        const dRes = await fetch(`/api/v1/pharmacy/documents/${pData.pharmacyId}`, {
+        const dRes = await apiFetch(`/api/v1/pharmacy/documents/${pData.pharmacyId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (dRes.ok) setDocuments(await dRes.json());
@@ -154,7 +155,7 @@ const Settings = () => {
     try {
       setLoading(true);
       // 1. Upload to central file system
-      const fRes = await fetch("/api/files/upload", {
+      const fRes = await apiFetch("/api/files/upload", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: formData
@@ -163,9 +164,9 @@ const Settings = () => {
       if (fRes.ok) {
         const fData = await fRes.json();
         // 2. Link to pharmacy document
-        await fetch(`/api/v1/pharmacy/documents/${pharmacy.pharmacyId}`, {
+        await apiFetch(`/api/v1/pharmacy/documents/${pharmacy.pharmacyId}`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          headers: { Authorization: `Bearer ${token}` },
           body: JSON.stringify({ 
             fileId: fData.fileId, 
             documentType: uploadingType, 
@@ -190,10 +191,9 @@ const Settings = () => {
   const handleProfileSave = async () => {
     if (!pharmacy) return;
     try {
-      const res = await fetch(`/api/v1/pharmacy/${pharmacy.pharmacyId}`, {
+      const res = await apiFetch(`/api/v1/pharmacy/${pharmacy.pharmacyId}`, {
         method: "PUT",
         headers: { 
-          "Content-Type": "application/json",
           Authorization: `Bearer ${token}` 
         },
         body: JSON.stringify(pharmacy)
@@ -209,10 +209,9 @@ const Settings = () => {
   const handleScheduleSave = async () => {
     if (!pharmacy) return;
     try {
-      const res = await fetch(`/api/v1/schedules/PHARMACY/${pharmacy.pharmacyId}`, {
+      const res = await apiFetch(`/api/v1/schedules/PHARMACY/${pharmacy.pharmacyId}`, {
         method: "POST",
         headers: { 
-          "Content-Type": "application/json",
           Authorization: `Bearer ${token}` 
         },
         body: JSON.stringify(schedules)

@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import apiFetch from "@/api/apiClient";
 
 type InventoryItem = {
   id?: string;          // medicine id
@@ -39,8 +40,8 @@ const InventoryManager = () => {
     setError(null);
     try {
       const [medRes, prodRes] = await Promise.all([
-        fetch("/api/v1/medicines"),
-        fetch("/api/v1/products"),
+        apiFetch("/api/v1/medicines"),
+        apiFetch("/api/v1/products"),
       ]);
 
       const medicines = medRes.ok ? await medRes.json() : [];
@@ -67,7 +68,7 @@ const InventoryManager = () => {
     const endpoint = item.itemType === "MEDICINE" ? `/api/v1/medicines/${id}` : `/api/v1/products/${id}`;
     if (!window.confirm(`Retire "${item.name || item.productName}" from inventory?`)) return;
     try {
-      await fetch(endpoint, {
+      await apiFetch(endpoint, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });

@@ -126,7 +126,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\CategoryController.java",
       "source_location": "L38",
       "id": "categorycontroller_categorycontroller_getallcategories",
-      "community": 4,
+      "community": 1,
       "norm_label": ".getallcategories()"
     },
     {
@@ -135,7 +135,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\CategoryController.java",
       "source_location": "L44",
       "id": "categorycontroller_categorycontroller_getcategory",
-      "community": 4,
+      "community": 7,
       "norm_label": ".getcategory()"
     },
     {
@@ -162,7 +162,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\FileController.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_controller_filecontroller_java",
-      "community": 4,
+      "community": 7,
       "norm_label": "filecontroller.java"
     },
     {
@@ -171,7 +171,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\FileController.java",
       "source_location": "L20",
       "id": "filecontroller_filecontroller",
-      "community": 4,
+      "community": 7,
       "norm_label": "filecontroller"
     },
     {
@@ -180,7 +180,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\FileController.java",
       "source_location": "L27",
       "id": "filecontroller_filecontroller_uploadfile",
-      "community": 4,
+      "community": 7,
       "norm_label": ".uploadfile()"
     },
     {
@@ -189,7 +189,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\FileController.java",
       "source_location": "L43",
       "id": "filecontroller_filecontroller_servepublicfile",
-      "community": 4,
+      "community": 7,
       "norm_label": ".servepublicfile()"
     },
     {
@@ -198,7 +198,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\FileController.java",
       "source_location": "L60",
       "id": "filecontroller_filecontroller_serveprivatefile",
-      "community": 4,
+      "community": 7,
       "norm_label": ".serveprivatefile()"
     },
     {
@@ -297,7 +297,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\OrderController.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_controller_ordercontroller_java",
-      "community": 18,
+      "community": 17,
       "norm_label": "ordercontroller.java"
     },
     {
@@ -306,7 +306,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\OrderController.java",
       "source_location": "L14",
       "id": "ordercontroller_ordercontroller",
-      "community": 18,
+      "community": 17,
       "norm_label": "ordercontroller"
     },
     {
@@ -315,7 +315,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\OrderController.java",
       "source_location": "L21",
       "id": "ordercontroller_ordercontroller_createorder",
-      "community": 18,
+      "community": 17,
       "norm_label": ".createorder()"
     },
     {
@@ -324,7 +324,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\OrderController.java",
       "source_location": "L27",
       "id": "ordercontroller_ordercontroller_getclientorders",
-      "community": 18,
+      "community": 17,
       "norm_label": ".getclientorders()"
     },
     {
@@ -333,7 +333,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\OrderController.java",
       "source_location": "L33",
       "id": "ordercontroller_ordercontroller_getorderbyid",
-      "community": 18,
+      "community": 17,
       "norm_label": ".getorderbyid()"
     },
     {
@@ -342,7 +342,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\PharmacyController.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_controller_pharmacycontroller_java",
-      "community": 4,
+      "community": 1,
       "norm_label": "pharmacycontroller.java"
     },
     {
@@ -351,7 +351,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\PharmacyController.java",
       "source_location": "L14",
       "id": "pharmacycontroller_pharmacycontroller",
-      "community": 4,
+      "community": 1,
       "norm_label": "pharmacycontroller"
     },
     {
@@ -360,7 +360,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\PharmacyController.java",
       "source_location": "L21",
       "id": "pharmacycontroller_pharmacycontroller_getall",
-      "community": 4,
+      "community": 1,
       "norm_label": ".getall()"
     },
     {
@@ -369,7 +369,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\PharmacyController.java",
       "source_location": "L26",
       "id": "pharmacycontroller_pharmacycontroller_getbyid",
-      "community": 4,
+      "community": 1,
       "norm_label": ".getbyid()"
     },
     {
@@ -378,7 +378,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\PharmacyController.java",
       "source_location": "L35",
       "id": "pharmacycontroller_pharmacycontroller_getmypharmacy",
-      "community": 4,
+      "community": 2,
       "norm_label": ".getmypharmacy()"
     },
     {
@@ -396,7 +396,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\PharmacyDocumentController.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_controller_pharmacydocumentcontroller_java",
-      "community": 6,
+      "community": 3,
       "norm_label": "pharmacydocumentcontroller.java"
     },
     {
@@ -405,7 +405,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\PharmacyDocumentController.java",
       "source_location": "L12",
       "id": "pharmacydocumentcontroller_pharmacydocumentcontroller",
-      "community": 6,
+      "community": 3,
       "norm_label": "pharmacydocumentcontroller"
     },
     {
@@ -414,7 +414,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\PharmacyDocumentController.java",
       "source_location": "L19",
       "id": "pharmacydocumentcontroller_pharmacydocumentcontroller_init",
-      "community": 6,
+      "community": 3,
       "norm_label": ".init()"
     },
     {
@@ -423,7 +423,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\PharmacyDocumentController.java",
       "source_location": "L24",
       "id": "pharmacydocumentcontroller_pharmacydocumentcontroller_getbypharmacy",
-      "community": 6,
+      "community": 3,
       "norm_label": ".getbypharmacy()"
     },
     {
@@ -432,7 +432,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\PharmacyDocumentController.java",
       "source_location": "L29",
       "id": "pharmacydocumentcontroller_pharmacydocumentcontroller_adddocument",
-      "community": 6,
+      "community": 3,
       "norm_label": ".adddocument()"
     },
     {
@@ -441,7 +441,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\PharmacyDocumentController.java",
       "source_location": "L42",
       "id": "pharmacydocumentcontroller_pharmacydocumentcontroller_deletedocument",
-      "community": 8,
+      "community": 6,
       "norm_label": ".deletedocument()"
     },
     {
@@ -513,7 +513,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\ScheduleController.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_controller_schedulecontroller_java",
-      "community": 9,
+      "community": 8,
       "norm_label": "schedulecontroller.java"
     },
     {
@@ -522,7 +522,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\ScheduleController.java",
       "source_location": "L11",
       "id": "schedulecontroller_schedulecontroller",
-      "community": 9,
+      "community": 8,
       "norm_label": "schedulecontroller"
     },
     {
@@ -531,7 +531,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\ScheduleController.java",
       "source_location": "L18",
       "id": "schedulecontroller_schedulecontroller_getschedules",
-      "community": 9,
+      "community": 8,
       "norm_label": ".getschedules()"
     },
     {
@@ -540,7 +540,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\controller\\ScheduleController.java",
       "source_location": "L23",
       "id": "schedulecontroller_schedulecontroller_updateschedules",
-      "community": 9,
+      "community": 8,
       "norm_label": ".updateschedules()"
     },
     {
@@ -873,7 +873,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\entity\\User.java",
       "source_location": "L44",
       "id": "user_user_getusername",
-      "community": 4,
+      "community": 2,
       "norm_label": ".getusername()"
     },
     {
@@ -981,7 +981,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\exception\\GlobalExceptionHandler.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_exception_globalexceptionhandler_java",
-      "community": 7,
+      "community": 5,
       "norm_label": "globalexceptionhandler.java"
     },
     {
@@ -990,7 +990,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\exception\\GlobalExceptionHandler.java",
       "source_location": "L19",
       "id": "globalexceptionhandler_globalexceptionhandler",
-      "community": 7,
+      "community": 5,
       "norm_label": "globalexceptionhandler"
     },
     {
@@ -999,7 +999,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\exception\\GlobalExceptionHandler.java",
       "source_location": "L22",
       "id": "globalexceptionhandler_globalexceptionhandler_handleresourcenotfoundexception",
-      "community": 7,
+      "community": 5,
       "norm_label": ".handleresourcenotfoundexception()"
     },
     {
@@ -1008,7 +1008,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\exception\\GlobalExceptionHandler.java",
       "source_location": "L27",
       "id": "globalexceptionhandler_globalexceptionhandler_handleaccessdeniedexception",
-      "community": 7,
+      "community": 5,
       "norm_label": ".handleaccessdeniedexception()"
     },
     {
@@ -1017,7 +1017,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\exception\\GlobalExceptionHandler.java",
       "source_location": "L32",
       "id": "globalexceptionhandler_globalexceptionhandler_handlebadcredentialsexception",
-      "community": 7,
+      "community": 5,
       "norm_label": ".handlebadcredentialsexception()"
     },
     {
@@ -1026,7 +1026,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\exception\\GlobalExceptionHandler.java",
       "source_location": "L37",
       "id": "globalexceptionhandler_globalexceptionhandler_handlenosuchelementexception",
-      "community": 7,
+      "community": 5,
       "norm_label": ".handlenosuchelementexception()"
     },
     {
@@ -1035,7 +1035,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\exception\\GlobalExceptionHandler.java",
       "source_location": "L42",
       "id": "globalexceptionhandler_globalexceptionhandler_handlemethodnotsupportedexception",
-      "community": 7,
+      "community": 5,
       "norm_label": ".handlemethodnotsupportedexception()"
     },
     {
@@ -1044,7 +1044,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\exception\\GlobalExceptionHandler.java",
       "source_location": "L47",
       "id": "globalexceptionhandler_globalexceptionhandler_handlevalidationexception",
-      "community": 7,
+      "community": 5,
       "norm_label": ".handlevalidationexception()"
     },
     {
@@ -1053,7 +1053,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\exception\\GlobalExceptionHandler.java",
       "source_location": "L57",
       "id": "globalexceptionhandler_globalexceptionhandler_handlemessagenotreadableexception",
-      "community": 7,
+      "community": 5,
       "norm_label": ".handlemessagenotreadableexception()"
     },
     {
@@ -1062,7 +1062,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\exception\\GlobalExceptionHandler.java",
       "source_location": "L62",
       "id": "globalexceptionhandler_globalexceptionhandler_handleglobalexception",
-      "community": 7,
+      "community": 5,
       "norm_label": ".handleglobalexception()"
     },
     {
@@ -1071,7 +1071,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\exception\\GlobalExceptionHandler.java",
       "source_location": "L68",
       "id": "globalexceptionhandler_globalexceptionhandler_builderrorresponse",
-      "community": 7,
+      "community": 5,
       "norm_label": ".builderrorresponse()"
     },
     {
@@ -1107,7 +1107,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\model\\Category.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_model_category_java",
-      "community": 6,
+      "community": 3,
       "norm_label": "category.java"
     },
     {
@@ -1116,7 +1116,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\model\\Category.java",
       "source_location": "L10",
       "id": "category_category",
-      "community": 6,
+      "community": 3,
       "norm_label": "category"
     },
     {
@@ -1512,7 +1512,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\OrderRepository.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_repository_orderrepository_java",
-      "community": 3,
+      "community": 2,
       "norm_label": "orderrepository.java"
     },
     {
@@ -1521,7 +1521,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\OrderRepository.java",
       "source_location": "L15",
       "id": "orderrepository_orderrepository",
-      "community": 3,
+      "community": 2,
       "norm_label": "orderrepository"
     },
     {
@@ -1530,7 +1530,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\OrderRepository.java",
       "source_location": "L54",
       "id": "orderrepository_orderrepository_save",
-      "community": 3,
+      "community": 2,
       "norm_label": ".save()"
     },
     {
@@ -1539,7 +1539,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\OrderRepository.java",
       "source_location": "L114",
       "id": "orderrepository_orderrepository_findbyid",
-      "community": 3,
+      "community": 2,
       "norm_label": ".findbyid()"
     },
     {
@@ -1548,7 +1548,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\OrderRepository.java",
       "source_location": "L124",
       "id": "orderrepository_orderrepository_findbyclientid",
-      "community": 3,
+      "community": 2,
       "norm_label": ".findbyclientid()"
     },
     {
@@ -1557,7 +1557,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\OrderRepository.java",
       "source_location": "L131",
       "id": "orderrepository_orderrepository_loadorderitems",
-      "community": 3,
+      "community": 2,
       "norm_label": ".loadorderitems()"
     },
     {
@@ -1566,7 +1566,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\PharmacyDocumentRepository.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_repository_pharmacydocumentrepository_java",
-      "community": 8,
+      "community": 6,
       "norm_label": "pharmacydocumentrepository.java"
     },
     {
@@ -1575,7 +1575,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\PharmacyDocumentRepository.java",
       "source_location": "L11",
       "id": "pharmacydocumentrepository_pharmacydocumentrepository",
-      "community": 8,
+      "community": 6,
       "norm_label": "pharmacydocumentrepository"
     },
     {
@@ -1584,7 +1584,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\PharmacyDocumentRepository.java",
       "source_location": "L29",
       "id": "pharmacydocumentrepository_pharmacydocumentrepository_findbypharmacyid",
-      "community": 8,
+      "community": 6,
       "norm_label": ".findbypharmacyid()"
     },
     {
@@ -1593,7 +1593,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\PharmacyDocumentRepository.java",
       "source_location": "L34",
       "id": "pharmacydocumentrepository_pharmacydocumentrepository_save",
-      "community": 8,
+      "community": 6,
       "norm_label": ".save()"
     },
     {
@@ -1602,7 +1602,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\PharmacyDocumentRepository.java",
       "source_location": "L40",
       "id": "pharmacydocumentrepository_pharmacydocumentrepository_delete",
-      "community": 8,
+      "community": 6,
       "norm_label": ".delete()"
     },
     {
@@ -1665,7 +1665,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\PharmacyStockPriceRepository.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_repository_pharmacystockpricerepository_java",
-      "community": 13,
+      "community": 0,
       "norm_label": "pharmacystockpricerepository.java"
     },
     {
@@ -1674,7 +1674,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\PharmacyStockPriceRepository.java",
       "source_location": "L12",
       "id": "pharmacystockpricerepository_pharmacystockpricerepository",
-      "community": 13,
+      "community": 0,
       "norm_label": "pharmacystockpricerepository"
     },
     {
@@ -1683,7 +1683,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\PharmacyStockPriceRepository.java",
       "source_location": "L29",
       "id": "pharmacystockpricerepository_pharmacystockpricerepository_findbypharmacyid",
-      "community": 13,
+      "community": 0,
       "norm_label": ".findbypharmacyid()"
     },
     {
@@ -1692,7 +1692,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\PharmacyStockPriceRepository.java",
       "source_location": "L34",
       "id": "pharmacystockpricerepository_pharmacystockpricerepository_findbyitemid",
-      "community": 13,
+      "community": 0,
       "norm_label": ".findbyitemid()"
     },
     {
@@ -1701,7 +1701,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\PharmacyStockPriceRepository.java",
       "source_location": "L39",
       "id": "pharmacystockpricerepository_pharmacystockpricerepository_findbypharmacyanditem",
-      "community": 13,
+      "community": 0,
       "norm_label": ".findbypharmacyanditem()"
     },
     {
@@ -1710,7 +1710,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\PharmacyStockPriceRepository.java",
       "source_location": "L45",
       "id": "pharmacystockpricerepository_pharmacystockpricerepository_save",
-      "community": 13,
+      "community": 0,
       "norm_label": ".save()"
     },
     {
@@ -1746,7 +1746,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\ProductRepository.java",
       "source_location": "L38",
       "id": "productrepository_productrepository_findall",
-      "community": 4,
+      "community": 1,
       "norm_label": ".findall()"
     },
     {
@@ -1791,7 +1791,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\ScheduleRepository.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_repository_schedulerepository_java",
-      "community": 9,
+      "community": 8,
       "norm_label": "schedulerepository.java"
     },
     {
@@ -1800,7 +1800,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\ScheduleRepository.java",
       "source_location": "L11",
       "id": "schedulerepository_schedulerepository",
-      "community": 9,
+      "community": 8,
       "norm_label": "schedulerepository"
     },
     {
@@ -1809,7 +1809,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\ScheduleRepository.java",
       "source_location": "L31",
       "id": "schedulerepository_schedulerepository_findbyentity",
-      "community": 9,
+      "community": 8,
       "norm_label": ".findbyentity()"
     },
     {
@@ -1818,7 +1818,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\ScheduleRepository.java",
       "source_location": "L36",
       "id": "schedulerepository_schedulerepository_save",
-      "community": 9,
+      "community": 8,
       "norm_label": ".save()"
     },
     {
@@ -1827,7 +1827,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\ScheduleRepository.java",
       "source_location": "L47",
       "id": "schedulerepository_schedulerepository_deletebyentity",
-      "community": 9,
+      "community": 8,
       "norm_label": ".deletebyentity()"
     },
     {
@@ -1854,7 +1854,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\UserRepository.java",
       "source_location": "L33",
       "id": "userrepository_userrepository_findbyemail",
-      "community": 3,
+      "community": 2,
       "norm_label": ".findbyemail()"
     },
     {
@@ -1881,7 +1881,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\repository\\UserRepository.java",
       "source_location": "L77",
       "id": "userrepository_userrepository_findbypharmacyid",
-      "community": 6,
+      "community": 3,
       "norm_label": ".findbypharmacyid()"
     },
     {
@@ -1899,7 +1899,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\ApplicationConfig.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_security_applicationconfig_java",
-      "community": 3,
+      "community": 9,
       "norm_label": "applicationconfig.java"
     },
     {
@@ -1908,7 +1908,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\ApplicationConfig.java",
       "source_location": "L16",
       "id": "applicationconfig_applicationconfig",
-      "community": 3,
+      "community": 9,
       "norm_label": "applicationconfig"
     },
     {
@@ -1917,7 +1917,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\ApplicationConfig.java",
       "source_location": "L22",
       "id": "applicationconfig_applicationconfig_userdetailsservice",
-      "community": 3,
+      "community": 9,
       "norm_label": ".userdetailsservice()"
     },
     {
@@ -1926,7 +1926,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\ApplicationConfig.java",
       "source_location": "L28",
       "id": "applicationconfig_applicationconfig_authenticationprovider",
-      "community": 3,
+      "community": 9,
       "norm_label": ".authenticationprovider()"
     },
     {
@@ -1935,7 +1935,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\ApplicationConfig.java",
       "source_location": "L36",
       "id": "applicationconfig_applicationconfig_authenticationmanager",
-      "community": 3,
+      "community": 9,
       "norm_label": ".authenticationmanager()"
     },
     {
@@ -1944,7 +1944,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\ApplicationConfig.java",
       "source_location": "L41",
       "id": "applicationconfig_applicationconfig_passwordencoder",
-      "community": 3,
+      "community": 9,
       "norm_label": ".passwordencoder()"
     },
     {
@@ -2101,12 +2101,57 @@
       "norm_label": ".getsigninkey()"
     },
     {
+      "label": "RateLimitFilter.java",
+      "file_type": "code",
+      "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\RateLimitFilter.java",
+      "source_location": "L1",
+      "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_security_ratelimitfilter_java",
+      "community": 18,
+      "norm_label": "ratelimitfilter.java"
+    },
+    {
+      "label": "RateLimitFilter",
+      "file_type": "code",
+      "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\RateLimitFilter.java",
+      "source_location": "L19",
+      "id": "ratelimitfilter_ratelimitfilter",
+      "community": 18,
+      "norm_label": "ratelimitfilter"
+    },
+    {
+      "label": ".createNewBucket()",
+      "file_type": "code",
+      "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\RateLimitFilter.java",
+      "source_location": "L26",
+      "id": "ratelimitfilter_ratelimitfilter_createnewbucket",
+      "community": 18,
+      "norm_label": ".createnewbucket()"
+    },
+    {
+      "label": ".resolveBucket()",
+      "file_type": "code",
+      "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\RateLimitFilter.java",
+      "source_location": "L37",
+      "id": "ratelimitfilter_ratelimitfilter_resolvebucket",
+      "community": 18,
+      "norm_label": ".resolvebucket()"
+    },
+    {
+      "label": ".doFilterInternal()",
+      "file_type": "code",
+      "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\RateLimitFilter.java",
+      "source_location": "L42",
+      "id": "ratelimitfilter_ratelimitfilter_dofilterinternal",
+      "community": 18,
+      "norm_label": ".dofilterinternal()"
+    },
+    {
       "label": "SecurityConfig.java",
       "file_type": "code",
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\SecurityConfig.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_security_securityconfig_java",
-      "community": 3,
+      "community": 9,
       "norm_label": "securityconfig.java"
     },
     {
@@ -2115,16 +2160,16 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\SecurityConfig.java",
       "source_location": "L15",
       "id": "securityconfig_securityconfig",
-      "community": 3,
+      "community": 9,
       "norm_label": "securityconfig"
     },
     {
       "label": ".securityFilterChain()",
       "file_type": "code",
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\SecurityConfig.java",
-      "source_location": "L24",
+      "source_location": "L25",
       "id": "securityconfig_securityconfig_securityfilterchain",
-      "community": 3,
+      "community": 9,
       "norm_label": ".securityfilterchain()"
     },
     {
@@ -2133,34 +2178,34 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\FileService.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_service_fileservice_java",
-      "community": 4,
+      "community": 1,
       "norm_label": "fileservice.java"
     },
     {
       "label": "FileService",
       "file_type": "code",
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\FileService.java",
-      "source_location": "L16",
+      "source_location": "L17",
       "id": "fileservice_fileservice",
-      "community": 4,
+      "community": 1,
       "norm_label": "fileservice"
     },
     {
       "label": ".uploadFile()",
       "file_type": "code",
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\FileService.java",
-      "source_location": "L25",
+      "source_location": "L26",
       "id": "fileservice_fileservice_uploadfile",
-      "community": 4,
+      "community": 1,
       "norm_label": ".uploadfile()"
     },
     {
       "label": ".getFileRecord()",
       "file_type": "code",
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\FileService.java",
-      "source_location": "L58",
+      "source_location": "L68",
       "id": "fileservice_fileservice_getfilerecord",
-      "community": 4,
+      "community": 1,
       "norm_label": ".getfilerecord()"
     },
     {
@@ -2169,7 +2214,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\InventoryService.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_service_inventoryservice_java",
-      "community": 6,
+      "community": 3,
       "norm_label": "inventoryservice.java"
     },
     {
@@ -2178,7 +2223,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\InventoryService.java",
       "source_location": "L17",
       "id": "inventoryservice_inventoryservice",
-      "community": 6,
+      "community": 3,
       "norm_label": "inventoryservice"
     },
     {
@@ -2187,7 +2232,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\InventoryService.java",
       "source_location": "L25",
       "id": "inventoryservice_inventoryservice_getpharmacyinventory",
-      "community": 6,
+      "community": 3,
       "norm_label": ".getpharmacyinventory()"
     },
     {
@@ -2196,7 +2241,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\InventoryService.java",
       "source_location": "L41",
       "id": "inventoryservice_inventoryservice_maptounifiedresponse",
-      "community": 6,
+      "community": 3,
       "norm_label": ".maptounifiedresponse()"
     },
     {
@@ -2223,7 +2268,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\MedicineService.java",
       "source_location": "L24",
       "id": "medicineservice_medicineservice_getallmedicines",
-      "community": 4,
+      "community": 1,
       "norm_label": ".getallmedicines()"
     },
     {
@@ -2313,7 +2358,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\OrderService.java",
       "source_location": "L92",
       "id": "orderservice_orderservice_getclientorders",
-      "community": 3,
+      "community": 2,
       "norm_label": ".getclientorders()"
     },
     {
@@ -2331,7 +2376,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\PharmacyStockService.java",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_service_pharmacystockservice_java",
-      "community": 6,
+      "community": 3,
       "norm_label": "pharmacystockservice.java"
     },
     {
@@ -2340,7 +2385,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\PharmacyStockService.java",
       "source_location": "L19",
       "id": "pharmacystockservice_pharmacystockservice",
-      "community": 6,
+      "community": 3,
       "norm_label": "pharmacystockservice"
     },
     {
@@ -2349,7 +2394,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\PharmacyStockService.java",
       "source_location": "L27",
       "id": "pharmacystockservice_pharmacystockservice_updatestock",
-      "community": 6,
+      "community": 3,
       "norm_label": ".updatestock()"
     },
     {
@@ -2358,7 +2403,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\PharmacyStockService.java",
       "source_location": "L51",
       "id": "pharmacystockservice_pharmacystockservice_updatechainstock",
-      "community": 6,
+      "community": 3,
       "norm_label": ".updatechainstock()"
     },
     {
@@ -2367,7 +2412,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\PharmacyStockService.java",
       "source_location": "L63",
       "id": "pharmacystockservice_pharmacystockservice_updatebranchstock",
-      "community": 6,
+      "community": 3,
       "norm_label": ".updatebranchstock()"
     },
     {
@@ -2376,7 +2421,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\PharmacyStockService.java",
       "source_location": "L77",
       "id": "pharmacystockservice_pharmacystockservice_getpharmacystock",
-      "community": 6,
+      "community": 3,
       "norm_label": ".getpharmacystock()"
     },
     {
@@ -2403,7 +2448,7 @@
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\ProductService.java",
       "source_location": "L21",
       "id": "productservice_productservice_getallproducts",
-      "community": 4,
+      "community": 1,
       "norm_label": ".getallproducts()"
     },
     {
@@ -2628,7 +2673,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\components\\ProtectedRoute.tsx",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_frontend_src_components_protectedroute_tsx",
-      "community": 15,
+      "community": 14,
       "norm_label": "protectedroute.tsx"
     },
     {
@@ -2637,7 +2682,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\components\\ProtectedRoute.tsx",
       "source_location": "L5",
       "id": "protectedroute_protectedroute",
-      "community": 15,
+      "community": 14,
       "norm_label": "protectedroute()"
     },
     {
@@ -2655,7 +2700,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\components\\RoleRoute.tsx",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_frontend_src_components_roleroute_tsx",
-      "community": 15,
+      "community": 14,
       "norm_label": "roleroute.tsx"
     },
     {
@@ -2664,7 +2709,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\components\\RoleRoute.tsx",
       "source_location": "L9",
       "id": "roleroute_roleroute",
-      "community": 15,
+      "community": 14,
       "norm_label": "roleroute()"
     },
     {
@@ -2700,7 +2745,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\components\\PharmacyDashboard\\Header.tsx",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_frontend_src_components_pharmacydashboard_header_tsx",
-      "community": 4,
+      "community": 7,
       "norm_label": "header.tsx"
     },
     {
@@ -2709,7 +2754,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\components\\PharmacyDashboard\\Header.tsx",
       "source_location": "L4",
       "id": "header_header",
-      "community": 4,
+      "community": 7,
       "norm_label": "header()"
     },
     {
@@ -3069,7 +3114,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\components\\ui\\pagination.tsx",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_frontend_src_components_ui_pagination_tsx",
-      "community": 14,
+      "community": 13,
       "norm_label": "pagination.tsx"
     },
     {
@@ -3078,7 +3123,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\components\\ui\\pagination.tsx",
       "source_location": "L7",
       "id": "pagination_pagination",
-      "community": 14,
+      "community": 13,
       "norm_label": "pagination()"
     },
     {
@@ -3087,7 +3132,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\components\\ui\\pagination.tsx",
       "source_location": "L34",
       "id": "pagination_paginationlink",
-      "community": 14,
+      "community": 13,
       "norm_label": "paginationlink()"
     },
     {
@@ -3096,7 +3141,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\components\\ui\\pagination.tsx",
       "source_location": "L49",
       "id": "pagination_paginationprevious",
-      "community": 14,
+      "community": 13,
       "norm_label": "paginationprevious()"
     },
     {
@@ -3105,7 +3150,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\components\\ui\\pagination.tsx",
       "source_location": "L57",
       "id": "pagination_paginationnext",
-      "community": 14,
+      "community": 13,
       "norm_label": "paginationnext()"
     },
     {
@@ -3114,7 +3159,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\components\\ui\\pagination.tsx",
       "source_location": "L65",
       "id": "pagination_paginationellipsis",
-      "community": 14,
+      "community": 13,
       "norm_label": "paginationellipsis()"
     },
     {
@@ -3312,7 +3357,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\components\\ui\\toaster.tsx",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_frontend_src_components_ui_toaster_tsx",
-      "community": 5,
+      "community": 4,
       "norm_label": "toaster.tsx"
     },
     {
@@ -3321,7 +3366,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\components\\ui\\toaster.tsx",
       "source_location": "L4",
       "id": "toaster_toaster",
-      "community": 5,
+      "community": 4,
       "norm_label": "toaster()"
     },
     {
@@ -3384,7 +3429,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\context\\AuthContext.tsx",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_frontend_src_context_authcontext_tsx",
-      "community": 15,
+      "community": 14,
       "norm_label": "authcontext.tsx"
     },
     {
@@ -3393,7 +3438,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\context\\AuthContext.tsx",
       "source_location": "L58",
       "id": "authcontext_useauth",
-      "community": 15,
+      "community": 14,
       "norm_label": "useauth()"
     },
     {
@@ -3474,7 +3519,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\hooks\\use-toast.ts",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_frontend_src_hooks_use_toast_ts",
-      "community": 5,
+      "community": 4,
       "norm_label": "use-toast.ts"
     },
     {
@@ -3483,7 +3528,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\hooks\\use-toast.ts",
       "source_location": "L24",
       "id": "use_toast_genid",
-      "community": 5,
+      "community": 4,
       "norm_label": "genid()"
     },
     {
@@ -3492,7 +3537,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\hooks\\use-toast.ts",
       "source_location": "L55",
       "id": "use_toast_addtoremovequeue",
-      "community": 5,
+      "community": 4,
       "norm_label": "addtoremovequeue()"
     },
     {
@@ -3501,7 +3546,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\hooks\\use-toast.ts",
       "source_location": "L71",
       "id": "use_toast_reducer",
-      "community": 5,
+      "community": 4,
       "norm_label": "reducer()"
     },
     {
@@ -3510,7 +3555,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\hooks\\use-toast.ts",
       "source_location": "L128",
       "id": "use_toast_dispatch",
-      "community": 5,
+      "community": 4,
       "norm_label": "dispatch()"
     },
     {
@@ -3519,7 +3564,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\hooks\\use-toast.ts",
       "source_location": "L137",
       "id": "use_toast_toast",
-      "community": 5,
+      "community": 4,
       "norm_label": "toast()"
     },
     {
@@ -3528,7 +3573,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\hooks\\use-toast.ts",
       "source_location": "L166",
       "id": "use_toast_usetoast",
-      "community": 5,
+      "community": 4,
       "norm_label": "usetoast()"
     },
     {
@@ -3663,7 +3708,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\NotFound.tsx",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_frontend_src_pages_notfound_tsx",
-      "community": 4,
+      "community": 7,
       "norm_label": "notfound.tsx"
     },
     {
@@ -3672,7 +3717,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\NotFound.tsx",
       "source_location": "L4",
       "id": "notfound_notfound",
-      "community": 4,
+      "community": 7,
       "norm_label": "notfound()"
     },
     {
@@ -3717,7 +3762,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\Pharmacies.tsx",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_frontend_src_pages_pharmacies_tsx",
-      "community": 16,
+      "community": 15,
       "norm_label": "pharmacies.tsx"
     },
     {
@@ -3726,7 +3771,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\Pharmacies.tsx",
       "source_location": "L23",
       "id": "pharmacies_handleaddsingle",
-      "community": 16,
+      "community": 15,
       "norm_label": "handleaddsingle()"
     },
     {
@@ -3735,7 +3780,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\Pharmacies.tsx",
       "source_location": "L39",
       "id": "pharmacies_handleaddall",
-      "community": 16,
+      "community": 15,
       "norm_label": "handleaddall()"
     },
     {
@@ -3744,7 +3789,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\Pharmacies.tsx",
       "source_location": "L190",
       "id": "pharmacies_handleaddtocart",
-      "community": 16,
+      "community": 15,
       "norm_label": "handleaddtocart()"
     },
     {
@@ -3753,7 +3798,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\Pharmacies.tsx",
       "source_location": "L293",
       "id": "pharmacies_handleclickoutside",
-      "community": 16,
+      "community": 15,
       "norm_label": "handleclickoutside()"
     },
     {
@@ -3762,7 +3807,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\Pharmacies.tsx",
       "source_location": "L302",
       "id": "pharmacies_togglemedicine",
-      "community": 16,
+      "community": 15,
       "norm_label": "togglemedicine()"
     },
     {
@@ -4059,7 +4104,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\CategoryManagement.tsx",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_frontend_src_pages_pharmacydashboard_categorymanagement_tsx",
-      "community": 8,
+      "community": 6,
       "norm_label": "categorymanagement.tsx"
     },
     {
@@ -4068,7 +4113,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\CategoryManagement.tsx",
       "source_location": "L37",
       "id": "categorymanagement_fetchcategories",
-      "community": 8,
+      "community": 6,
       "norm_label": "fetchcategories()"
     },
     {
@@ -4077,7 +4122,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\CategoryManagement.tsx",
       "source_location": "L73",
       "id": "categorymanagement_toggleexpand",
-      "community": 8,
+      "community": 6,
       "norm_label": "toggleexpand()"
     },
     {
@@ -4086,7 +4131,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\CategoryManagement.tsx",
       "source_location": "L80",
       "id": "categorymanagement_handlecreate",
-      "community": 8,
+      "community": 6,
       "norm_label": "handlecreate()"
     },
     {
@@ -4095,7 +4140,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\CategoryManagement.tsx",
       "source_location": "L106",
       "id": "categorymanagement_handlestatusupdate",
-      "community": 8,
+      "community": 6,
       "norm_label": "handlestatusupdate()"
     },
     {
@@ -4194,7 +4239,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\MedicineProductFullView.tsx",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_frontend_src_pages_pharmacydashboard_medicineproductfullview_tsx",
-      "community": 5,
+      "community": 4,
       "norm_label": "medicineproductfullview.tsx"
     },
     {
@@ -4203,7 +4248,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\MedicineProductFullView.tsx",
       "source_location": "L31",
       "id": "medicineproductfullview_field",
-      "community": 5,
+      "community": 4,
       "norm_label": "field()"
     },
     {
@@ -4212,7 +4257,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\MedicineProductFullView.tsx",
       "source_location": "L45",
       "id": "medicineproductfullview_sectioncard",
-      "community": 5,
+      "community": 4,
       "norm_label": "sectioncard()"
     },
     {
@@ -4221,7 +4266,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\MedicineProductFullView.tsx",
       "source_location": "L77",
       "id": "medicineproductfullview_set",
-      "community": 5,
+      "community": 4,
       "norm_label": "set()"
     },
     {
@@ -4230,7 +4275,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\MedicineProductFullView.tsx",
       "source_location": "L78",
       "id": "medicineproductfullview_handlechange",
-      "community": 5,
+      "community": 4,
       "norm_label": "handlechange()"
     },
     {
@@ -4239,7 +4284,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\MedicineProductFullView.tsx",
       "source_location": "L110",
       "id": "medicineproductfullview_resolvepath",
-      "community": 5,
+      "community": 4,
       "norm_label": "resolvepath()"
     },
     {
@@ -4248,7 +4293,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\MedicineProductFullView.tsx",
       "source_location": "L154",
       "id": "medicineproductfullview_handlecategorychange",
-      "community": 5,
+      "community": 4,
       "norm_label": "handlecategorychange()"
     },
     {
@@ -4257,7 +4302,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\MedicineProductFullView.tsx",
       "source_location": "L189",
       "id": "medicineproductfullview_handlesave",
-      "community": 5,
+      "community": 4,
       "norm_label": "handlesave()"
     },
     {
@@ -4266,7 +4311,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\MedicineProductFullView.tsx",
       "source_location": "L225",
       "id": "medicineproductfullview_handledelete",
-      "community": 5,
+      "community": 4,
       "norm_label": "handledelete()"
     },
     {
@@ -4275,7 +4320,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\MedicineProductFullView.tsx",
       "source_location": "L233",
       "id": "medicineproductfullview_handlefileupload",
-      "community": 5,
+      "community": 4,
       "norm_label": "handlefileupload()"
     },
     {
@@ -4329,7 +4374,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\Settings.tsx",
       "source_location": "L1",
       "id": "d_work_eda_health_hub_frontend_src_pages_pharmacydashboard_settings_tsx",
-      "community": 17,
+      "community": 16,
       "norm_label": "settings.tsx"
     },
     {
@@ -4338,7 +4383,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\Settings.tsx",
       "source_location": "L95",
       "id": "settings_fetchdata",
-      "community": 17,
+      "community": 16,
       "norm_label": "fetchdata()"
     },
     {
@@ -4347,7 +4392,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\Settings.tsx",
       "source_location": "L146",
       "id": "settings_handlefileselect",
-      "community": 17,
+      "community": 16,
       "norm_label": "handlefileselect()"
     },
     {
@@ -4356,7 +4401,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\Settings.tsx",
       "source_location": "L190",
       "id": "settings_handleprofilesave",
-      "community": 17,
+      "community": 16,
       "norm_label": "handleprofilesave()"
     },
     {
@@ -4365,7 +4410,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\Settings.tsx",
       "source_location": "L209",
       "id": "settings_handleschedulesave",
-      "community": 17,
+      "community": 16,
       "norm_label": "handleschedulesave()"
     },
     {
@@ -4374,7 +4419,7 @@
       "source_file": "D:\\work\\eda-health-hub\\frontend\\src\\pages\\PharmacyDashboard\\Settings.tsx",
       "source_location": "L228",
       "id": "settings_updateschedule",
-      "community": 17,
+      "community": 16,
       "norm_label": "updateschedule()"
     },
     {
@@ -7838,6 +7883,78 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\RateLimitFilter.java",
+      "source_location": "L19",
+      "weight": 1.0,
+      "_src": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_security_ratelimitfilter_java",
+      "_tgt": "ratelimitfilter_ratelimitfilter",
+      "source": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_security_ratelimitfilter_java",
+      "target": "ratelimitfilter_ratelimitfilter",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\RateLimitFilter.java",
+      "source_location": "L26",
+      "weight": 1.0,
+      "_src": "ratelimitfilter_ratelimitfilter",
+      "_tgt": "ratelimitfilter_ratelimitfilter_createnewbucket",
+      "source": "ratelimitfilter_ratelimitfilter",
+      "target": "ratelimitfilter_ratelimitfilter_createnewbucket",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\RateLimitFilter.java",
+      "source_location": "L37",
+      "weight": 1.0,
+      "_src": "ratelimitfilter_ratelimitfilter",
+      "_tgt": "ratelimitfilter_ratelimitfilter_resolvebucket",
+      "source": "ratelimitfilter_ratelimitfilter",
+      "target": "ratelimitfilter_ratelimitfilter_resolvebucket",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\RateLimitFilter.java",
+      "source_location": "L42",
+      "weight": 1.0,
+      "_src": "ratelimitfilter_ratelimitfilter",
+      "_tgt": "ratelimitfilter_ratelimitfilter_dofilterinternal",
+      "source": "ratelimitfilter_ratelimitfilter",
+      "target": "ratelimitfilter_ratelimitfilter_dofilterinternal",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\RateLimitFilter.java",
+      "source_location": "L39",
+      "weight": 1.0,
+      "_src": "ratelimitfilter_ratelimitfilter_resolvebucket",
+      "_tgt": "ratelimitfilter_ratelimitfilter_createnewbucket",
+      "source": "ratelimitfilter_ratelimitfilter_createnewbucket",
+      "target": "ratelimitfilter_ratelimitfilter_resolvebucket",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\RateLimitFilter.java",
+      "source_location": "L54",
+      "weight": 1.0,
+      "_src": "ratelimitfilter_ratelimitfilter_dofilterinternal",
+      "_tgt": "ratelimitfilter_ratelimitfilter_resolvebucket",
+      "source": "ratelimitfilter_ratelimitfilter_resolvebucket",
+      "target": "ratelimitfilter_ratelimitfilter_dofilterinternal",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\SecurityConfig.java",
       "source_location": "L15",
       "weight": 1.0,
@@ -7851,7 +7968,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\security\\SecurityConfig.java",
-      "source_location": "L24",
+      "source_location": "L25",
       "weight": 1.0,
       "_src": "securityconfig_securityconfig",
       "_tgt": "securityconfig_securityconfig_securityfilterchain",
@@ -7863,7 +7980,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\FileService.java",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0,
       "_src": "d_work_eda_health_hub_backend_src_main_java_com_edahpharma_api_service_fileservice_java",
       "_tgt": "fileservice_fileservice",
@@ -7875,7 +7992,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\FileService.java",
-      "source_location": "L25",
+      "source_location": "L26",
       "weight": 1.0,
       "_src": "fileservice_fileservice",
       "_tgt": "fileservice_fileservice_uploadfile",
@@ -7887,7 +8004,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "D:\\work\\eda-health-hub\\backend\\src\\main\\java\\com\\edahpharma\\api\\service\\FileService.java",
-      "source_location": "L58",
+      "source_location": "L68",
       "weight": 1.0,
       "_src": "fileservice_fileservice",
       "_tgt": "fileservice_fileservice_getfilerecord",

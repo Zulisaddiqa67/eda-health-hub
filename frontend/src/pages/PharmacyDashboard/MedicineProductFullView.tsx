@@ -9,6 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import apiFetch from "@/api/apiClient";
 
 type Category = { categoryId: string; categoryName: string; categoryType?: string };
 
@@ -83,7 +84,7 @@ const MedicineProductFullView = () => {
   // Fetch existing item in edit mode
   useEffect(() => {
     if (!isEditMode) return;
-    fetch(`${apiBase}/${id}`, { headers: { Authorization: `Bearer ${token}` } })
+    apiFetch(`${apiBase}/${id}`, { headers: { Authorization: `Bearer ${token}` } })
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (data) setForm(data);
@@ -95,7 +96,7 @@ const MedicineProductFullView = () => {
 
   // Initial fetch: Top level categories
   useEffect(() => {
-    fetch(`/api/v1/categories?type=${requestedType}`)
+    apiFetch(`/api/v1/categories?type=${requestedType}`)
       .then(r => r.ok ? r.json() : [])
       .then(cats => {
         setCategoryPath([{ level: 0, categories: cats, selectedId: "" }]);
@@ -114,7 +115,7 @@ const MedicineProductFullView = () => {
       // 1. Trace up to find all parent IDs
       while (currentId) {
         try {
-          const res = await fetch(`/api/v1/categories/${currentId}`);
+          const res = await apiFetch(`/api/v1/categories/${currentId}`);
           if (!res.ok) break;
           const cat = await res.json();
           pathIds.unshift(currentId);
@@ -129,7 +130,7 @@ const MedicineProductFullView = () => {
       for (let i = 0; i < pathIds.length; i++) {
         const targetId = pathIds[i];
         const endpoint = parentId ? `/api/v1/categories/${parentId}/children` : `/api/v1/categories?type=${requestedType}`;
-        const res = await fetch(endpoint);
+        const res = await apiFetch(endpoint);
         const categories = res.ok ? await res.json() : [];
         
         newPath.push({ level: i, categories, selectedId: targetId });
@@ -138,7 +139,7 @@ const MedicineProductFullView = () => {
 
       // 3. Check for any children of the final selected category to add one more level
       if (parentId) {
-        const finalRes = await fetch(`/api/v1/categories/${parentId}/children`);
+        const finalRes = await apiFetch(`/api/v1/categories/${parentId}/children`);
         const finalCats = finalRes.ok ? await finalRes.json() : [];
         if (finalCats.length > 0) {
           newPath.push({ level: pathIds.length, categories: finalCats, selectedId: "" });
@@ -173,7 +174,7 @@ const MedicineProductFullView = () => {
     // 5. If an ID was selected, try to fetch its children
     if (selectedId) {
       try {
-        const res = await fetch(`/api/v1/categories/${selectedId}/children`);
+        const res = await apiFetch(`/api/v1/categories/${selectedId}/children`);
         const children = res.ok ? await res.json() : [];
         if (children.length > 0) {
           truncatedPath.push({ level: levelIndex + 1, categories: children, selectedId: "" });
@@ -203,9 +204,9 @@ const MedicineProductFullView = () => {
             fileId: form.fileId
           };
 
-      const res = await fetch(isEditMode ? `${apiBase}/${id}` : apiBase, {
+      const res = await apiFetch(isEditMode ? `${apiBase}/${id}` : apiBase, {
         method: isEditMode ? "PUT" : "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${token}` },
         body: JSON.stringify(payload),
       });
 
@@ -224,7 +225,7 @@ const MedicineProductFullView = () => {
 
   const handleDelete = async () => {
     if (!window.confirm("Retire this item from the registry?")) return;
-    await fetch(`${apiBase}/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+    await apiFetch(`${apiBase}/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
     navigate("/pharmacy-dashboard/inventory");
   };
 
@@ -240,7 +241,7 @@ const MedicineProductFullView = () => {
     formData.append("isPublic", "true"); // Inventory images are public
 
     try {
-      const res = await fetch("/api/files/upload", {
+      const res = await apiFetch("/api/files/upload", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: formData,

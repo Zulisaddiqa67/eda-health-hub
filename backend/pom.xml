@@ -12,12 +12,13 @@
 	<groupId>com.edahpharma</groupId>
 	<artifactId>api</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
+	<packaging>war</packaging>
 	<name>edah-pharma-api</name>
 	<description>EDAH-PHARMA REST API ecosystem</description>
 
 	<properties>
-		<java.version>17</java.version>
-		<lombok.version>1.18.32</lombok.version>
+		<java.version>21</java.version>
+		<lombok.version>1.18.38</lombok.version>
 		<org.mapstruct.version>1.5.5.Final</org.mapstruct.version>
 		<jjwt.version>0.12.5</jjwt.version>
 	</properties>
@@ -39,6 +40,11 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-tomcat</artifactId>
+			<scope>provided</scope>
 		</dependency>
 
 		<!-- Database (MySQL) -->
@@ -112,6 +118,12 @@
 			<artifactId>dotenv-java</artifactId>
 			<version>3.0.0</version>
 		</dependency>
+		<!-- Spring Boot DevTools for Live Reload -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-devtools</artifactId>
+			<optional>true</optional>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -132,8 +144,8 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
 				<configuration>
-					<source>17</source>
-					<target>17</target>
+					<source>21</source>
+					<target>21</target>
 					<annotationProcessorPaths>
 						<!-- Lombok must be placed before MapStruct in annotationProcessorPaths -->
 						<path>

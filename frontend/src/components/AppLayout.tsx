@@ -1,9 +1,10 @@
 import { ReactNode, useState } from "react";
 import AppSidebar from "./AppSidebar";
-import { Bell, Search, ShoppingCart } from "lucide-react";
+import { Bell, Search, ShoppingCart, Globe } from "lucide-react";
 import UnifiedCart from "./UnifiedCart";
 import BottomNav from "./BottomNav";
 import { useCart } from "@/context/CartContext";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -15,6 +16,7 @@ interface AppLayoutProps {
 const AppLayout = ({ children, title, subtitle, headerActions }: AppLayoutProps) => {
   const [showCart, setShowCart] = useState(false);
   const { cartItems, setCartItems } = useCart();
+  const { language, toggleLanguage } = useLanguage();
 
   const handleSearchClick = () => {
     setCartItems([
@@ -29,7 +31,7 @@ const AppLayout = ({ children, title, subtitle, headerActions }: AppLayoutProps)
   return (
     <div className="min-h-screen bg-background">
       <AppSidebar />
-      <div className="md:ml-64 pb-20 md:pb-0">
+      <div className="md:ms-64 pb-20 md:pb-0">
         {/* Top Bar */}
         <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-border px-6 md:px-8 py-3 md:py-4">
           <div className="flex items-center justify-between">
@@ -48,14 +50,23 @@ const AppLayout = ({ children, title, subtitle, headerActions }: AppLayoutProps)
             <div className="flex items-center gap-3">
               {headerActions}
               <div className="relative hidden md:block">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <input
                   placeholder="Search..."
                   onClick={handleSearchClick}
-                  className="h-10 pl-9 pr-4 rounded-xl bg-muted border-0 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 w-64 transition-shadow cursor-default"
+                  className="h-10 ps-9 pe-4 rounded-xl bg-muted border-0 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 w-64 transition-shadow cursor-default"
                   readOnly
                 />
               </div>
+              
+              <button 
+                onClick={toggleLanguage}
+                className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted hover:bg-muted/80 transition-colors text-xs font-bold uppercase tracking-wider text-muted-foreground"
+              >
+                <Globe size={16} />
+                <span>{language === 'en' ? 'AR' : 'EN'}</span>
+              </button>
+
               <button onClick={() => setShowCart(true)} className="relative p-2.5 rounded-xl bg-muted hover:bg-muted/80 transition-colors">
                 <ShoppingCart size={18} className="text-muted-foreground" />
                 {cartItems.length > 0 && (

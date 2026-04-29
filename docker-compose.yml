@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  eda-health-hub:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: eda-health-hub-dev
+    ports:
+      - "3000:3000"   # Frontend
+      - "8081:8080"   # Backend (mapped to 8081 as per your command)
+      - "3600:3600"   # Extra service port
+    environment:
+      - DB_HOST=host.docker.internal
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true # Helps with file change detection on Windows
+    volumes:
+      # Sync source code folders
+      - ./frontend:/app/frontend
+      - ./backend:/app/backend
+      - ./dev-start.sh:/app/dev-start.sh
+      # Prevent local node_modules from overwriting container node_modules
+      - /app/frontend/node_modules
+      - /app/backend/target
+    command: /app/dev-start.sh
+    # Ensure start.sh and dev-start.sh have correct permissions and line endings
+    entrypoint: ["/bin/bash", "-c", "cp /app/dev-start.sh /tmp/dev-start.sh && sed -i 's/\\r$$//' /tmp/dev-start.sh && chmod +x /tmp/dev-start.sh && /tmp/dev-start.sh"]
+
+networks:
+  default:
+    name: eda-network

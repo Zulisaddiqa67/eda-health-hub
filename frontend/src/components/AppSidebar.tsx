@@ -16,7 +16,7 @@ const AppSidebar = () => {
   };
 
   return (
-    <aside className="fixed left-0 top-0 bottom-0 w-64 bg-card border-r border-border hidden md:flex flex-col z-40">
+    <aside className="fixed inset-y-0 start-0 w-64 bg-card border-e border-border hidden md:flex flex-col z-40">
       {/* Logo */}
       <div className="p-5 border-b border-border">
         <div className="flex items-center gap-3">

@@ -4,6 +4,7 @@ import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import apiFetch from "@/api/apiClient";
 
 type Category = {
   categoryId: string;
@@ -37,7 +38,7 @@ const CategoryManagement = () => {
   const fetchCategories = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/categories/all", {
+      const res = await apiFetch("/api/v1/categories/all", {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data: Category[] = res.ok ? await res.json() : [];
@@ -80,10 +81,9 @@ const CategoryManagement = () => {
   const handleCreate = async () => {
     if (!newCat.categoryName) return;
     try {
-      const res = await fetch("/api/v1/categories", {
+      const res = await apiFetch("/api/v1/categories", {
         method: "POST",
         headers: { 
-          "Content-Type": "application/json",
           Authorization: `Bearer ${token}` 
         },
         body: JSON.stringify({
@@ -105,7 +105,7 @@ const CategoryManagement = () => {
 
   const handleStatusUpdate = async (id: string, status: string) => {
     try {
-      const res = await fetch(`/api/categories/${id}/status?status=${status}`, {
+      const res = await apiFetch(`/api/v1/categories/${id}/status?status=${status}`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}` }
       });
