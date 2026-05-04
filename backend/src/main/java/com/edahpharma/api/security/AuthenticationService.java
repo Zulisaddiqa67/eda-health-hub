@@ -67,13 +67,13 @@ public class AuthenticationService {
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        request.getEmail(),
+                        request.getPhone(),
                         request.getPassword()
                 )
         );
 
-        var user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Invalid email or password"));
+        var user = userRepository.findByPhone(request.getPhone())
+                .orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Invalid phone or password"));
 
         var jwtToken = jwtService.generateToken(user);
         return AuthenticationResponse.builder()

@@ -17,6 +17,13 @@ import OrderConfirmation from "../pages/OrderConfirmation";
 // Auth & Public
 import Login from "../pages/Login";
 import Register from "../pages/Register";
+import VerifyOTP from "../pages/Auth/VerifyOTP";
+import SetupPassword from "../pages/Auth/SetupPassword";
+import RegistrationSuccess from "../pages/Auth/RegistrationSuccess";
+import ForgotPassword from "../pages/Auth/ForgotPassword";
+import ForgotVerifyOTP from "../pages/Auth/ForgotVerifyOTP";
+import ResetPassword from "../pages/Auth/ResetPassword";
+import ResetSuccess from "../pages/Auth/ResetSuccess";
 import Unauthorized from "../pages/Unauthorized";
 import NotFound from "../pages/NotFound";
 
@@ -67,6 +74,13 @@ export const APP_ROUTES: AppRoute[] = [
   // =====================
   { path: "/login", element: <Login />, isPublic: true },
   { path: "/register", element: <Register />, isPublic: true },
+  { path: "/verify-otp", element: <VerifyOTP />, isPublic: true },
+  { path: "/setup-password", element: <SetupPassword />, isPublic: true },
+  { path: "/registration-success", element: <RegistrationSuccess />, isPublic: true },
+  { path: "/forgot-password", element: <ForgotPassword />, isPublic: true },
+  { path: "/forgot-password-otp", element: <ForgotVerifyOTP />, isPublic: true },
+  { path: "/reset-password", element: <ResetPassword />, isPublic: true },
+  { path: "/reset-success", element: <ResetSuccess />, isPublic: true },
   { path: "/unauthorized", element: <Unauthorized />, isPublic: true },
   
   { path: "/doctor/login", element: <DoctorLogin />, isPublic: true },

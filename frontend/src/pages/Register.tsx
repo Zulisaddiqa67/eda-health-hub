@@ -1,150 +1,73 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { useAuth } from "@/context/AuthContext";
+import AuthLayout from "./Auth/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { UserPlus, Mail, Lock, Phone, AlertCircle, Loader2 } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { motion } from "framer-motion";
-import apiFetch from "@/api/apiClient";
+import { ShieldCheck } from "lucide-react";
 
 const Register = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [phone, setPhone] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
+  const [mobileNumber, setMobileNumber] = useState("");
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      if (user?.role === "DOCTOR") {
-        navigate("/doctor/dashboard");
-      } else if (user?.role?.includes("PHARMACY")) {
-        navigate("/pharmacy-dashboard");
-      } else {
-        navigate("/");
-      }
-    }
-  }, [isAuthenticated, user, navigate]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setError("");
-
-    try {
-      // Register with role CLIENT by default
-      const response = await apiFetch("/api/v1/auth/register", {
-        method: "POST",
-        body: JSON.stringify({ email, password, phone, role: "CLIENT" }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Registration failed. Email might already be in use.");
-      }
-
-      const data = await response.json();
-      login(data.token, data.user);
-      navigate("/");
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    // Simulate sending OTP, then navigate to OTP screen
+    setTimeout(() => {
+      navigate("/verify-otp", { state: { phone: mobileNumber } });
+    }, 500);
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-background p-4 bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-primary/10 via-background to-background">
+    <AuthLayout>
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.4 }}
-        className="w-full max-w-md"
+        className="w-full"
       >
-        <Card className="border-border shadow-elevated">
-          <CardHeader className="space-y-1 pb-8 text-center">
-            <div className="flex justify-center mb-4">
-              <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center shadow-card">
-                <span className="text-primary-foreground font-display font-bold text-xl">EP</span>
-              </div>
-            </div>
-            <CardTitle className="text-2xl font-display font-bold tracking-tight">Create Account</CardTitle>
-            <CardDescription>Join EDAH-PHARMA to manage your healthcare delivery</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>Error</AlertTitle>
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-              <div className="space-y-2">
-                <Label htmlFor="email font-semibold">Email</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="name@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="pl-10 h-11 bg-muted/30 border-border/50 focus:border-primary transition-all"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="phone font-semibold">Phone Number</Label>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="phone"
-                    type="tel"
-                    placeholder="+225 00 00 00 00"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    required
-                    className="pl-10 h-11 bg-muted/30 border-border/50 focus:border-primary transition-all"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password font-semibold">Password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    className="pl-10 h-11 bg-muted/30 border-border/50 focus:border-primary transition-all"
-                  />
-                </div>
-              </div>
-              <Button type="submit" className="w-full h-11 font-semibold shadow-card hover:shadow-elevated transition-all mt-4" disabled={loading}>
-                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UserPlus className="mr-2 h-4 w-4" />}
-                Sign Up
-              </Button>
-            </form>
-          </CardContent>
-          <CardFooter className="flex flex-col space-y-4 border-t border-border/50 pt-6">
-            <div className="text-sm text-center text-muted-foreground">
-              Already have an account?{" "}
-              <Link to="/login" className="font-semibold text-primary hover:underline underline-offset-4">
-                Sign in
-              </Link>
-            </div>
-          </CardFooter>
-        </Card>
+        <h1 className="text-4xl font-bold mb-10 tracking-tight">Sign up</h1>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="mobile" className="font-semibold text-sm">Mobile Number*</Label>
+            <Input
+              id="mobile"
+              type="tel"
+              placeholder="Enter mobile number"
+              value={mobileNumber}
+              onChange={(e) => setMobileNumber(e.target.value)}
+              className="h-12 bg-background border-border/60 focus:border-primary rounded-xl text-base"
+              required
+            />
+          </div>
+
+          <Button 
+            type="submit" 
+            className="w-full h-12 text-[15px] font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
+          >
+            Continue
+          </Button>
+        </form>
+
+        <div className="mt-8 text-center text-[15px] text-muted-foreground">
+          Already have an account?{" "}
+          <Link to="/login" className="font-semibold text-primary hover:underline underline-offset-4">
+            Log in
+          </Link>
+        </div>
+
+        <div className="mt-12">
+          <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 flex gap-3 items-start">
+            <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+            <p className="text-xs text-primary/80 font-medium leading-relaxed">
+              Your data is encrypted and protected with enterprise-grade security standards
+            </p>
+          </div>
+        </div>
       </motion.div>
-    </div>
+    </AuthLayout>
   );
 };
 

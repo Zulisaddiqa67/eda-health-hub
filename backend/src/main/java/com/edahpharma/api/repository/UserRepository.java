@@ -36,6 +36,12 @@ public class UserRepository {
         return users.stream().findFirst();
     }
 
+    public Optional<User> findByPhone(String phone) {
+        String sql = "SELECT * FROM users WHERE phone = ?";
+        List<User> users = jdbcTemplate.query(sql, userRowMapper, phone);
+        return users.stream().findFirst();
+    }
+
     public User save(User user) {
         if (user.getId() == null) {
             String uuid = java.util.UUID.randomUUID().toString();
