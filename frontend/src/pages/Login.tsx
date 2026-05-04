@@ -1,34 +1,22 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { useAuth } from "@/context/AuthContext";
+import AuthLayout from "./Auth/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { LogIn, Mail, Lock, AlertCircle, Loader2 } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { motion } from "framer-motion";
+import { useAuth } from "@/context/AuthContext";
 import apiFetch from "@/api/apiClient";
+import { Loader2 } from "lucide-react";
 
 const Login = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      if (user?.role === "DOCTOR") {
-        navigate("/doctor/dashboard");
-      } else if (user?.role?.includes("PHARMACY")) {
-        navigate("/pharmacy-dashboard");
-      } else {
-        navigate("/");
-      }
-    }
-  }, [isAuthenticated, user, navigate]);
+  const { login } = useAuth();
+  
+  const [mobileNumber, setMobileNumber] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,16 +26,24 @@ const Login = () => {
     try {
       const response = await apiFetch("/api/v1/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ phone: mobileNumber, password }),
       });
 
       if (!response.ok) {
-        throw new Error("Invalid email or password");
+        throw new Error("Invalid phone number or password.");
       }
 
       const data = await response.json();
       login(data.token, data.user);
-      navigate("/");
+      
+      // Route based on role
+      if (data.user?.role === "DOCTOR") {
+        navigate("/doctor/dashboard");
+      } else if (data.user?.role?.includes("PHARMACY")) {
+        navigate("/pharmacy-dashboard");
+      } else {
+        navigate("/");
+      }
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -56,83 +52,72 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-background p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-background to-background">
+    <AuthLayout>
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.4 }}
-        className="w-full max-w-md"
+        className="w-full"
       >
-        <Card className="border-border shadow-elevated overflow-hidden">
-          <CardHeader className="space-y-1 pb-8 text-center">
-            <div className="flex justify-center mb-4">
-              <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center shadow-card">
-                <span className="text-primary-foreground font-display font-bold text-xl">EP</span>
-              </div>
+        <h1 className="text-4xl font-bold mb-3 tracking-tight">Login</h1>
+        <p className="text-muted-foreground text-[15px] mb-10">
+          Welcome back! Please enter your details
+        </p>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {error && (
+            <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-md font-medium">
+              {error}
             </div>
-            <CardTitle className="text-2xl font-display font-bold tracking-tight">Welcome Back</CardTitle>
-            <CardDescription>Enter your credentials to access your account</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>Error</AlertTitle>
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-              <div className="space-y-2">
-                <Label htmlFor="email font-semibold">Email</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="name@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="pl-10 h-11 bg-muted/30 border-border/50 focus:border-primary transition-all"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password font-semibold">Password</Label>
-                  <Button variant="link" className="px-0 font-semibold text-xs text-primary" type="button">
-                    Forgot password?
-                  </Button>
-                </div>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    className="pl-10 h-11 bg-muted/30 border-border/50 focus:border-primary transition-all"
-                  />
-                </div>
-              </div>
-              <Button type="submit" className="w-full h-11 font-semibold shadow-card hover:shadow-elevated transition-all" disabled={loading}>
-                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
-                Sign In
-              </Button>
-            </form>
-          </CardContent>
-          <CardFooter className="flex flex-col space-y-4 border-t border-border/50 pt-6">
-            <div className="text-sm text-center text-muted-foreground">
-              Don't have an account?{" "}
-              <Link to="/register" className="font-semibold text-primary hover:underline underline-offset-4">
-                Sign up
+          )}
+          <div className="space-y-2">
+            <Label htmlFor="mobile" className="font-semibold text-sm">Mobile Number</Label>
+            <Input
+              id="mobile"
+              type="tel"
+              placeholder="Enter your mobile number"
+              value={mobileNumber}
+              onChange={(e) => setMobileNumber(e.target.value)}
+              className="h-12 bg-background border-border/60 focus:border-primary rounded-xl text-base"
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="password" className="font-semibold text-sm">Password</Label>
+            <Input
+              id="password"
+              type="password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="h-12 bg-background border-border/60 focus:border-primary rounded-xl text-base tracking-widest"
+              required
+            />
+            <div className="flex justify-end pt-1">
+              <Link to="/forgot-password" className="text-sm font-medium text-primary hover:underline">
+                Forgot password?
               </Link>
             </div>
-          </CardFooter>
-        </Card>
+          </div>
+
+          <Button 
+            type="submit" 
+            disabled={loading}
+            className="w-full h-12 text-[15px] font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
+          >
+            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Signin"}
+          </Button>
+        </form>
+
+        <div className="mt-8 text-center text-[15px] text-muted-foreground">
+          Don't have an account?{" "}
+          <Link to="/register" className="font-semibold text-primary hover:underline underline-offset-4">
+            Sign up
+          </Link>
+        </div>
       </motion.div>
-    </div>
+    </AuthLayout>
   );
 };
 
