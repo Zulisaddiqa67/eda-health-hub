@@ -1,7 +1,7 @@
 # Graph Report - D:\work\eda-health-hub  (2026-05-04)
 
 ## Corpus Check
-- 190 files · ~636,008 words
+- 190 files · ~636,385 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -175,16 +175,16 @@
 10. `ProductController` - 6 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `handleSubmit()` --calls--> `apiFetch()`  [INFERRED]
-  D:\work\eda-health-hub\frontend\src\pages\Login.tsx → D:\work\eda-health-hub\frontend\src\api\apiClient.ts
-- `handleSubmit()` --calls--> `apiFetch()`  [INFERRED]
-  D:\work\eda-health-hub\frontend\src\pages\Register.tsx → D:\work\eda-health-hub\frontend\src\api\apiClient.ts
-- `fetchInventory()` --calls--> `apiFetch()`  [INFERRED]
-  D:\work\eda-health-hub\frontend\src\pages\PharmacyDashboard\Inventory.tsx → D:\work\eda-health-hub\frontend\src\api\apiClient.ts
-- `handleDelete()` --calls--> `apiFetch()`  [INFERRED]
-  D:\work\eda-health-hub\frontend\src\pages\PharmacyDashboard\Inventory.tsx → D:\work\eda-health-hub\frontend\src\api\apiClient.ts
-- `resolvePath()` --calls--> `apiFetch()`  [INFERRED]
-  D:\work\eda-health-hub\frontend\src\pages\PharmacyDashboard\MedicineProductFullView.tsx → D:\work\eda-health-hub\frontend\src\api\apiClient.ts
+- `apiFetch()` --calls--> `handleSubmit()`  [INFERRED]
+  D:\work\eda-health-hub\frontend\src\api\apiClient.ts → D:\work\eda-health-hub\frontend\src\pages\Login.tsx
+- `apiFetch()` --calls--> `handleSubmit()`  [INFERRED]
+  D:\work\eda-health-hub\frontend\src\api\apiClient.ts → D:\work\eda-health-hub\frontend\src\pages\Register.tsx
+- `apiFetch()` --calls--> `fetchInventory()`  [INFERRED]
+  D:\work\eda-health-hub\frontend\src\api\apiClient.ts → D:\work\eda-health-hub\frontend\src\pages\PharmacyDashboard\Inventory.tsx
+- `apiFetch()` --calls--> `handleDelete()`  [INFERRED]
+  D:\work\eda-health-hub\frontend\src\api\apiClient.ts → D:\work\eda-health-hub\frontend\src\pages\PharmacyDashboard\Inventory.tsx
+- `apiFetch()` --calls--> `resolvePath()`  [INFERRED]
+  D:\work\eda-health-hub\frontend\src\api\apiClient.ts → D:\work\eda-health-hub\frontend\src\pages\PharmacyDashboard\MedicineProductFullView.tsx
 
 ## Communities
 
