@@ -1,6 +1,6 @@
 package com.edahpharma.api.repository;
 
-import com.edahpharma.api.model.PharmacyDocument;
+import com.edahpharma.api.model.BranchDocument;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -10,12 +10,12 @@ import java.util.List;
 
 @Repository
 @RequiredArgsConstructor
-public class PharmacyDocumentRepository {
+public class BranchDocumentRepository {
 
     private final JdbcTemplate jdbcTemplate;
 
-    private final RowMapper<PharmacyDocument> rowMapper = (rs, rowNum) -> PharmacyDocument.builder()
-            .pharmacyId(rs.getString("pharmacy_id"))
+    private final RowMapper<BranchDocument> rowMapper = (rs, rowNum) -> BranchDocument.builder()
+            .branchId(rs.getString("branch_id"))
             .documentId(rs.getString("document_id"))
             .fileId(rs.getString("file_id"))
             .documentType(rs.getString("document_type"))
@@ -26,18 +26,18 @@ public class PharmacyDocumentRepository {
             .uploadedAt(rs.getTimestamp("uploaded_at") != null ? rs.getTimestamp("uploaded_at").toLocalDateTime() : null)
             .build();
 
-    public List<PharmacyDocument> findByPharmacyId(String pharmacyId) {
-        String sql = "SELECT * FROM pharmacy_document WHERE pharmacy_id = ?";
-        return jdbcTemplate.query(sql, rowMapper, pharmacyId);
+    public List<BranchDocument> findByBranchId(String branchId) {
+        String sql = "SELECT * FROM branch_document WHERE branch_id = ?";
+        return jdbcTemplate.query(sql, rowMapper, branchId);
     }
 
-    public void save(PharmacyDocument doc) {
-        String sql = "INSERT INTO pharmacy_document (pharmacy_id, document_id, file_id, document_type, status, reason, created_by) VALUES (?, ?, ?, ?, ?, ?, ?) " +
+    public void save(BranchDocument doc) {
+        String sql = "INSERT INTO branch_document (branch_id, document_id, file_id, document_type, status, reason, created_by) VALUES (?, ?, ?, ?, ?, ?, ?) " +
                      "ON DUPLICATE KEY UPDATE file_id = VALUES(file_id), document_type = VALUES(document_type), status = VALUES(status), reason = VALUES(reason)";
-        jdbcTemplate.update(sql, doc.getPharmacyId(), doc.getDocumentId(), doc.getFileId(), doc.getDocumentType(), doc.getStatus(), doc.getReason(), doc.getCreatedBy());
+        jdbcTemplate.update(sql, doc.getBranchId(), doc.getDocumentId(), doc.getFileId(), doc.getDocumentType(), doc.getStatus(), doc.getReason(), doc.getCreatedBy());
     }
 
-    public void delete(String pharmacyId, String documentId) {
-        jdbcTemplate.update("DELETE FROM pharmacy_document WHERE pharmacy_id = ? AND document_id = ?", pharmacyId, documentId);
+    public void delete(String branchId, String documentId) {
+        jdbcTemplate.update("DELETE FROM branch_document WHERE branch_id = ? AND document_id = ?", branchId, documentId);
     }
 }

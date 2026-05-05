@@ -5,9 +5,9 @@ import { useAuth } from "@/context/AuthContext";
 import { getSidebarNavigation } from "@/config/routes.config";
 
 export const Sidebar = () => {
-  const pharmacyLinks = getSidebarNavigation("pharmacy").sort((a, b) => a.order - b.order);
-  const navigation = pharmacyLinks.filter(link => link.group === "main");
-  const secondaryNavigation = pharmacyLinks.filter(link => link.group === "secondary");
+  const branchLinks = getSidebarNavigation("branch").sort((a, b) => a.order - b.order);
+  const navigation = branchLinks.filter(link => link.group === "main");
+  const secondaryNavigation = branchLinks.filter(link => link.group === "secondary");
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -28,7 +28,7 @@ export const Sidebar = () => {
           </div>
           <div>
             <h1 className="font-display text-base font-bold tracking-tight">EDAH PHARMA</h1>
-            <p className="text-[10px] text-muted-foreground font-medium">Pharmacy Portal</p>
+            <p className="text-[10px] text-muted-foreground font-medium">Branch Portal</p>
           </div>
         </div>
       </div>
@@ -101,7 +101,7 @@ export const Sidebar = () => {
             <User size={20} />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold truncate text-foreground leading-tight">{user?.fullName || user?.email || "Pharmacy Staff"}</p>
+            <p className="text-sm font-bold truncate text-foreground leading-tight">{user?.fullName || user?.email || "Branch Staff"}</p>
             <p className="text-[10px] text-muted-foreground font-medium truncate uppercase tracking-tighter">
               {user?.role?.replace(/_/g, ' ') || "Pharmacist"}
             </p>

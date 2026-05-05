@@ -16,8 +16,8 @@ const RoleRoute: React.FC<RoleRouteProps> = ({ allowedRoles }) => {
   if (!user || !allowedRoles.includes(user.role)) {
     // Smart redirect based on actual user role
     // This prevents users from getting "stuck" on unauthorized screens if they visit the root URL `/`
-    if (user?.role?.includes("PHARMACY")) {
-      return <Navigate to="/pharmacy-dashboard" replace />;
+    if (user?.role?.includes("BRANCH")) {
+      return <Navigate to="/branch-dashboard" replace />;
     }
     if (user?.role === "DOCTOR") {
       return <Navigate to="/doctor/dashboard" replace />;

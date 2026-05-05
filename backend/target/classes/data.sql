@@ -7,8 +7,8 @@
 INSERT IGNORE INTO `users` VALUES 
 ('1','admin@edahpharma.com','$2a$10$X7gev74BA8OkYhSS7atMoOh6vvAOGTRkGRUmhpo0ZCKndHskOoAzS','Super Admin','+22500000001','SUPER_ADMIN',NULL,NULL,'ACTIVE','2026-03-29 12:18:37','2026-04-15 06:37:55'),
 ('14','test_user@edah.com','$2a$10$X7gev74BA8OkYhSS7atMoOh6vvAOGTRkGRUmhpo0ZCKndHskOoAzS','Test User','+22501020304','CLIENT',NULL,NULL,'ACTIVE','2026-03-29 12:46:44','2026-04-15 06:37:55'),
-('2','centrale@edahpharma.com','$2a$10$X7gev74BA8OkYhSS7atMoOh6vvAOGTRkGRUmhpo0ZCKndHskOoAzS','Centrale Pharmacy Admin','+22507001122','PHARMACY_ADMIN',NULL,NULL,'ACTIVE','2026-03-29 12:18:37','2026-04-15 06:37:55'),
-('3','port@edahpharma.com','$2a$10$X7gev74BA8OkYhSS7atMoOh6vvAOGTRkGRUmhpo0ZCKndHskOoAzS','Port Pharmacy Admin','+22501223344','PHARMACY_ADMIN',NULL,NULL,'ACTIVE','2026-03-29 12:18:37','2026-04-15 06:37:55'),
+('2','centrale@edahpharma.com','$2a$10$X7gev74BA8OkYhSS7atMoOh6vvAOGTRkGRUmhpo0ZCKndHskOoAzS','Centrale Branch Admin','+22507001122','BRANCH_ADMIN',NULL,NULL,'ACTIVE','2026-03-29 12:18:37','2026-04-15 06:37:55'),
+('3','port@edahpharma.com','$2a$10$X7gev74BA8OkYhSS7atMoOh6vvAOGTRkGRUmhpo0ZCKndHskOoAzS','Port Branch Admin','+22501223344','BRANCH_ADMIN',NULL,NULL,'ACTIVE','2026-03-29 12:18:37','2026-04-15 06:37:55'),
 ('4','amara@example.com','$2a$10$X7gev74BA8OkYhSS7atMoOh6vvAOGTRkGRUmhpo0ZCKndHskOoAzS','Amara Koné','+22505556677','CLIENT',NULL,NULL,'ACTIVE','2026-03-29 12:18:37','2026-04-15 06:37:55'),
 ('50','new_user@example.com','$2a$10$X7gev74BA8OkYhSS7atMoOh6vvAOGTRkGRUmhpo0ZCKndHskOoAzS','New User','+22500000000','CLIENT',NULL,NULL,'ACTIVE','2026-03-29 14:05:25','2026-04-15 06:38:07'),
 ('62','fresh_user@example.com','$2a$10$X7gev74BA8OkYhSS7atMoOh6vvAOGTRkGRUmhpo0ZCKndHskOoAzS','Fresh User','+22500000000','CLIENT',NULL,NULL,'ACTIVE','2026-03-29 14:29:34','2026-03-29 14:29:34');

@@ -17,7 +17,7 @@ import java.util.List;
 public class OrderResponse {
     private String id;
     private String userId;
-    private String pharmacyId;
+    private String branchId;
     private String pickupDeliveryAddressId;
     private String destinationDeliveryAddressId;
     private String deliveryRiderId;

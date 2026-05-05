@@ -148,7 +148,7 @@ DROP TABLE IF EXISTS `orders`;
 CREATE TABLE `orders` (
   `order_id` varchar(36) NOT NULL,
   `user_id` varchar(36) DEFAULT NULL,
-  `pharmacy_id` varchar(36) DEFAULT NULL,
+  `branch_id` varchar(36) DEFAULT NULL,
   `pickup_delivery_address_id` varchar(36) DEFAULT NULL,
   `destination_delivery_address_id` varchar(36) DEFAULT NULL,
   `delivery_rider_id` varchar(36) DEFAULT NULL,
@@ -168,12 +168,12 @@ CREATE TABLE `orders` (
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --
--- Table structure for table `pharmacies`
+-- Table structure for table `branches`
 --
-DROP TABLE IF EXISTS `pharmacies`;
-CREATE TABLE `pharmacies` (
-  `pharmacy_id` varchar(36) NOT NULL,
-  `pharmacy_name` varchar(255) NOT NULL,
+DROP TABLE IF EXISTS `branches`;
+CREATE TABLE `branches` (
+  `branch_id` varchar(36) NOT NULL,
+  `branch_name` varchar(255) NOT NULL,
   `license_number` varchar(100) NOT NULL,
   `owner_name` varchar(255) DEFAULT NULL,
   `phone` varchar(20) DEFAULT NULL,
@@ -186,43 +186,43 @@ CREATE TABLE `pharmacies` (
   `longitude` decimal(11,8) DEFAULT NULL,
   `is_24_hours` tinyint(1) DEFAULT '0',
   `status` enum('active','inactive') DEFAULT 'active',
-  `pharmacy_chain_id` varchar(36) DEFAULT NULL,
+  `branch_chain_id` varchar(36) DEFAULT NULL,
   `created_by` varchar(36) DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `pharmaciescol` varchar(45) DEFAULT NULL,
+  `branchescol` varchar(45) DEFAULT NULL,
   `document_approval` enum('pending','verified','suspended') DEFAULT NULL,
-  PRIMARY KEY (`pharmacy_id`),
+  PRIMARY KEY (`branch_id`),
   UNIQUE KEY `license_number` (`license_number`),
-  KEY `idx_pharmacy_chain` (`pharmacy_chain_id`),
-  KEY `idx_pharmacy_name` (`pharmacy_name`)
+  KEY `idx_branch_chain` (`branch_chain_id`),
+  KEY `idx_branch_name` (`branch_name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --
--- Table structure for table `pharmacies_stock_price`
+-- Table structure for table `branches_stock_price`
 --
-DROP TABLE IF EXISTS `pharmacies_stock_price`;
-CREATE TABLE `pharmacies_stock_price` (
-  `pharmacy_id` varchar(36) NOT NULL,
+DROP TABLE IF EXISTS `branches_stock_price`;
+CREATE TABLE `branches_stock_price` (
+  `branch_id` varchar(36) NOT NULL,
   `medicine_id` varchar(36) NOT NULL,
   `stocks` int(11) DEFAULT '0',
   `price` decimal(10,2) DEFAULT '0.00',
   `created_by` varchar(36) DEFAULT NULL,
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`pharmacy_id`,`medicine_id`),
+  PRIMARY KEY (`branch_id`,`medicine_id`),
   KEY `idx_stock_medicine` (`medicine_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --
--- Table structure for table `pharmacy_chain`
+-- Table structure for table `branch_chain`
 --
-DROP TABLE IF EXISTS `pharmacy_chain`;
-CREATE TABLE `pharmacy_chain` (
-  `pharmacy_chain_id` varchar(36) NOT NULL,
-  `pharmacy_brand_name` varchar(255) DEFAULT NULL,
+DROP TABLE IF EXISTS `branch_chain`;
+CREATE TABLE `branch_chain` (
+  `branch_chain_id` varchar(36) NOT NULL,
+  `branch_brand_name` varchar(255) DEFAULT NULL,
   `description` text,
-  `main_pharmacy_id` varchar(45) DEFAULT NULL,
+  `main_branch_id` varchar(45) DEFAULT NULL,
   `location` text,
   `latitude` decimal(10,8) DEFAULT NULL,
   `longitude` decimal(11,8) DEFAULT NULL,
@@ -233,22 +233,22 @@ CREATE TABLE `pharmacy_chain` (
   `created_by` varchar(36) DEFAULT NULL,
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`pharmacy_chain_id`)
+  PRIMARY KEY (`branch_chain_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --
--- Table structure for table `pharmacy_document`
+-- Table structure for table `branch_document`
 --
-DROP TABLE IF EXISTS `pharmacy_document`;
-CREATE TABLE `pharmacy_document` (
-  `pharmacy_id` varchar(36) NOT NULL,
+DROP TABLE IF EXISTS `branch_document`;
+CREATE TABLE `branch_document` (
+  `branch_id` varchar(36) NOT NULL,
   `document_id` varchar(36) NOT NULL,
   `status` enum('pending','approved','rejected') DEFAULT NULL,
   `reason` text,
   `created_by` varchar(36) DEFAULT NULL,
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   `uploaded_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`pharmacy_id`,`document_id`)
+  PRIMARY KEY (`branch_id`,`document_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --
@@ -296,7 +296,7 @@ CREATE TABLE `products` (
 DROP TABLE IF EXISTS `schedules`;
 CREATE TABLE `schedules` (
   `schedule_id` varchar(36) NOT NULL,
-  `entity_type` enum('PHARMACY','DOCTOR','CLINIC','LAB') NOT NULL,
+  `entity_type` enum('BRANCH','DOCTOR','CLINIC','LAB') NOT NULL,
   `entity_id` int(11) NOT NULL,
   `day_of_week` enum('MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY') NOT NULL,
   `is_open` tinyint(1) DEFAULT '1',
@@ -320,16 +320,16 @@ CREATE TABLE `users` (
   `password_hash` varchar(255) NOT NULL,
   `full_name` varchar(255) DEFAULT NULL,
   `phone` varchar(50) DEFAULT NULL,
-  `role` varchar(50) NOT NULL COMMENT 'SUPER_ADMIN, CHAIN_ADMIN, PHARMACY_ADMIN, PHARMACY_STAFF, CLIENT, DRIVER',
-  `pharmacy_id` varchar(36) DEFAULT NULL,
-  `pharmacy_chain_id` varchar(36) DEFAULT NULL,
+  `role` varchar(50) NOT NULL COMMENT 'SUPER_ADMIN, CHAIN_ADMIN, BRANCH_ADMIN, BRANCH_STAFF, CLIENT, DRIVER',
+  `branch_id` varchar(36) DEFAULT NULL,
+  `branch_chain_id` varchar(36) DEFAULT NULL,
   `status` varchar(50) DEFAULT 'ACTIVE',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`),
-  KEY `idx_user_pharmacy` (`pharmacy_id`),
-  KEY `idx_user_chain` (`pharmacy_chain_id`)
+  KEY `idx_user_branch` (`branch_id`),
+  KEY `idx_user_chain` (`branch_chain_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 SET FOREIGN_KEY_CHECKS=1;

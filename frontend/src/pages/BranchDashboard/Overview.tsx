@@ -46,7 +46,7 @@ const Overview = () => {
               Download Report
             </Button>
             <Button 
-              onClick={() => navigate('/pharmacy-dashboard/inventory')}
+              onClick={() => navigate('/branch-dashboard/inventory')}
               className="h-11 px-6 rounded-xl text-xs font-bold bg-primary text-primary-foreground shadow-card hover:shadow-lg transition-all flex items-center gap-2 flex-1 sm:flex-none"
             >
               <Plus size={16} /> New Product
@@ -65,7 +65,7 @@ const Overview = () => {
             <p className="text-xs text-destructive/80 font-medium mt-1">{dashboardMetrics.newOrders} Incoming prescriptions are awaiting immediate review and packaging.</p>
           </div>
           <Button 
-            onClick={() => navigate('/pharmacy-dashboard/orders')}
+            onClick={() => navigate('/branch-dashboard/orders')}
             className="w-full sm:w-auto h-11 px-8 bg-destructive hover:bg-destructive/90 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-sm"
           >
             Review Orders
@@ -164,7 +164,7 @@ const Overview = () => {
                 <h3 className="text-sm font-bold uppercase tracking-widest text-foreground">Recent Activity</h3>
             </div>
             <button 
-              onClick={() => navigate('/pharmacy-dashboard/orders')}
+              onClick={() => navigate('/branch-dashboard/orders')}
               className="text-[10px] font-bold text-primary hover:underline uppercase tracking-widest"
             >
               View All
@@ -175,7 +175,7 @@ const Overview = () => {
             {orders.slice(0, 5).map((order: DashboardOrder, i) => (
               <div 
                 key={order.id} 
-                onClick={() => navigate(`/pharmacy-dashboard/orders/${order.id}`)}
+                onClick={() => navigate(`/branch-dashboard/orders/${order.id}`)}
                 className="group flex items-center justify-between p-3.5 rounded-xl hover:bg-muted/50 transition-all border border-transparent hover:border-border cursor-pointer bg-muted/20"
               >
                 <div className="flex items-center gap-3">

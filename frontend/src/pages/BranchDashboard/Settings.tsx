@@ -36,12 +36,12 @@ import { Badge } from "@/components/ui/badge";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
-import { LocationPicker } from "@/components/PharmacyDashboard/LocationPicker";
+import { LocationPicker } from "@/components/BranchDashboard/LocationPicker";
 import apiFetch from "@/api/apiClient";
 
-interface Pharmacy {
-  pharmacyId: string;
-  pharmacyName: string;
+interface Branch {
+  branchId: string;
+  branchName: string;
   email: string;
   address: string;
   licenseNumber: string;
@@ -62,7 +62,7 @@ interface Pharmacy {
   verificationNotes: string;
 }
 
-interface PharmacyDocument {
+interface BranchDocument {
   documentId?: string;
   fileId: string;
   documentType: string;
@@ -83,9 +83,9 @@ interface Schedule {
 const Settings = () => {
   const { token, user } = useAuth();
   const [activeTab, setActiveTab] = useState<'business' | 'operational' | 'verification' | 'delivery'>('business');
-  const [pharmacy, setPharmacy] = useState<Pharmacy | null>(null);
+  const [branch, setBranch] = useState<Branch | null>(null);
   const [schedules, setSchedules] = useState<Schedule[]>([]);
-  const [documents, setDocuments] = useState<PharmacyDocument[]>([]);
+  const [documents, setDocuments] = useState<BranchDocument[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -95,15 +95,15 @@ const Settings = () => {
 
   const fetchData = async () => {
     try {
-      const pRes = await apiFetch("/api/v1/pharmacy/my", {
+      const pRes = await apiFetch("/api/v1/branch/my", {
         headers: { Authorization: `Bearer ${token}` }
       });
-      console.log("Pharmacy fetch status:", pRes.status);
+      console.log("Branch fetch status:", pRes.status);
       if (pRes.ok) {
         const pData = await pRes.json();
-        setPharmacy(pData);
+        setBranch(pData);
         
-        const sRes = await apiFetch(`/api/v1/schedules/PHARMACY/${pData.pharmacyId}`, {
+        const sRes = await apiFetch(`/api/v1/schedules/BRANCH/${pData.branchId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         console.log("Schedules fetch status:", sRes.status);
@@ -112,8 +112,8 @@ const Settings = () => {
           // Initialize empty schedule if none exists
           if (sData.length === 0) {
             setSchedules(days.map(day => ({
-              entityId: pData.pharmacyId,
-              entityType: 'PHARMACY',
+              entityId: pData.branchId,
+              entityType: 'BRANCH',
               dayOfWeek: day,
               openTime: '09:00',
               closeTime: '21:00',
@@ -126,12 +126,12 @@ const Settings = () => {
           }
         }
 
-        const dRes = await apiFetch(`/api/v1/pharmacy/documents/${pData.pharmacyId}`, {
+        const dRes = await apiFetch(`/api/v1/branch/documents/${pData.branchId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (dRes.ok) setDocuments(await dRes.json());
       } else if (pRes.status === 404) {
-        alert("No pharmacy profile linked to your account. Please create one or contact admin.");
+        alert("No branch profile linked to your account. Please create one or contact admin.");
       }
     } catch (e) {
       console.error("Fetch failed", e);
@@ -146,7 +146,7 @@ const Settings = () => {
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !pharmacy || !uploadingType) return;
+    if (!file || !branch || !uploadingType) return;
 
     const formData = new FormData();
     formData.append("file", file);
@@ -163,8 +163,8 @@ const Settings = () => {
 
       if (fRes.ok) {
         const fData = await fRes.json();
-        // 2. Link to pharmacy document
-        await apiFetch(`/api/v1/pharmacy/documents/${pharmacy.pharmacyId}`, {
+        // 2. Link to branch document
+        await apiFetch(`/api/v1/branch/documents/${branch.branchId}`, {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}` },
           body: JSON.stringify({ 
@@ -189,16 +189,16 @@ const Settings = () => {
   };
 
   const handleProfileSave = async () => {
-    if (!pharmacy) return;
+    if (!branch) return;
     try {
-      const res = await apiFetch(`/api/v1/pharmacy/${pharmacy.pharmacyId}`, {
+      const res = await apiFetch(`/api/v1/branch/${branch.branchId}`, {
         method: "PUT",
         headers: { 
           Authorization: `Bearer ${token}` 
         },
-        body: JSON.stringify(pharmacy)
+        body: JSON.stringify(branch)
       });
-      if (res.ok) alert("Pharmacy profile updated successfully!");
+      if (res.ok) alert("Branch profile updated successfully!");
       else alert("Failed to update profile.");
     } catch (e) {
       console.error("Save failed", e);
@@ -207,9 +207,9 @@ const Settings = () => {
   };
 
   const handleScheduleSave = async () => {
-    if (!pharmacy) return;
+    if (!branch) return;
     try {
-      const res = await apiFetch(`/api/v1/schedules/PHARMACY/${pharmacy.pharmacyId}`, {
+      const res = await apiFetch(`/api/v1/schedules/BRANCH/${branch.branchId}`, {
         method: "POST",
         headers: { 
           Authorization: `Bearer ${token}` 
@@ -231,7 +231,7 @@ const Settings = () => {
   };
 
   const tabs = [
-    { id: 'business', label: 'Pharmacy Profile', icon: Building2, description: 'Store details and licensing' },
+    { id: 'business', label: 'Branch Profile', icon: Building2, description: 'Store details and licensing' },
     { id: 'operational', label: 'Operational Hours', icon: Clock, description: 'Schedules and on-call status' },
     { id: 'verification', label: 'Verification & Compliance', icon: ShieldCheck, description: 'License approval and docs' },
     { id: 'delivery', label: 'Logistic Config', icon: Truck, description: 'Delivery zones and methods' },
@@ -249,7 +249,7 @@ const Settings = () => {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1">
           <h2 className="text-3xl font-bold tracking-tight text-foreground">Operational Configuration</h2>
-          <p className="text-sm text-muted-foreground font-medium">Manage your pharmacy's digital footprint and logistics protocol</p>
+          <p className="text-sm text-muted-foreground font-medium">Manage your branch's digital footprint and logistics protocol</p>
         </div>
         <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground bg-muted/50 px-4 py-2 rounded-xl border border-border/50">
             <Shield size={14} className="text-primary" />
@@ -321,17 +321,17 @@ const Settings = () => {
                     </div>
                     <div className="space-y-3 text-center md:text-left">
                       <div className="flex flex-wrap items-center gap-3 justify-center md:justify-start">
-                        <h3 className="text-3xl font-bold text-foreground tracking-tight">{pharmacy?.pharmacyName || "Loading..."}</h3>
+                        <h3 className="text-3xl font-bold text-foreground tracking-tight">{branch?.branchName || "Loading..."}</h3>
                         <Badge variant="secondary" className="bg-primary/10 text-primary font-bold px-3 py-1 rounded-lg border-none uppercase tracking-widest text-[10px]">
                             Verified Partner
                         </Badge>
                       </div>
                       <div className="flex flex-wrap items-center gap-4 justify-center md:justify-start">
                         <span className="text-xs text-muted-foreground font-bold uppercase tracking-widest flex items-center gap-2">
-                            <Shield size={14} className="text-primary" /> License: {pharmacy?.licenseNumber || "N/A"}
+                            <Shield size={14} className="text-primary" /> License: {branch?.licenseNumber || "N/A"}
                         </span>
                         <span className="text-xs text-muted-foreground font-bold uppercase tracking-widest flex items-center gap-2">
-                            <MapPin size={14} /> {pharmacy?.city || "Abidjan, CI"}
+                            <MapPin size={14} /> {branch?.city || "Abidjan, CI"}
                         </span>
                       </div>
                     </div>
@@ -341,16 +341,16 @@ const Settings = () => {
                     <div className="space-y-3">
                       <Label className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground ml-1">Trade Title</Label>
                       <input 
-                        value={pharmacy?.pharmacyName || ""} 
-                        onChange={e => setPharmacy(p => p ? { ...p, pharmacyName: e.target.value } : null)}
+                        value={branch?.branchName || ""} 
+                        onChange={e => setBranch(p => p ? { ...p, branchName: e.target.value } : null)}
                         className="h-14 w-full px-5 bg-muted/30 border border-border rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary/5 focus:border-primary/40 outline-none transition-all focus:bg-card" 
                       />
                     </div>
                     <div className="space-y-3">
                       <Label className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground ml-1">Tax Identification (TIN/VAT)</Label>
                       <input 
-                        value={pharmacy?.taxId || ""} 
-                        onChange={e => setPharmacy(p => p ? { ...p, taxId: e.target.value } : null)}
+                        value={branch?.taxId || ""} 
+                        onChange={e => setBranch(p => p ? { ...p, taxId: e.target.value } : null)}
                         placeholder="Enter tax ID"
                         className="h-14 w-full px-5 bg-muted/30 border border-border rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary/5 focus:border-primary/40 outline-none transition-all focus:bg-card" 
                       />
@@ -359,16 +359,16 @@ const Settings = () => {
                       <Label className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground ml-1">License Expiry Date</Label>
                       <input 
                         type="date"
-                        value={pharmacy?.licenseExpiryDate || ""} 
-                        onChange={e => setPharmacy(p => p ? { ...p, licenseExpiryDate: e.target.value } : null)}
+                        value={branch?.licenseExpiryDate || ""} 
+                        onChange={e => setBranch(p => p ? { ...p, licenseExpiryDate: e.target.value } : null)}
                         className="h-14 w-full px-5 bg-muted/30 border border-border rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary/5 focus:border-primary/40 outline-none transition-all focus:bg-card" 
                       />
                     </div>
                     <div className="space-y-3">
                       <Label className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground ml-1">Responsible Pharmacist</Label>
                       <input 
-                        value={pharmacy?.pharmacistName || ""} 
-                        onChange={e => setPharmacy(p => p ? { ...p, pharmacistName: e.target.value } : null)}
+                        value={branch?.pharmacistName || ""} 
+                        onChange={e => setBranch(p => p ? { ...p, pharmacistName: e.target.value } : null)}
                         placeholder="Name of licensed pharmacist"
                         className="h-14 w-full px-5 bg-muted/30 border border-border rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary/5 focus:border-primary/40 outline-none transition-all focus:bg-card" 
                       />
@@ -376,8 +376,8 @@ const Settings = () => {
                     <div className="space-y-3">
                       <Label className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground ml-1">Pharmacist License ID</Label>
                       <input 
-                        value={pharmacy?.pharmacistLicenseNumber || ""} 
-                        onChange={e => setPharmacy(p => p ? { ...p, pharmacistLicenseNumber: e.target.value } : null)}
+                        value={branch?.pharmacistLicenseNumber || ""} 
+                        onChange={e => setBranch(p => p ? { ...p, pharmacistLicenseNumber: e.target.value } : null)}
                         placeholder="License number"
                         className="h-14 w-full px-5 bg-muted/30 border border-border rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary/5 focus:border-primary/40 outline-none transition-all focus:bg-card" 
                       />
@@ -386,8 +386,8 @@ const Settings = () => {
                       <Label className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground ml-1">Established Year</Label>
                       <input 
                         type="number"
-                        value={pharmacy?.establishedYear || ""} 
-                        onChange={e => setPharmacy(p => p ? { ...p, establishedYear: parseInt(e.target.value) } : null)}
+                        value={branch?.establishedYear || ""} 
+                        onChange={e => setBranch(p => p ? { ...p, establishedYear: parseInt(e.target.value) } : null)}
                         placeholder="YYYY"
                         className="h-14 w-full px-5 bg-muted/30 border border-border rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary/5 focus:border-primary/40 outline-none transition-all focus:bg-card" 
                       />
@@ -395,8 +395,8 @@ const Settings = () => {
                     <div className="space-y-3">
                       <Label className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground ml-1">Owner / Director Name</Label>
                       <input 
-                        value={pharmacy?.ownerName || ""} 
-                        onChange={e => setPharmacy(p => p ? { ...p, ownerName: e.target.value } : null)}
+                        value={branch?.ownerName || ""} 
+                        onChange={e => setBranch(p => p ? { ...p, ownerName: e.target.value } : null)}
                         placeholder="Full name of owner"
                         className="h-14 w-full px-5 bg-muted/30 border border-border rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary/5 focus:border-primary/40 outline-none transition-all focus:bg-card" 
                       />
@@ -404,8 +404,8 @@ const Settings = () => {
                     <div className="space-y-3">
                       <Label className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground ml-1">Contact Phone</Label>
                       <input 
-                        value={pharmacy?.phone || ""} 
-                        onChange={e => setPharmacy(p => p ? { ...p, phone: e.target.value } : null)}
+                        value={branch?.phone || ""} 
+                        onChange={e => setBranch(p => p ? { ...p, phone: e.target.value } : null)}
                         placeholder="+225 ..."
                         className="h-14 w-full px-5 bg-muted/30 border border-border rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary/5 focus:border-primary/40 outline-none transition-all focus:bg-card" 
                       />
@@ -413,8 +413,8 @@ const Settings = () => {
                     <div className="space-y-3 md:col-span-2">
                       <Label className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted-foreground ml-1">Physical Address</Label>
                       <input 
-                        value={pharmacy?.address || ""} 
-                        onChange={e => setPharmacy(p => p ? { ...p, address: e.target.value } : null)}
+                        value={branch?.address || ""} 
+                        onChange={e => setBranch(p => p ? { ...p, address: e.target.value } : null)}
                         placeholder="Street, Building, etc."
                         className="h-14 w-full px-5 bg-muted/30 border border-border rounded-2xl text-sm font-bold focus:ring-4 focus:ring-primary/5 focus:border-primary/40 outline-none transition-all focus:bg-card" 
                       />
@@ -426,13 +426,13 @@ const Settings = () => {
                             <h4 className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground leading-none">Market & Geolocation</h4>
                         </div>
                         <LocationPicker 
-                          latitude={pharmacy?.latitude || null}
-                          longitude={pharmacy?.longitude || null}
-                          country={pharmacy?.country || ""}
-                          city={pharmacy?.city || ""}
-                          province={pharmacy?.province || ""}
+                          latitude={branch?.latitude || null}
+                          longitude={branch?.longitude || null}
+                          country={branch?.country || ""}
+                          city={branch?.city || ""}
+                          province={branch?.province || ""}
                           onChange={(data) => {
-                            setPharmacy(p => p ? { 
+                            setBranch(p => p ? { 
                               ...p, 
                               latitude: data.latitude, 
                               longitude: data.longitude,
@@ -469,18 +469,18 @@ const Settings = () => {
                         <ShieldCheck size={28} />
                       </div>
                        <div className="space-y-1">
-                         <p className="text-lg font-bold text-foreground">Compliance Profile: {pharmacy?.documentApproval || 'PENDING'}</p>
+                         <p className="text-lg font-bold text-foreground">Compliance Profile: {branch?.documentApproval || 'PENDING'}</p>
                          <p className="text-sm text-muted-foreground font-medium leading-relaxed">
-                           {pharmacy?.documentApproval === 'verified' 
-                             ? 'Your pharmacy is fully verified and compliant with EDAH-PHARMA standards.' 
-                             : 'Upload the required documentation to verify your pharmacy and unlock full features.'}
+                           {branch?.documentApproval === 'verified' 
+                             ? 'Your branch is fully verified and compliant with EDAH-PHARMA standards.' 
+                             : 'Upload the required documentation to verify your branch and unlock full features.'}
                          </p>
                        </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {[
-                        { type: 'LICENSE', label: 'Pharmacy License', desc: 'Valid operating license' },
+                        { type: 'LICENSE', label: 'Branch License', desc: 'Valid operating license' },
                         { type: 'TAX_CERT', label: 'Tax Certificate', desc: 'TIN or VAT registration' },
                         { type: 'OWNER_ID', label: 'Owner Identification', desc: 'Passport or National ID' },
                         { type: 'STORE_PHOTO', label: 'Store Front Photo', desc: 'Clear photo showing signage' }
@@ -537,7 +537,7 @@ const Settings = () => {
                           <div className="space-y-1">
                             <p className="text-xs font-bold text-foreground uppercase tracking-widest">Verification Status Notes</p>
                             <p className="text-xs text-muted-foreground font-medium italic">
-                              "{pharmacy?.verificationNotes || 'No verification notes from admin yet. Please ensure all documents are clear and legible.'}"
+                              "{branch?.verificationNotes || 'No verification notes from admin yet. Please ensure all documents are clear and legible.'}"
                             </p>
                           </div>
                        </div>
@@ -708,7 +708,7 @@ const Settings = () => {
                         <div className="space-y-4 p-6 bg-primary/5 rounded-3xl border border-primary/10">
                            <Label className="text-[11px] font-bold uppercase tracking-widest text-primary ml-1">Current Active Tags</Label>
                            <div className="flex flex-wrap gap-2">
-                              {pharmacy?.tags?.split(", ").filter(t => t).map(tag => (
+                              {branch?.tags?.split(", ").filter(t => t).map(tag => (
                                 <Badge key={tag} className="bg-white border border-primary/20 text-primary hover:bg-primary hover:text-white transition-colors cursor-pointer rounded-lg px-3 py-1 font-bold text-[10px]">
                                   {tag}
                                 </Badge>
@@ -716,9 +716,9 @@ const Settings = () => {
                               <Badge 
                                 onClick={() => {
                                   const newTag = prompt("Enter new tag:");
-                                  if (newTag && pharmacy) {
-                                    const current = pharmacy.tags ? pharmacy.tags.split(", ") : [];
-                                    setPharmacy({ ...pharmacy, tags: [...current, newTag].join(", ") });
+                                  if (newTag && branch) {
+                                    const current = branch.tags ? branch.tags.split(", ") : [];
+                                    setBranch({ ...branch, tags: [...current, newTag].join(", ") });
                                   }
                                 }}
                                 className="bg-primary/20 text-primary border-none rounded-lg px-3 py-1 font-bold text-[10px] hover:bg-primary/30 cursor-pointer">

@@ -4,8 +4,8 @@ export interface CartItem {
   id: number;
   name: string;
   price: number;
-  pharmacyId: number;
-  pharmacyName: string;
+  branchId: number;
+  branchName: string;
   distance: string;
   quantity: number;
   format?: string;
@@ -15,8 +15,8 @@ export interface CartItem {
 interface CartContextType {
   cartItems: CartItem[];
   addToCart: (item: CartItem) => void;
-  removeFromCart: (itemId: number, pharmacyId: number) => void;
-  updateQuantity: (itemId: number, pharmacyId: number, delta: number) => void;
+  removeFromCart: (itemId: number, branchId: number) => void;
+  updateQuantity: (itemId: number, branchId: number, delta: number) => void;
   clearCart: () => void;
   setCartItems: React.Dispatch<React.SetStateAction<CartItem[]>>;
   cartTotal: number;
@@ -31,10 +31,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const addToCart = (newItem: CartItem) => {
     setCartItems((prev) => {
-      const existing = prev.find(item => item.id === newItem.id && item.pharmacyId === newItem.pharmacyId);
+      const existing = prev.find(item => item.id === newItem.id && item.branchId === newItem.branchId);
       if (existing) {
         return prev.map(item => 
-          (item.id === newItem.id && item.pharmacyId === newItem.pharmacyId) 
+          (item.id === newItem.id && item.branchId === newItem.branchId) 
             ? { ...item, quantity: item.quantity + 1 } 
             : item
         );
@@ -43,14 +43,14 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  const removeFromCart = (itemId: number, pharmacyId: number) => {
-    setCartItems((prev) => prev.filter((item) => !(item.id === itemId && item.pharmacyId === pharmacyId)));
+  const removeFromCart = (itemId: number, branchId: number) => {
+    setCartItems((prev) => prev.filter((item) => !(item.id === itemId && item.branchId === branchId)));
   };
 
-  const updateQuantity = (itemId: number, pharmacyId: number, delta: number) => {
+  const updateQuantity = (itemId: number, branchId: number, delta: number) => {
     setCartItems((prev) => {
       return prev.map((item) => {
-        if (item.id === itemId && item.pharmacyId === pharmacyId) {
+        if (item.id === itemId && item.branchId === branchId) {
           const newQuantity = Math.max(1, item.quantity + delta);
           return { ...item, quantity: newQuantity };
         }

@@ -20,10 +20,10 @@ const AppLayout = ({ children, title, subtitle, headerActions }: AppLayoutProps)
 
   const handleSearchClick = () => {
     setCartItems([
-      { id: 1, name: "Doliprane 1000mg", format: "Box of 8 tablets", price: 1500, pharmacyId: 1, pharmacyName: "Pharma Santé", distance: "1.2 km", quantity: 1, requiresPrescription: false },
-      { id: 2, name: "Amoxicillin 500mg", format: "Box of 12 capsules", price: 2500, pharmacyId: 1, pharmacyName: "Pharma Santé", distance: "1.2 km", quantity: 1, requiresPrescription: true },
-      { id: 3, name: "Vitamin C Upsa", format: "Effervescent tubes", price: 1200, pharmacyId: 1, pharmacyName: "Pharma Santé", distance: "1.2 km", quantity: 1, requiresPrescription: false },
-      { id: 4, name: "Ventolin Inhaler", format: "100mcg - 200 doses", price: 4500, pharmacyId: 2, pharmacyName: "Etoile Pharmacy", distance: "2.5 km", quantity: 1, requiresPrescription: true }
+      { id: 1, name: "Doliprane 1000mg", format: "Box of 8 tablets", price: 1500, branchId: 1, branchName: "Pharma Santé", distance: "1.2 km", quantity: 1, requiresPrescription: false },
+      { id: 2, name: "Amoxicillin 500mg", format: "Box of 12 capsules", price: 2500, branchId: 1, branchName: "Pharma Santé", distance: "1.2 km", quantity: 1, requiresPrescription: true },
+      { id: 3, name: "Vitamin C Upsa", format: "Effervescent tubes", price: 1200, branchId: 1, branchName: "Pharma Santé", distance: "1.2 km", quantity: 1, requiresPrescription: false },
+      { id: 4, name: "Ventolin Inhaler", format: "100mcg - 200 doses", price: 4500, branchId: 2, branchName: "Etoile Branch", distance: "2.5 km", quantity: 1, requiresPrescription: true }
     ]);
     setShowCart(true);
   };

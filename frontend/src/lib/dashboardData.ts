@@ -55,8 +55,8 @@ export interface DashboardInventoryItem {
   usage?: string;
   sideEffects?: string;
   precautions?: string;
-  pharmacyId?: string | number;
-  pharmacyName?: string;
+  branchId?: string | number;
+  branchName?: string;
   brandName?: string;
   dosageForm?: string;
   activeSalt?: string;

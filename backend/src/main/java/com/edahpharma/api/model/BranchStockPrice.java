@@ -12,8 +12,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class PharmacyStockPrice {
-    private String pharmacyId;
+public class BranchStockPrice {
+    private String branchId;
     private String itemId;
     private String itemType; // MEDICINE or PRODUCT
     private Integer stocks;

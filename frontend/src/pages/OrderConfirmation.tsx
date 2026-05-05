@@ -56,7 +56,7 @@ const OrderConfirmation = () => {
             transition={{ delay: 0.5 }}
             className="text-muted-foreground font-medium"
           >
-            We've notified the pharmacies and a delivery agent is being assigned.
+            We've notified the branches and a delivery agent is being assigned.
           </motion.p>
         </div>
 

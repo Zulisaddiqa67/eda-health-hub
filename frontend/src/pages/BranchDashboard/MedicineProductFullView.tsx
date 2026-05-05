@@ -88,9 +88,9 @@ const MedicineProductFullView = () => {
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (data) setForm(data);
-        else navigate("/pharmacy-dashboard/inventory");
+        else navigate("/branch-dashboard/inventory");
       })
-      .catch(() => navigate("/pharmacy-dashboard/inventory"))
+      .catch(() => navigate("/branch-dashboard/inventory"))
       .finally(() => setLoading(false));
   }, [isEditMode, id, apiBase, token, navigate]);
 
@@ -215,7 +215,7 @@ const MedicineProductFullView = () => {
         alert(err.message || "Save failed.");
         return;
       }
-      navigate("/pharmacy-dashboard/inventory");
+      navigate("/branch-dashboard/inventory");
     } catch {
       alert("Network error. Please try again.");
     } finally {
@@ -226,7 +226,7 @@ const MedicineProductFullView = () => {
   const handleDelete = async () => {
     if (!window.confirm("Retire this item from the registry?")) return;
     await apiFetch(`${apiBase}/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
-    navigate("/pharmacy-dashboard/inventory");
+    navigate("/branch-dashboard/inventory");
   };
 
   const [uploading, setUploading] = useState(false);
@@ -277,7 +277,7 @@ const MedicineProductFullView = () => {
       <div className="flex items-center justify-between gap-4 sticky top-16 md:top-20 z-30 bg-background/90 backdrop-blur-md py-2 -mx-2 px-2 border-b border-border">
         <div className="flex items-center gap-3">
           <Link
-            to="/pharmacy-dashboard/inventory"
+            to="/branch-dashboard/inventory"
             className="w-9 h-9 flex items-center justify-center bg-card border border-border rounded-xl hover:bg-muted transition-all"
           >
             <ChevronLeft size={16} />

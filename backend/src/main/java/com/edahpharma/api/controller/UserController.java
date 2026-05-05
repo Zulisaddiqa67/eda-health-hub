@@ -19,9 +19,9 @@ public class UserController {
 
     private final UserRepository userRepository;
 
-    @GetMapping("/pharmacies")
-    public ResponseEntity<List<UserResponse>> getPharmacies() {
-        List<UserResponse> pharmacies = userRepository.findAllByRole(Role.PHARMACY_ADMIN)
+    @GetMapping("/branches")
+    public ResponseEntity<List<UserResponse>> getBranches() {
+        List<UserResponse> branches = userRepository.findAllByRole(Role.BRANCH_ADMIN)
                 .stream()
                 .map(user -> UserResponse.builder()
                         .id(user.getId())
@@ -32,6 +32,6 @@ public class UserController {
                         .build())
                 .collect(Collectors.toList());
         
-        return ResponseEntity.ok(pharmacies);
+        return ResponseEntity.ok(branches);
     }
 }

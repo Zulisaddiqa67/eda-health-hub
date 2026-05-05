@@ -41,7 +41,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/files/public/**").permitAll()
 
                         // Schedule Rules
-                        .requestMatchers("/api/v1/schedules/**").hasAnyRole("CHAIN_ADMIN", "PHARMACY_ADMIN", "PHARMACY_STAFF", "SUPER_ADMIN", "DOCTOR")
+                        .requestMatchers("/api/v1/schedules/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN", "DOCTOR")
 
                         // Public read for medicines and products (GET only)
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/medicines/**").permitAll()
@@ -49,10 +49,10 @@ public class SecurityConfig {
                         
                         // Hierarchical RBAC
                         .requestMatchers("/api/v1/client/**").hasAnyRole("CLIENT", "SUPER_ADMIN")
-                        .requestMatchers("/api/v1/pharmacy/**").hasAnyRole("CHAIN_ADMIN", "PHARMACY_ADMIN", "PHARMACY_STAFF", "SUPER_ADMIN")
-                        .requestMatchers("/api/v1/pharmacy/documents/**").hasAnyRole("CHAIN_ADMIN", "PHARMACY_ADMIN", "PHARMACY_STAFF", "SUPER_ADMIN")
-                        .requestMatchers("/api/v1/medicines/**").hasAnyRole("CHAIN_ADMIN", "PHARMACY_ADMIN", "PHARMACY_STAFF", "SUPER_ADMIN")
-                        .requestMatchers("/api/v1/products/**").hasAnyRole("CHAIN_ADMIN", "PHARMACY_ADMIN", "PHARMACY_STAFF", "SUPER_ADMIN")
+                        .requestMatchers("/api/v1/branch/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN")
+                        .requestMatchers("/api/v1/branch/documents/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN")
+                        .requestMatchers("/api/v1/medicines/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN")
+                        .requestMatchers("/api/v1/products/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN")
                         .requestMatchers("/api/v1/driver/**").hasAnyRole("DRIVER", "SUPER_ADMIN")
                         .requestMatchers("/api/v1/admin/**").hasRole("SUPER_ADMIN")
                         

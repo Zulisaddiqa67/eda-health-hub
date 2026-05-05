@@ -6,7 +6,7 @@ import com.edahpharma.api.entity.enums.Role;
 import com.edahpharma.api.exception.ResourceNotFoundException;
 import com.edahpharma.api.model.Medicine;
 import com.edahpharma.api.repository.MedicineRepository;
-import com.edahpharma.api.repository.PharmacyStockPriceRepository;
+import com.edahpharma.api.repository.BranchStockPriceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 public class MedicineService {
 
     private final MedicineRepository medicineRepository;
-    private final PharmacyStockPriceRepository stockRepository;
+    private final BranchStockPriceRepository stockRepository;
 
     public List<MedicineResponse> getAllMedicines() {
         return medicineRepository.findAll().stream()
@@ -79,7 +79,7 @@ public class MedicineService {
                 .anyMatch(a -> a.getAuthority().equals("SUPER_ADMIN") || a.getAuthority().equals("ADMIN"));
 
         if (usageCount > 0 && !isSuperAdmin && !currentUser.equals(medicine.getCreatedBy())) {
-            throw new RuntimeException("Global medicine details are locked as it is being stocked by other pharmacies.");
+            throw new RuntimeException("Global medicine details are locked as it is being stocked by other branches.");
         }
 
         // Update ALL fields
@@ -116,7 +116,7 @@ public class MedicineService {
 
     public void deleteMedicine(String id) {
         if (stockRepository.countUsage(id, "MEDICINE") > 0) {
-            throw new RuntimeException("Cannot delete medicine as it is being stocked by pharmacies.");
+            throw new RuntimeException("Cannot delete medicine as it is being stocked by branches.");
         }
         if (medicineRepository.findById(id).isEmpty()) {
             throw new ResourceNotFoundException("Medicine not found with id: " + id);

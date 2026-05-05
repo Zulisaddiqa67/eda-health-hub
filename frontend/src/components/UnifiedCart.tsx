@@ -9,8 +9,8 @@ interface UnifiedCartProps {
 }
 
 interface CartItemGroup {
-  pharmacyId: number;
-  pharmacyName: string;
+  branchId: number;
+  branchName: string;
   distance: string;
   items: any[];
   requiresPrescription: boolean;
@@ -31,42 +31,42 @@ const UnifiedCart = ({ onBack }: UnifiedCartProps) => {
     { id: "cod", name: "Cash on Delivery (COD)", icon: Banknote, color: "bg-primary", textColor: "text-primary-foreground" }
   ];
 
-  // Group items by pharmacy
-  const pharmacyGroups = useMemo(() => {
+  // Group items by branch
+  const branchGroups = useMemo(() => {
     const groups: Record<number, CartItemGroup> = {};
     
     cartItems.forEach(item => {
-      if (!groups[item.pharmacyId]) {
-        groups[item.pharmacyId] = {
-          pharmacyId: item.pharmacyId,
-          pharmacyName: item.pharmacyName,
+      if (!groups[item.branchId]) {
+        groups[item.branchId] = {
+          branchId: item.branchId,
+          branchName: item.branchName,
           distance: item.distance,
           items: [],
           requiresPrescription: false,
           // Generate a deterministic but unique-looking invoice number
-          invoiceNumber: `INV-${item.pharmacyId}-${Math.floor(1000 + Math.random() * 9000)}`
+          invoiceNumber: `INV-${item.branchId}-${Math.floor(1000 + Math.random() * 9000)}`
         };
       }
-      groups[item.pharmacyId].items.push(item);
+      groups[item.branchId].items.push(item);
       if (item.requiresPrescription) {
-        groups[item.pharmacyId].requiresPrescription = true;
+        groups[item.branchId].requiresPrescription = true;
       }
     });
     
     return Object.values(groups);
   }, [cartItems]);
 
-  const togglePrescriptionUpload = (pharmacyId: number) => {
+  const togglePrescriptionUpload = (branchId: number) => {
     setPrescriptionUploads(prev => ({
       ...prev,
-      [pharmacyId]: !prev[pharmacyId]
+      [branchId]: !prev[branchId]
     }));
   };
 
   const isCheckoutDisabled = useMemo(() => {
     if (cartItems.length === 0) return true;
-    return pharmacyGroups.some(group => group.requiresPrescription && !prescriptionUploads[group.pharmacyId]);
-  }, [cartItems.length, pharmacyGroups, prescriptionUploads]);
+    return branchGroups.some(group => group.requiresPrescription && !prescriptionUploads[group.branchId]);
+  }, [cartItems.length, branchGroups, prescriptionUploads]);
 
   const handleConfirmPay = () => {
     const payment = paymentOptions.find(p => p.id === selectedPayment);
@@ -96,36 +96,36 @@ const UnifiedCart = ({ onBack }: UnifiedCartProps) => {
         </button>
         <div>
           <h2 className="font-display text-2xl font-bold font-heading tracking-tight sm:text-3xl">Your Unified Cart</h2>
-          <p className="text-sm text-muted-foreground mt-0.5">Review items intelligently grouped by pharmacy</p>
+          <p className="text-sm text-muted-foreground mt-0.5">Review items intelligently grouped by branch</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Cart Items Grouped by Pharmacy */}
+        {/* Cart Items Grouped by Branch */}
         <div className="lg:col-span-2 space-y-8">
           {cartItems.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-12 bg-card rounded-2xl border border-dashed border-border text-center">
               <ShoppingCart size={48} className="text-muted-foreground mb-4 opacity-20" />
               <p className="text-muted-foreground font-medium">Your cart is empty.</p>
-              <p className="text-sm text-muted-foreground mt-1">Browse pharmacies to add some medicines.</p>
+              <p className="text-sm text-muted-foreground mt-1">Browse branches to add some medicines.</p>
             </div>
           ) : (
-            pharmacyGroups.map((group, gIndex) => (
+            branchGroups.map((group, gIndex) => (
               <motion.div
-                key={group.pharmacyId}
+                key={group.branchId}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: gIndex * 0.1 }}
                 className="space-y-3"
               >
-                {/* Pharmacy Group Header */}
+                {/* Branch Group Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
                       <Building2 size={16} />
                     </div>
                     <div>
-                      <h3 className="font-bold text-sm sm:text-base leading-none">{group.pharmacyName}</h3>
+                      <h3 className="font-bold text-sm sm:text-base leading-none">{group.branchName}</h3>
                       <p className="text-[11px] text-muted-foreground mt-1 font-medium">{group.distance} away</p>
                     </div>
                   </div>
@@ -154,7 +154,7 @@ const UnifiedCart = ({ onBack }: UnifiedCartProps) => {
                               {/* Quantity Selector */}
                               <div className="flex items-center gap-1.5 ml-2 bg-muted/50 rounded-lg p-0.5 border border-border/50">
                                 <button 
-                                  onClick={() => updateQuantity(item.id, group.pharmacyId, -1)}
+                                  onClick={() => updateQuantity(item.id, group.branchId, -1)}
                                   className="w-5 h-5 rounded-md flex items-center justify-center hover:bg-card hover:shadow-sm transition-all text-muted-foreground disabled:opacity-30"
                                   disabled={item.quantity <= 1}
                                 >
@@ -162,7 +162,7 @@ const UnifiedCart = ({ onBack }: UnifiedCartProps) => {
                                 </button>
                                 <span className="text-[11px] font-bold min-w-[12px] text-center">{item.quantity}</span>
                                 <button 
-                                  onClick={() => updateQuantity(item.id, group.pharmacyId, 1)}
+                                  onClick={() => updateQuantity(item.id, group.branchId, 1)}
                                   className="w-5 h-5 rounded-md flex items-center justify-center hover:bg-card hover:shadow-sm transition-all text-muted-foreground"
                                 >
                                   <Plus size={12} />
@@ -181,7 +181,7 @@ const UnifiedCart = ({ onBack }: UnifiedCartProps) => {
                         <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto mt-2 sm:mt-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-border/40">
                           <span className="font-bold text-base sm:text-lg text-primary">{(item.price * item.quantity).toLocaleString()} FCFA</span>
                           <button 
-                            onClick={() => removeFromCart(item.id, group.pharmacyId)} 
+                            onClick={() => removeFromCart(item.id, group.branchId)} 
                             className="p-2 -mr-1 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-all"
                             title="Remove item"
                           >
@@ -192,39 +192,39 @@ const UnifiedCart = ({ onBack }: UnifiedCartProps) => {
                     ))}
                   </div>
 
-                  {/* Prescription Section ONLY for this pharmacy if needed */}
+                  {/* Prescription Section ONLY for this branch if needed */}
                   {group.requiresPrescription && (
                     <div className={`p-5 border-t transition-colors ${
-                      prescriptionUploads[group.pharmacyId] ? "bg-success/5 border-success/20" : "bg-warning/5 border-warning/20"
+                      prescriptionUploads[group.branchId] ? "bg-success/5 border-success/20" : "bg-warning/5 border-warning/20"
                     }`}>
                       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div className="flex items-start gap-3">
                           <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                            prescriptionUploads[group.pharmacyId] ? "bg-success/20 text-success" : "bg-warning/20 text-warning"
+                            prescriptionUploads[group.branchId] ? "bg-success/20 text-success" : "bg-warning/20 text-warning"
                           }`}>
-                            {prescriptionUploads[group.pharmacyId] ? <Check size={20} /> : <Upload size={20} />}
+                            {prescriptionUploads[group.branchId] ? <Check size={20} /> : <Upload size={20} />}
                           </div>
                           <div>
-                            <p className={`font-bold text-sm ${prescriptionUploads[group.pharmacyId] ? "text-success" : "text-warning"}`}>
-                              {prescriptionUploads[group.pharmacyId] ? "Prescription Attached" : "Action Required: Attach Prescription"}
+                            <p className={`font-bold text-sm ${prescriptionUploads[group.branchId] ? "text-success" : "text-warning"}`}>
+                              {prescriptionUploads[group.branchId] ? "Prescription Attached" : "Action Required: Attach Prescription"}
                             </p>
                             <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
-                              {prescriptionUploads[group.pharmacyId] 
+                              {prescriptionUploads[group.branchId] 
                                 ? "File secured and verified for this sub-order."
-                                : "A valid prescription is required for medicines from this pharmacy."}
+                                : "A valid prescription is required for medicines from this branch."}
                             </p>
                           </div>
                         </div>
                         <button 
-                          onClick={() => togglePrescriptionUpload(group.pharmacyId)}
+                          onClick={() => togglePrescriptionUpload(group.branchId)}
                           className={`shrink-0 w-full sm:w-auto px-5 py-2.5 text-xs font-bold rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 ${
-                            prescriptionUploads[group.pharmacyId] 
+                            prescriptionUploads[group.branchId] 
                               ? "bg-success/15 text-success hover:bg-success/25" 
                               : "bg-warning text-warning-foreground hover:bg-warning/90"
                           }`}
                         >
-                          {prescriptionUploads[group.pharmacyId] ? <Check size={14} /> : <Upload size={14} />}
-                          {prescriptionUploads[group.pharmacyId] ? "Modify File" : "Upload File"}
+                          {prescriptionUploads[group.branchId] ? <Check size={14} /> : <Upload size={14} />}
+                          {prescriptionUploads[group.branchId] ? "Modify File" : "Upload File"}
                         </button>
                       </div>
                     </div>
@@ -276,7 +276,7 @@ const UnifiedCart = ({ onBack }: UnifiedCartProps) => {
               <div className="bg-muted/40 p-3 rounded-2xl border border-border/50 flex items-start gap-3">
                 <Info size={16} className="text-primary mt-0.5 shrink-0" />
                 <p className="text-[10px] sm:text-[11px] text-muted-foreground leading-relaxed">
-                  Your order is split into <strong className="text-foreground">{pharmacyGroups.length} sub-orders</strong>. All items will arrive in a single delivery window for your convenience.
+                  Your order is split into <strong className="text-foreground">{branchGroups.length} sub-orders</strong>. All items will arrive in a single delivery window for your convenience.
                 </p>
               </div>
               <p className="text-[10px] text-center text-muted-foreground/60">

@@ -1,10 +1,10 @@
 
 import { Outlet } from "react-router-dom";
-import { Sidebar } from "@/components/PharmacyDashboard/Sidebar";
-import { Header } from "@/components/PharmacyDashboard/Header";
+import { Sidebar } from "@/components/BranchDashboard/Sidebar";
+import { Header } from "@/components/BranchDashboard/Header";
 import { DashboardProvider } from "@/context/DashboardContext";
 
-const PharmacyDashboardLayout = () => {
+const BranchDashboardLayout = () => {
   return (
     <DashboardProvider>
       <div className="flex h-screen bg-background overflow-hidden font-body">
@@ -25,4 +25,4 @@ const PharmacyDashboardLayout = () => {
   );
 };
 
-export default PharmacyDashboardLayout;
+export default BranchDashboardLayout;

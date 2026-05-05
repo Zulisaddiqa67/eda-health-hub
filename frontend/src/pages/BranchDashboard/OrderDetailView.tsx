@@ -20,7 +20,7 @@ import {
   ClipboardCheck,
   Phone
 } from "lucide-react";
-import { OrderReceipt } from "@/components/PharmacyDashboard/OrderReceipt";
+import { OrderReceipt } from "@/components/BranchDashboard/OrderReceipt";
 import { useDashboard } from "@/context/DashboardContext";
 import { cn } from "@/lib/utils";
 import { useParams, useNavigate } from "react-router-dom";
@@ -42,7 +42,7 @@ const OrderDetailView = () => {
       </div>
       <h2 className="text-xl font-bold tracking-tight">Order Identification Failure</h2>
       <p className="text-muted-foreground mt-2 font-medium">The requested order reference could not be found in the terminal.</p>
-      <Button variant="outline" onClick={() => navigate("/pharmacy-dashboard/orders")} className="mt-8 rounded-xl px-8 font-bold border-border">
+      <Button variant="outline" onClick={() => navigate("/branch-dashboard/orders")} className="mt-8 rounded-xl px-8 font-bold border-border">
         Return to Terminal
       </Button>
     </div>
@@ -61,7 +61,7 @@ const OrderDetailView = () => {
   ];
   const allProtocolChecked = protocolTasks.every(task => orderChecklist[task]);
 
-  const onBack = () => navigate("/pharmacy-dashboard/orders");
+  const onBack = () => navigate("/branch-dashboard/orders");
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 h-full">

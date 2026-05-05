@@ -21,7 +21,7 @@ const recentActivity = [
 
 const menuItems = [
   { icon: Bell, label: "Notifications", desc: "Manage your alerts" },
-  { icon: Heart, label: "Saved Pharmacies", desc: "5 pharmacies saved" },
+  { icon: Heart, label: "Saved Branches", desc: "5 branches saved" },
   { icon: FileText, label: "My Prescriptions", desc: "3 active prescriptions" },
   { icon: Shield, label: "Privacy & Security", desc: "Password, 2FA settings" },
   { icon: Star, label: "Rate EDAH-PHARMA", desc: "Help us improve" },

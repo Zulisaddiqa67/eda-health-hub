@@ -114,7 +114,7 @@ const OrdersList = () => {
                       <tr 
                         key={order.id} 
                         className="hover:bg-primary/[0.01] transition-colors group cursor-pointer"
-                        onClick={() => navigate(`/pharmacy-dashboard/orders/${order.id}`)}
+                        onClick={() => navigate(`/branch-dashboard/orders/${order.id}`)}
                       >
                         <td className="px-8 py-6">
                           <span className="text-xs font-bold text-primary group-hover:text-primary/80 transition-colors uppercase">#{order.id}</span>
@@ -159,7 +159,7 @@ const OrdersList = () => {
                           <button 
                             onClick={(e) => {
                               e.stopPropagation();
-                              navigate(`/pharmacy-dashboard/orders/${order.id}`);
+                              navigate(`/branch-dashboard/orders/${order.id}`);
                             }}
                             className="h-10 w-10 rounded-xl bg-card border border-border text-muted-foreground hover:bg-primary/10 hover:text-primary hover:border-primary/20 transition-all flex items-center justify-center shadow-sm"
                           >

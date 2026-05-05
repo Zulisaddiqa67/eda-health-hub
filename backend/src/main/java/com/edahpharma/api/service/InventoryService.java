@@ -2,10 +2,10 @@ package com.edahpharma.api.service;
 
 import com.edahpharma.api.dto.inventory.UnifiedInventoryResponse;
 import com.edahpharma.api.model.Medicine;
-import com.edahpharma.api.model.PharmacyStockPrice;
+import com.edahpharma.api.model.BranchStockPrice;
 import com.edahpharma.api.model.Product;
 import com.edahpharma.api.repository.MedicineRepository;
-import com.edahpharma.api.repository.PharmacyStockPriceRepository;
+import com.edahpharma.api.repository.BranchStockPriceRepository;
 import com.edahpharma.api.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,15 +18,15 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class InventoryService {
 
-    private final PharmacyStockPriceRepository stockRepository;
+    private final BranchStockPriceRepository stockRepository;
     private final MedicineRepository medicineRepository;
     private final ProductRepository productRepository;
 
-    public List<UnifiedInventoryResponse> getPharmacyInventory(String pharmacyId) {
-        List<PharmacyStockPrice> stocks = stockRepository.findByPharmacyId(pharmacyId);
+    public List<UnifiedInventoryResponse> getBranchInventory(String branchId) {
+        List<BranchStockPrice> stocks = stockRepository.findByBranchId(branchId);
         List<UnifiedInventoryResponse> responseList = new ArrayList<>();
 
-        for (PharmacyStockPrice stock : stocks) {
+        for (BranchStockPrice stock : stocks) {
             if ("MEDICINE".equals(stock.getItemType())) {
                 Optional<Medicine> med = medicineRepository.findById(stock.getItemId());
                 med.ifPresent(m -> responseList.add(mapToUnifiedResponse(stock, m)));
@@ -38,7 +38,7 @@ public class InventoryService {
         return responseList;
     }
 
-    private UnifiedInventoryResponse mapToUnifiedResponse(PharmacyStockPrice stock, Medicine med) {
+    private UnifiedInventoryResponse mapToUnifiedResponse(BranchStockPrice stock, Medicine med) {
         return UnifiedInventoryResponse.builder()
                 .itemId(stock.getItemId())
                 .itemType("MEDICINE")
@@ -56,7 +56,7 @@ public class InventoryService {
                 .build();
     }
 
-    private UnifiedInventoryResponse mapToUnifiedResponse(PharmacyStockPrice stock, Product prod) {
+    private UnifiedInventoryResponse mapToUnifiedResponse(BranchStockPrice stock, Product prod) {
         return UnifiedInventoryResponse.builder()
                 .itemId(stock.getItemId())
                 .itemType("PRODUCT")

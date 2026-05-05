@@ -48,7 +48,7 @@ const columns: { key: OrderStatus; label: string; icon: typeof Package; color: s
   { key: "ready", label: "Ready for Pickup", icon: CheckCircle2, color: "text-success" },
 ];
 
-const PharmacyDashboard = () => {
+const BranchDashboard = () => {
   const [orders, setOrders] = useState(mockOrders);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [inventory, setInventory] = useState(topMedicines);
@@ -118,7 +118,7 @@ const PharmacyDashboard = () => {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="font-display text-xl font-bold">Pharmacie Centrale</h1>
-              <p className="text-sm text-muted-foreground">Manage your pharmacy orders and stock</p>
+              <p className="text-sm text-muted-foreground">Manage your branch orders and stock</p>
             </div>
             <div className="flex items-center gap-4">
               <div className="relative hidden lg:block">
@@ -425,4 +425,4 @@ const PharmacyDashboard = () => {
   );
 };
 
-export default PharmacyDashboard;
+export default BranchDashboard;

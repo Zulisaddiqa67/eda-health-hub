@@ -175,7 +175,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"pharmacyId\": 1,\n    \"items\": [\n        {\n            \"medicineId\": 1,\n            \"quantity\": 2\n        },\n        {\n            \"medicineId\": 2,\n            \"quantity\": 1\n        }\n    ]\n}",
+							"raw": "{\n    \"branchId\": 1,\n    \"items\": [\n        {\n            \"medicineId\": 1,\n            \"quantity\": 2\n        },\n        {\n            \"medicineId\": 2,\n            \"quantity\": 1\n        }\n    ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -227,7 +227,7 @@
 			"name": "Users",
 			"item": [
 				{
-					"name": "List Pharmacies",
+					"name": "List Branches",
 					"request": {
 						"method": "GET",
 						"header": [
@@ -238,7 +238,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/api/v1/users/pharmacies",
+							"raw": "{{baseUrl}}/api/v1/users/branches",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -246,7 +246,7 @@
 								"api",
 								"v1",
 								"users",
-								"pharmacies"
+								"branches"
 							]
 						}
 					},

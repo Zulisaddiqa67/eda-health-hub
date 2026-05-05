@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 const tabs = [
   { icon: Home, label: "Home", path: "/" },
-  { icon: Building2, label: "Pharmacies", path: "/pharmacies" },
+  { icon: Building2, label: "Branches", path: "/branches" },
   { icon: Package, label: "Orders", path: "/orders" },
   { icon: Stethoscope, label: "Consult", path: "/consult" },
   { icon: User, label: "Profile", path: "/profile" },

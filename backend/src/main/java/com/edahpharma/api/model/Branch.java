@@ -12,9 +12,9 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Pharmacy {
-    private String pharmacyId;
-    private String pharmacyName;
+public class Branch {
+    private String branchId;
+    private String branchName;
     private String licenseNumber;
     private String ownerName;
     private String phone;
@@ -27,11 +27,11 @@ public class Pharmacy {
     private BigDecimal longitude;
     private Boolean is24Hours;
     private String status; // active, inactive
-    private String pharmacyChainId;
+    private String branchChainId;
     private String createdBy;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private String pharmaciescol;
+    private String branchescol;
     private String documentApproval; // pending, verified, suspended
     private String tags;
     private String taxId;

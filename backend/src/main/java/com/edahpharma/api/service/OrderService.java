@@ -63,7 +63,7 @@ public class OrderService {
 
         Order order = Order.builder()
                 .userId(client.getId())
-                .pharmacyId(request.getPharmacyId())
+                .branchId(request.getBranchId())
                 .pickupDeliveryAddressId(request.getPickupDeliveryAddressId())
                 .destinationDeliveryAddressId(request.getDestinationDeliveryAddressId())
                 .orderType(request.getOrderType() != null ? request.getOrderType() : OrderType.PRODUCTS)
@@ -116,7 +116,7 @@ public class OrderService {
         return OrderResponse.builder()
                 .id(order.getId())
                 .userId(order.getUserId())
-                .pharmacyId(order.getPharmacyId())
+                .branchId(order.getBranchId())
                 .pickupDeliveryAddressId(order.getPickupDeliveryAddressId())
                 .destinationDeliveryAddressId(order.getDestinationDeliveryAddressId())
                 .deliveryRiderId(order.getDeliveryRiderId())

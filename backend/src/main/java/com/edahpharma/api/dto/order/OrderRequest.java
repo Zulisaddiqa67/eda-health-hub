@@ -14,7 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class OrderRequest {
-    private String pharmacyId;
+    private String branchId;
     private String pickupDeliveryAddressId;
     private String destinationDeliveryAddressId;
     private OrderType orderType;

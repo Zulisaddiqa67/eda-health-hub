@@ -23,8 +23,8 @@ public class UserRepository {
             .fullName(rs.getString("full_name"))
             .phone(rs.getString("phone"))
             .role(Role.fromValue(rs.getString("role")))
-            .pharmacyId(rs.getString("pharmacy_id"))
-            .pharmacyChainId(rs.getString("pharmacy_chain_id"))
+            .branchId(rs.getString("branch_id"))
+            .branchChainId(rs.getString("branch_chain_id"))
             .status(rs.getString("status"))
             .createdAt(rs.getTimestamp("created_at") != null ? rs.getTimestamp("created_at").toLocalDateTime() : null)
             .updatedAt(rs.getTimestamp("updated_at") != null ? rs.getTimestamp("updated_at").toLocalDateTime() : null)
@@ -46,7 +46,7 @@ public class UserRepository {
         if (user.getId() == null) {
             String uuid = java.util.UUID.randomUUID().toString();
             user.setId(uuid);
-            String sql = "INSERT INTO users (id, email, password_hash, full_name, phone, role, pharmacy_id, pharmacy_chain_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO users (id, email, password_hash, full_name, phone, role, branch_id, branch_chain_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
             
             jdbcTemplate.update(sql, 
                 user.getId(),
@@ -55,20 +55,20 @@ public class UserRepository {
                 user.getFullName(),
                 user.getPhone(),
                 user.getRole().name(),
-                user.getPharmacyId(),
-                user.getPharmacyChainId(),
+                user.getBranchId(),
+                user.getBranchChainId(),
                 user.getStatus() != null ? user.getStatus() : "ACTIVE"
             );
         } else {
-            String sql = "UPDATE users SET email = ?, password_hash = ?, full_name = ?, phone = ?, role = ?, pharmacy_id = ?, pharmacy_chain_id = ?, status = ? WHERE id = ?";
+            String sql = "UPDATE users SET email = ?, password_hash = ?, full_name = ?, phone = ?, role = ?, branch_id = ?, branch_chain_id = ?, status = ? WHERE id = ?";
             jdbcTemplate.update(sql, 
                 user.getEmail(), 
                 user.getPasswordHash(), 
                 user.getFullName(),
                 user.getPhone(), 
                 user.getRole().name(), 
-                user.getPharmacyId(),
-                user.getPharmacyChainId(),
+                user.getBranchId(),
+                user.getBranchChainId(),
                 user.getStatus(), 
                 user.getId());
         }
@@ -80,13 +80,13 @@ public class UserRepository {
         return jdbcTemplate.query(sql, userRowMapper, role.name());
     }
 
-    public List<User> findByPharmacyId(String pharmacyId) {
-        String sql = "SELECT * FROM users WHERE pharmacy_id = ?";
-        return jdbcTemplate.query(sql, userRowMapper, pharmacyId);
+    public List<User> findByBranchId(String branchId) {
+        String sql = "SELECT * FROM users WHERE branch_id = ?";
+        return jdbcTemplate.query(sql, userRowMapper, branchId);
     }
 
-    public List<User> findByPharmacyChainId(String chainId) {
-        String sql = "SELECT * FROM users WHERE pharmacy_chain_id = ?";
+    public List<User> findByBranchChainId(String chainId) {
+        String sql = "SELECT * FROM users WHERE branch_chain_id = ?";
         return jdbcTemplate.query(sql, userRowMapper, chainId);
     }
 }

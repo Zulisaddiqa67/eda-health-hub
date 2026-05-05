@@ -3,8 +3,8 @@ package com.edahpharma.api.entity.enums;
 public enum Role {
     SUPER_ADMIN,
     CHAIN_ADMIN,
-    PHARMACY_ADMIN,
-    PHARMACY_STAFF,
+    BRANCH_ADMIN,
+    BRANCH_STAFF,
     CLIENT,
     DRIVER;
 
@@ -17,7 +17,7 @@ public enum Role {
             try {
                 return Role.valueOf(sanitized.toUpperCase());
             } catch (Exception ex) {
-                return CLIENT; // Fallback
+                return CLIENT;
             }
         }
     }

@@ -1,8 +1,8 @@
 package com.edahpharma.api.controller;
 
 import com.edahpharma.api.entity.User;
-import com.edahpharma.api.model.Pharmacy;
-import com.edahpharma.api.repository.PharmacyRepository;
+import com.edahpharma.api.model.Branch;
+import com.edahpharma.api.repository.BranchRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -12,20 +12,20 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/pharmacy")
+@RequestMapping("/api/v1/branch")
 @RequiredArgsConstructor
-public class PharmacyController {
+public class BranchController {
 
-    private final PharmacyRepository pharmacyRepository;
+    private final BranchRepository branchRepository;
 
     @GetMapping("/all")
-    public ResponseEntity<List<Pharmacy>> getAll() {
-        return ResponseEntity.ok(pharmacyRepository.findAll());
+    public ResponseEntity<List<Branch>> getAll() {
+        return ResponseEntity.ok(branchRepository.findAll());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Pharmacy> getById(@PathVariable String id) {
-        return pharmacyRepository.findById(id)
+    public ResponseEntity<Branch> getById(@PathVariable String id) {
+        return branchRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -33,8 +33,8 @@ public class PharmacyController {
     private final com.edahpharma.api.repository.UserRepository userRepository;
 
     @GetMapping("/my")
-    public ResponseEntity<Pharmacy> getMyPharmacy(@AuthenticationPrincipal org.springframework.security.core.userdetails.UserDetails userDetails) {
-        System.out.println("getMyPharmacy called for: " + userDetails.getUsername());
+    public ResponseEntity<Branch> getMyBranch(@AuthenticationPrincipal org.springframework.security.core.userdetails.UserDetails userDetails) {
+        System.out.println("getMyBranch called for: " + userDetails.getUsername());
         
         User user = userRepository.findByEmail(userDetails.getUsername())
                 .orElse(null);
@@ -44,32 +44,32 @@ public class PharmacyController {
             return ResponseEntity.status(401).build();
         }
         
-        if (user.getPharmacyId() != null) {
-            System.out.println("Finding pharmacy by ID: " + user.getPharmacyId());
-            return pharmacyRepository.findById(user.getPharmacyId())
+        if (user.getBranchId() != null) {
+            System.out.println("Finding branch by ID: " + user.getBranchId());
+            return branchRepository.findById(user.getBranchId())
                     .map(ResponseEntity::ok)
                     .orElse(ResponseEntity.notFound().build());
         }
         
         // Fallback search
         System.out.println("Falling back to search by email: " + user.getEmail() + " or createdBy: " + user.getId());
-        Pharmacy found = pharmacyRepository.findAll().stream()
+        Branch found = branchRepository.findAll().stream()
                 .filter(p -> user.getEmail().equals(p.getEmail()) || user.getId().equals(p.getCreatedBy()))
                 .findFirst()
                 .orElse(null);
         
         if (found == null) {
-            System.out.println("No pharmacy found for user: " + user.getEmail());
+            System.out.println("No branch found for user: " + user.getEmail());
             return ResponseEntity.notFound().build();
         }
         
-        System.out.println("Found pharmacy: " + found.getPharmacyName());
+        System.out.println("Found branch: " + found.getBranchName());
         return ResponseEntity.ok(found);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Pharmacy> update(@PathVariable String id, @RequestBody Pharmacy pharmacy) {
-        pharmacy.setPharmacyId(id);
-        return ResponseEntity.ok(pharmacyRepository.save(pharmacy));
+    public ResponseEntity<Branch> update(@PathVariable String id, @RequestBody Branch branch) {
+        branch.setBranchId(id);
+        return ResponseEntity.ok(branchRepository.save(branch));
     }
 }

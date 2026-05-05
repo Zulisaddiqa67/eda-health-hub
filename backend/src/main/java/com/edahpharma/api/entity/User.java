@@ -22,8 +22,8 @@ public class User implements UserDetails {
     private String fullName;
     private String phone;
     private Role role;
-    private String pharmacyId;
-    private String pharmacyChainId;
+    private String branchId;
+    private String branchChainId;
     @Builder.Default
     private String status = "ACTIVE";
     private LocalDateTime createdAt;

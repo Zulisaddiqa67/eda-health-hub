@@ -20,8 +20,8 @@ interface OrderItem {
 interface Order {
   id: number;
   status: OrderStatus;
-  pharmacyId: number;
-  pharmacyName?: string;
+  branchId: number;
+  branchName?: string;
   items: OrderItem[];
   totalAmount: number;
   createdAt: string;
@@ -49,8 +49,8 @@ const mockOrders: Order[] = [
   {
     id: 1001,
     status: "PICKED_UP",
-    pharmacyId: 1,
-    pharmacyName: "Health Pharmacy",
+    branchId: 1,
+    branchName: "Health Branch",
     items: [
       { medicineId: 1, medicineName: "Doliprane 1000mg", quantity: 2, unitPrice: 1500, totalPrice: 3000 },
       { medicineId: 3, medicineName: "Vitamin C Upsa", quantity: 1, unitPrice: 1200, totalPrice: 1200 }
@@ -63,8 +63,8 @@ const mockOrders: Order[] = [
   {
     id: 1002,
     status: "DELIVERED",
-    pharmacyId: 2,
-    pharmacyName: "Star Pharmacy",
+    branchId: 2,
+    branchName: "Star Branch",
     items: [
       { medicineId: 4, medicineName: "Ventolin Inhaler", quantity: 1, unitPrice: 4500, totalPrice: 4500 }
     ],
@@ -75,8 +75,8 @@ const mockOrders: Order[] = [
   {
     id: 1003,
     status: "PREPARING",
-    pharmacyId: 5,
-    pharmacyName: "North Pharmacy",
+    branchId: 5,
+    branchName: "North Branch",
     items: [
       { medicineId: 2, medicineName: "Amoxicillin 500mg", quantity: 1, unitPrice: 2500, totalPrice: 2500 },
       { medicineId: 5, medicineName: "Ibuprofen 400mg", quantity: 2, unitPrice: 1800, totalPrice: 3600 }
@@ -177,7 +177,7 @@ const Orders = () => {
                       {cfg.label}
                     </Badge>
                   </div>
-                  <p className="text-[15px] font-bold text-foreground">{order.pharmacyName}</p>
+                  <p className="text-[15px] font-bold text-foreground">{order.branchName}</p>
                   <p className="text-xs text-muted-foreground mt-1.5 font-medium line-clamp-1">
                     {order.items?.map((item) => `${item.quantity}x ${item.medicineName || "Medicine"}`).join(", ")}
                   </p>
@@ -223,7 +223,7 @@ const Orders = () => {
                       })()}
                     </div>
                     <p className="text-sm text-muted-foreground font-medium ml-13 flex items-center gap-2">
-                      {selectedOrder.pharmacyName} <span className="opacity-20">•</span> {new Date(selectedOrder.createdAt).toLocaleString()}
+                      {selectedOrder.branchName} <span className="opacity-20">•</span> {new Date(selectedOrder.createdAt).toLocaleString()}
                     </p>
                   </div>
 

@@ -6,7 +6,7 @@ import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/context/AuthContext";
 import RightSidebar from "@/components/RightSidebar";
 
-interface Pharmacy {
+interface Branch {
   id: number;
   email: string;
   name?: string;
@@ -22,20 +22,20 @@ interface Pharmacy {
   stockIds?: number[];
 }
 
-const mockPharmacies: Pharmacy[] = [
-  { id: 1, email: "sante@pharma.ci", phone: "+225 0102030405", name: "Health Pharmacy", address: "Commercial Street, Plateau", distance: "1.2 km", rating: 4.8, reviews: 124, isOpen: true, isOnDuty: true, hours: "24/7", specialties: ["Prescription", "General"], stockIds: [1, 2, 3, 5, 6, 8, 10, 11, 14] },
-  { id: 2, email: "etoile@pharma.ci", phone: "+225 0506070809", name: "Star Pharmacy", address: "Boulevard VGE, Marcory", distance: "2.5 km", rating: 4.6, reviews: 89, isOpen: true, isOnDuty: false, hours: "08:00 - 22:00", specialties: ["General"], stockIds: [1, 3, 4, 6, 7, 10, 12] },
-  { id: 3, email: "lagune@pharma.ci", phone: "+225 0708091011", name: "Lagoon Pharmacy", address: "Avenue Chardy, Plateau", distance: "3.1 km", rating: 4.9, reviews: 312, isOpen: false, isOnDuty: false, hours: "08:00 - 20:00", specialties: ["Prescription"], stockIds: [2, 4, 9, 13, 14, 15] },
-  { id: 4, email: "sud@pharma.ci", phone: "+225 0122334455", name: "South Pharmacy", address: "Zone 4, Marcory", distance: "4.0 km", rating: 4.3, reviews: 56, isOpen: true, isOnDuty: true, hours: "24/7", specialties: ["General"], stockIds: [1, 5, 8, 10, 11] },
-  { id: 5, email: "nord@pharma.ci", phone: "+225 0555667788", name: "North Pharmacy", address: "Cocody Centre", distance: "5.5 km", rating: 4.7, reviews: 201, isOpen: true, isOnDuty: false, hours: "08:00 - 23:00", specialties: ["Prescription", "General"], stockIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15] },
-  { id: 6, email: "central@pharma.ci", phone: "+225 0133445566", name: "Central Care Pharmacy", address: "Treichville Market Area", distance: "2.1 km", rating: 4.5, reviews: 145, isOpen: true, isOnDuty: true, hours: "24/7", specialties: ["General", "First Aid"], stockIds: [1, 5, 6, 10, 11, 13, 15] },
-  { id: 7, email: "medlife@pharma.ci", phone: "+225 0744556677", name: "MedLife Pharmacy", address: "Riviera Palmeraie", distance: "6.8 km", rating: 4.8, reviews: 320, isOpen: true, isOnDuty: false, hours: "07:30 - 21:00", specialties: ["Specialist", "Prescription"], stockIds: [2, 4, 7, 9, 12, 14] },
+const mockBranches: Branch[] = [
+  { id: 1, email: "sante@pharma.ci", phone: "+225 0102030405", name: "Health Branch", address: "Commercial Street, Plateau", distance: "1.2 km", rating: 4.8, reviews: 124, isOpen: true, isOnDuty: true, hours: "24/7", specialties: ["Prescription", "General"], stockIds: [1, 2, 3, 5, 6, 8, 10, 11, 14] },
+  { id: 2, email: "etoile@pharma.ci", phone: "+225 0506070809", name: "Star Branch", address: "Boulevard VGE, Marcory", distance: "2.5 km", rating: 4.6, reviews: 89, isOpen: true, isOnDuty: false, hours: "08:00 - 22:00", specialties: ["General"], stockIds: [1, 3, 4, 6, 7, 10, 12] },
+  { id: 3, email: "lagune@pharma.ci", phone: "+225 0708091011", name: "Lagoon Branch", address: "Avenue Chardy, Plateau", distance: "3.1 km", rating: 4.9, reviews: 312, isOpen: false, isOnDuty: false, hours: "08:00 - 20:00", specialties: ["Prescription"], stockIds: [2, 4, 9, 13, 14, 15] },
+  { id: 4, email: "sud@pharma.ci", phone: "+225 0122334455", name: "South Branch", address: "Zone 4, Marcory", distance: "4.0 km", rating: 4.3, reviews: 56, isOpen: true, isOnDuty: true, hours: "24/7", specialties: ["General"], stockIds: [1, 5, 8, 10, 11] },
+  { id: 5, email: "nord@pharma.ci", phone: "+225 0555667788", name: "North Branch", address: "Cocody Centre", distance: "5.5 km", rating: 4.7, reviews: 201, isOpen: true, isOnDuty: false, hours: "08:00 - 23:00", specialties: ["Prescription", "General"], stockIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15] },
+  { id: 6, email: "central@pharma.ci", phone: "+225 0133445566", name: "Central Care Branch", address: "Treichville Market Area", distance: "2.1 km", rating: 4.5, reviews: 145, isOpen: true, isOnDuty: true, hours: "24/7", specialties: ["General", "First Aid"], stockIds: [1, 5, 6, 10, 11, 13, 15] },
+  { id: 7, email: "medlife@pharma.ci", phone: "+225 0744556677", name: "MedLife Branch", address: "Riviera Palmeraie", distance: "6.8 km", rating: 4.8, reviews: 320, isOpen: true, isOnDuty: false, hours: "07:30 - 21:00", specialties: ["Specialist", "Prescription"], stockIds: [2, 4, 7, 9, 12, 14] },
   { id: 8, email: "family@pharma.ci", phone: "+225 0566778899", name: "Family Pharma", address: "Yopougon, Bel Air", distance: "8.5 km", rating: 4.4, reviews: 88, isOpen: false, isOnDuty: false, hours: "08:00 - 20:00", specialties: ["General"], stockIds: [1, 3, 5, 6, 8, 11] },
 ];
 
 const actionCards = [
-  { icon: Building2, title: "Find Pharmacy", subtitle: "Locate nearby pharmacies", color: "bg-primary text-primary-foreground", path: "/pharmacies" },
-  { icon: Pill, title: "Order Medicine", subtitle: "Get delivered in 30 min", color: "bg-accent text-accent-foreground", path: "/pharmacies" },
+  { icon: Building2, title: "Find Branch", subtitle: "Locate nearby branches", color: "bg-primary text-primary-foreground", path: "/branches" },
+  { icon: Pill, title: "Order Medicine", subtitle: "Get delivered in 30 min", color: "bg-accent text-accent-foreground", path: "/branches" },
   { icon: Stethoscope, title: "Talk to Doctor", subtitle: "Verified professionals", color: "bg-secondary text-secondary-foreground", path: "/consult" },
 ];
 
@@ -49,17 +49,17 @@ const Index = () => {
   const navigate = useNavigate();
 
   let searchRadius = 5;
-  let availablePharmacies = mockPharmacies.filter(p => parseFloat(p.distance || "0") <= searchRadius);
-  if (availablePharmacies.length === 0) {
+  let availableBranches = mockBranches.filter(p => parseFloat(p.distance || "0") <= searchRadius);
+  if (availableBranches.length === 0) {
     searchRadius = 10;
-    availablePharmacies = mockPharmacies.filter(p => parseFloat(p.distance || "0") <= searchRadius);
+    availableBranches = mockBranches.filter(p => parseFloat(p.distance || "0") <= searchRadius);
   }
-  if (availablePharmacies.length === 0) {
+  if (availableBranches.length === 0) {
     searchRadius = 15;
-    availablePharmacies = mockPharmacies.filter(p => parseFloat(p.distance || "0") <= searchRadius);
+    availableBranches = mockBranches.filter(p => parseFloat(p.distance || "0") <= searchRadius);
   }
-  const pharmacies = availablePharmacies.slice(0, 4);
-  const isLoadingPharmacies = false;
+  const branches = availableBranches.slice(0, 4);
+  const isLoadingBranches = false;
 
 
 
@@ -135,20 +135,20 @@ const Index = () => {
             </button>
           </motion.div>
 
-          {/* Recommended Pharmacies */}
+          {/* Recommended Branches */}
           <motion.section custom={7} initial="hidden" animate="visible" variants={fadeUp}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display text-base font-semibold">Recommended Pharmacies</h2>
-              <button onClick={() => navigate("/pharmacies")} className="text-xs text-primary font-semibold">View all</button>
+              <h2 className="font-display text-base font-semibold">Recommended Branches</h2>
+              <button onClick={() => navigate("/branches")} className="text-xs text-primary font-semibold">View all</button>
             </div>
             
             <div className="flex md:grid md:grid-cols-2 gap-4 overflow-x-auto snap-x snap-mandatory pb-4 -mx-4 px-4 md:px-0 md:mx-0 md:overflow-visible no-scrollbar">
-              {isLoadingPharmacies ? (
+              {isLoadingBranches ? (
                 <div className="flex justify-center p-12 min-w-full">
                   <Loader2 className="animate-spin text-primary" />
                 </div>
-              ) : pharmacies.map((p) => (
-                <div key={p.id} onClick={() => navigate("/pharmacies")} className="bg-card rounded-2xl p-5 shadow-card border border-border flex items-center gap-4 hover:shadow-elevated transition-shadow cursor-pointer min-w-[85vw] shrink-0 snap-center md:min-w-0 md:w-auto">
+              ) : branches.map((p) => (
+                <div key={p.id} onClick={() => navigate("/branches")} className="bg-card rounded-2xl p-5 shadow-card border border-border flex items-center gap-4 hover:shadow-elevated transition-shadow cursor-pointer min-w-[85vw] shrink-0 snap-center md:min-w-0 md:w-auto">
                   <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                     <Building2 size={20} className="text-primary" />
                   </div>

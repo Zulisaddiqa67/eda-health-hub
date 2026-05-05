@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import apiFetch from "@/api/apiClient";
 
-const PharmacyLogin = () => {
+const BranchLogin = () => {
   const navigate = useNavigate();
   const { login, isAuthenticated, user } = useAuth();
   const [email, setEmail] = useState("");
@@ -18,8 +18,8 @@ const PharmacyLogin = () => {
     if (isAuthenticated) {
       if (user?.role === "DOCTOR") {
         navigate("/doctor/dashboard");
-      } else if (user?.role?.includes("PHARMACY")) {
-        navigate("/pharmacy-dashboard");
+      } else if (user?.role?.includes("BRANCH")) {
+        navigate("/branch-dashboard");
       } else {
         navigate("/");
       }
@@ -43,7 +43,7 @@ const PharmacyLogin = () => {
 
       const data = await response.json();
       login(data.token, data.user);
-      navigate("/pharmacy-dashboard");
+      navigate("/branch-dashboard");
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -69,7 +69,7 @@ const PharmacyLogin = () => {
               <span className="opacity-70">PARTNER PORTAL</span>
             </h1>
             <p className="text-white/80 mt-6 font-medium max-w-sm leading-relaxed">
-              Empowering Ivorian pharmacies with high-density inventory management and rapid delivery logistics.
+              Empowering Ivorian branches with high-density inventory management and rapid delivery logistics.
             </p>
           </div>
 
@@ -89,7 +89,7 @@ const PharmacyLogin = () => {
         <div className="p-8 lg:p-16 flex flex-col justify-center">
           <div className="mb-10 text-center lg:text-left">
             <h2 className="text-2xl font-black italic tracking-tight text-foreground">Welcome Back</h2>
-            <p className="text-sm text-muted-foreground mt-2 font-medium">Log in to your pharmacy dashboard to manage orders.</p>
+            <p className="text-sm text-muted-foreground mt-2 font-medium">Log in to your branch dashboard to manage orders.</p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-6">
@@ -101,7 +101,7 @@ const PharmacyLogin = () => {
               </Alert>
             )}
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-2">Pharmacy Code or Email</label>
+              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-2">Branch Code or Email</label>
               <div className="relative group">
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
                 <input 
@@ -110,7 +110,7 @@ const PharmacyLogin = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full h-14 bg-muted border-0 rounded-2xl pl-12 pr-4 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                  placeholder="pharmacy@edah.ci"
+                  placeholder="branch@edah.ci"
                 />
               </div>
             </div>
@@ -164,4 +164,4 @@ const PharmacyLogin = () => {
   );
 };
 
-export default PharmacyLogin;
+export default BranchLogin;

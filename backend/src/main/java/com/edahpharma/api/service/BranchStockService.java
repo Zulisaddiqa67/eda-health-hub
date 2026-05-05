@@ -4,10 +4,10 @@ import com.edahpharma.api.dto.stock.StockUpdateRequest;
 import com.edahpharma.api.entity.User;
 import com.edahpharma.api.entity.enums.Role;
 import com.edahpharma.api.exception.ResourceNotFoundException;
-import com.edahpharma.api.model.Pharmacy;
-import com.edahpharma.api.model.PharmacyStockPrice;
-import com.edahpharma.api.repository.PharmacyRepository;
-import com.edahpharma.api.repository.PharmacyStockPriceRepository;
+import com.edahpharma.api.model.Branch;
+import com.edahpharma.api.model.BranchStockPrice;
+import com.edahpharma.api.repository.BranchRepository;
+import com.edahpharma.api.repository.BranchStockPriceRepository;
 import com.edahpharma.api.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -18,10 +18,10 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class PharmacyStockService {
+public class BranchStockService {
 
-    private final PharmacyStockPriceRepository stockRepository;
-    private final PharmacyRepository pharmacyRepository;
+    private final BranchStockPriceRepository stockRepository;
+    private final BranchRepository branchRepository;
     private final UserRepository userRepository;
 
     @Transactional
@@ -32,16 +32,16 @@ public class PharmacyStockService {
 
         if (user.getRole() == Role.CHAIN_ADMIN) {
             // Update all branches in the chain
-            updateChainStock(user.getPharmacyChainId(), request);
-        } else if (user.getRole() == Role.PHARMACY_ADMIN || user.getRole() == Role.PHARMACY_STAFF) {
+            updateChainStock(user.getBranchChainId(), request);
+        } else if (user.getRole() == Role.BRANCH_ADMIN || user.getRole() == Role.BRANCH_STAFF) {
             // Update specific branch
-            updateBranchStock(user.getPharmacyId(), request, user.getId());
+            updateBranchStock(user.getBranchId(), request, user.getId());
         } else if (user.getRole() == Role.SUPER_ADMIN) {
             // Super admin can update any specific branch if provided in request
-            if (request.getPharmacyId() != null) {
-                updateBranchStock(request.getPharmacyId(), request, user.getId());
+            if (request.getBranchId() != null) {
+                updateBranchStock(request.getBranchId(), request, user.getId());
             } else {
-                throw new RuntimeException("Pharmacy ID is required for Super Admin update.");
+                throw new RuntimeException("Branch ID is required for Super Admin update.");
             }
         } else {
             throw new RuntimeException("Unauthorized to update stock.");
@@ -49,22 +49,22 @@ public class PharmacyStockService {
     }
 
     private void updateChainStock(String chainId, StockUpdateRequest request) {
-        if (chainId == null) throw new RuntimeException("User is not associated with a Pharmacy Chain.");
+        if (chainId == null) throw new RuntimeException("User is not associated with a Branch Chain.");
         
-        List<Pharmacy> branches = pharmacyRepository.findAll().stream()
-                .filter(p -> chainId.equals(p.getPharmacyChainId()))
+        List<Branch> branches = branchRepository.findAll().stream()
+                .filter(p -> chainId.equals(p.getBranchChainId()))
                 .toList();
 
-        for (Pharmacy branch : branches) {
-            updateBranchStock(branch.getPharmacyId(), request, "CHAIN_ADMIN_ACTION");
+        for (Branch branch : branches) {
+            updateBranchStock(branch.getBranchId(), request, "CHAIN_ADMIN_ACTION");
         }
     }
 
-    private void updateBranchStock(String pharmacyId, StockUpdateRequest request, String updatedBy) {
-        if (pharmacyId == null) throw new RuntimeException("Pharmacy ID is null.");
+    private void updateBranchStock(String branchId, StockUpdateRequest request, String updatedBy) {
+        if (branchId == null) throw new RuntimeException("Branch ID is null.");
         
-        PharmacyStockPrice stock = PharmacyStockPrice.builder()
-                .pharmacyId(pharmacyId)
+        BranchStockPrice stock = BranchStockPrice.builder()
+                .branchId(branchId)
                 .itemId(request.getItemId())
                 .itemType(request.getItemType())
                 .stocks(request.getStocks())
@@ -74,7 +74,7 @@ public class PharmacyStockService {
         stockRepository.save(stock);
     }
 
-    public List<PharmacyStockPrice> getPharmacyStock(String pharmacyId) {
-        return stockRepository.findByPharmacyId(pharmacyId);
+    public List<BranchStockPrice> getBranchStock(String branchId) {
+        return stockRepository.findByBranchId(branchId);
     }
 }

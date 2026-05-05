@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class StockUpdateRequest {
-    private String pharmacyId; // Required for Super Admin, optional otherwise
+    private String branchId; // Required for Super Admin, optional otherwise
     private String itemId;
     private String itemType;
     private Integer stocks;

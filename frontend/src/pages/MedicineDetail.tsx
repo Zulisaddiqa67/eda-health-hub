@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/context/CartContext";
 import { toast } from "sonner";
-import { mockMedicines, mockPharmacies, Medicine } from "@/lib/mockData";
+import { mockMedicines, mockBranches, Medicine } from "@/lib/mockData";
 import { cn } from "@/lib/utils";
 
 const MedicineDetail = () => {
@@ -37,7 +37,7 @@ const MedicineDetail = () => {
           <AlertCircle size={48} className="text-destructive mb-4" />
           <h2 className="text-2xl font-bold mb-2">Oops! Medicine not found.</h2>
           <p className="text-muted-foreground mb-6">The product you are looking for might have been removed or is currently unavailable.</p>
-          <Button onClick={() => navigate("/pharmacies")} className="rounded-xl h-12 px-8 font-bold">Back to Pharmacy</Button>
+          <Button onClick={() => navigate("/branches")} className="rounded-xl h-12 px-8 font-bold">Back to Branch</Button>
         </div>
       </AppLayout>
     );
@@ -48,8 +48,8 @@ const MedicineDetail = () => {
       id: m.id,
       name: m.name,
       price: m.price,
-      pharmacyId: m.pharmacyId!,
-      pharmacyName: m.pharmacyName || "Unknown Pharmacy",
+      branchId: m.branchId!,
+      branchName: m.branchName || "Unknown Branch",
       distance: "N/A",
       quantity: 1,
       format: m.category,
@@ -77,7 +77,7 @@ const MedicineDetail = () => {
             <Info size={14} /> Home
           </Link>
           <ChevronRight size={14} className="opacity-30" />
-          <Link to="/pharmacies" className="hover:text-primary transition-colors">Pharmacies</Link>
+          <Link to="/branches" className="hover:text-primary transition-colors">Branches</Link>
           <ChevronRight size={14} className="opacity-30" />
           <span className="text-foreground font-bold truncate">{medicine.name}</span>
         </nav>
@@ -171,7 +171,7 @@ const MedicineDetail = () => {
                   </div>
                   <p className="text-xs text-muted-foreground font-bold flex items-center gap-2 uppercase tracking-wider">
                     Sold & Fulfilled by 
-                    <span className="text-foreground bg-white dark:bg-card px-2 py-0.5 rounded-lg border border-border shadow-sm">{medicine.pharmacyName}</span>
+                    <span className="text-foreground bg-white dark:bg-card px-2 py-0.5 rounded-lg border border-border shadow-sm">{medicine.branchName}</span>
                   </p>
                   
                   <div className="mt-10 flex flex-col sm:flex-row gap-4">
@@ -249,7 +249,7 @@ const MedicineDetail = () => {
                       <Building2 size={24} className="text-primary" />
                     </div>
                     <div>
-                      <p className="text-sm font-bold">{seller.pharmacyName}</p>
+                      <p className="text-sm font-bold">{seller.branchName}</p>
                       <p className="text-lg font-bold text-primary">{seller.price.toLocaleString()} FCFA</p>
                     </div>
                   </div>
@@ -274,7 +274,7 @@ const MedicineDetail = () => {
                 <h2 className="text-2xl font-bold tracking-tight text-foreground">
                 People Also Viewed
                 </h2>
-                <Link to="/pharmacies" className="text-xs font-bold text-primary flex items-center gap-2 hover:translate-x-1 transition-transform">
+                <Link to="/branches" className="text-xs font-bold text-primary flex items-center gap-2 hover:translate-x-1 transition-transform">
                     View Entire Catalog <ChevronRight size={14} />
                 </Link>
             </div>

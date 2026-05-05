@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 import { useCart } from "@/context/CartContext";
-import { Pharmacy, Medicine, mockPharmacies, mockMedicines } from "@/lib/mockData";
+import { Branch, Medicine, mockBranches, mockMedicines } from "@/lib/mockData";
 import { cn } from "@/lib/utils";
 
 const filters = ["All", "4+ Stars", "Nearest"];
@@ -19,15 +19,15 @@ const fadeUp = {
   visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.04, duration: 0.3 } }),
 };
 
-const PharmacyCard = ({ p, isExpanded, onToggleExpand, selectedMedicineIds, addToCart }: any) => {
+const BranchCard = ({ p, isExpanded, onToggleExpand, selectedMedicineIds, addToCart }: any) => {
   const handleAddSingle = (medicine: Medicine, e: React.MouseEvent) => {
     e.stopPropagation();
     addToCart({
       id: medicine.id,
       name: medicine.name,
       price: medicine.price,
-      pharmacyId: p.id,
-      pharmacyName: p.name || "Unknown Pharmacy",
+      branchId: p.id,
+      branchName: p.name || "Unknown Branch",
       distance: p.distance || "Unknown",
       quantity: 1,
       format: medicine.category,
@@ -45,8 +45,8 @@ const PharmacyCard = ({ p, isExpanded, onToggleExpand, selectedMedicineIds, addT
         id: medicine.id,
         name: medicine.name,
         price: medicine.price,
-        pharmacyId: p.id,
-        pharmacyName: p.name || "Unknown Pharmacy",
+        branchId: p.id,
+        branchName: p.name || "Unknown Branch",
         distance: p.distance || "Unknown",
         quantity: 1,
         format: medicine.category,
@@ -193,8 +193,8 @@ const MedicineCard = ({ medicine, addToCart }: { medicine: Medicine, addToCart: 
       id: medicine.id,
       name: medicine.name,
       price: medicine.price,
-      pharmacyId: medicine.pharmacyId,
-      pharmacyName: medicine.pharmacyName || "Unknown Pharmacy",
+      branchId: medicine.branchId,
+      branchName: medicine.branchName || "Unknown Branch",
       distance: "N/A",
       quantity: 1,
       format: medicine.category,
@@ -255,7 +255,7 @@ const MedicineCard = ({ medicine, addToCart }: { medicine: Medicine, addToCart: 
             <div className="flex items-center gap-1.5 opacity-60">
                 <Building2 size={10} className="shrink-0" />
                 <p className="text-[10px] text-muted-foreground font-bold truncate">
-                {medicine.pharmacyName}
+                {medicine.branchName}
                 </p>
             </div>
           </div>
@@ -275,16 +275,16 @@ const MedicineCard = ({ medicine, addToCart }: { medicine: Medicine, addToCart: 
 
 
 
-const Pharmacies = () => {
+const Branches = () => {
   const [activeFilter, setActiveFilter] = useState("All");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedMedicineIds, setSelectedMedicineIds] = useState<number[]>([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [collapsedPharmacyIds, setCollapsedPharmacyIds] = useState<number[]>([]);
+  const [collapsedBranchIds, setCollapsedBranchIds] = useState<number[]>([]);
 
   // New states
-  const [viewMode, setViewMode] = useState<"medicine" | "pharmacy">("medicine");
+  const [viewMode, setViewMode] = useState<"medicine" | "branch">("medicine");
 
   const searchRef = useRef<HTMLDivElement>(null);
   const { addToCart } = useCart();
@@ -319,8 +319,8 @@ const Pharmacies = () => {
     index === self.findIndex((t) => t.name === value.name)
   );
 
-  // Filter and Rank Pharmacies
-  let processedPharmacies = mockPharmacies.map(p => {
+  // Filter and Rank Branches
+  let processedBranches = mockBranches.map(p => {
     const matchedMeds = mockMedicines.filter(m => selectedMedicineIds.includes(m.id) && p.stockIds?.includes(m.id));
     return {
       ...p,
@@ -328,7 +328,7 @@ const Pharmacies = () => {
       matchCount: matchedMeds.length
     };
   }).filter((p) => {
-    // Only ever show open pharmacies
+    // Only ever show open branches
     if (!p.isOpen) return false;
 
     // Category Filter
@@ -344,16 +344,16 @@ const Pharmacies = () => {
   });
 
   if (selectedMedicineIds.length > 0) {
-    // Only show pharmacies with at least 1 match, sorted by max matches then distance
-    processedPharmacies = processedPharmacies
+    // Only show branches with at least 1 match, sorted by max matches then distance
+    processedBranches = processedBranches
       .filter(p => p.matchCount! > 0)
       .sort((a, b) => {
         if (b.matchCount !== a.matchCount) return b.matchCount! - a.matchCount!;
         return parseFloat(a.distance || "0") - parseFloat(b.distance || "0");
       });
-  } else if (searchQuery && viewMode === "pharmacy") {
-    // fallback to pharmacy name search if no medicine tags
-    processedPharmacies = processedPharmacies.filter(p => p.name?.toLowerCase().includes(searchQuery.toLowerCase()));
+  } else if (searchQuery && viewMode === "branch") {
+    // fallback to branch name search if no medicine tags
+    processedBranches = processedBranches.filter(p => p.name?.toLowerCase().includes(searchQuery.toLowerCase()));
   }
 
   // Filter Medicines
@@ -377,7 +377,7 @@ const Pharmacies = () => {
   });
 
   return (
-    <AppLayout title="Local Pharmacies" subtitle="Search and build your prescription dynamically">
+    <AppLayout title="Local Branches" subtitle="Search and build your prescription dynamically">
       <div className="w-full space-y-8 animate-in fade-in duration-500">
 
         {/* View Mode Toggle */}
@@ -394,14 +394,14 @@ const Pharmacies = () => {
               Medicines
             </button>
             <button
-              onClick={() => setViewMode("pharmacy")}
-              className={`flex items-center gap-2.5 px-8 py-3 rounded-xl text-sm font-bold transition-all ${viewMode === "pharmacy"
+              onClick={() => setViewMode("branch")}
+              className={`flex items-center gap-2.5 px-8 py-3 rounded-xl text-sm font-bold transition-all ${viewMode === "branch"
                 ? "bg-primary text-white shadow-card scale-[1.01]"
                 : "bg-transparent text-muted-foreground hover:text-foreground"
                 }`}
             >
               <Building2 size={18} />
-              Pharmacies
+              Branches
             </button>
           </div>
         </div>
@@ -523,7 +523,7 @@ const Pharmacies = () => {
             <div className="ml-auto flex items-center gap-2 shrink-0">
                 <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span className="text-xs shrink-0 text-muted-foreground font-bold uppercase tracking-tighter">
-                {processedPharmacies.length} DISPENSARIES ACTIVE
+                {processedBranches.length} DISPENSARIES ACTIVE
                 </span>
             </div>
           </div>
@@ -556,11 +556,11 @@ const Pharmacies = () => {
           )}
         </div>
 
-        {/* Pharmacy & Medicine Results List */}
+        {/* Branch & Medicine Results List */}
         <div className="pb-16 scale-in-center">
-          {viewMode === "pharmacy" ? (
+          {viewMode === "branch" ? (
             <div className="space-y-6">
-              {processedPharmacies.length === 0 ? (
+              {processedBranches.length === 0 ? (
                 <div className="flex flex-col items-center justify-center p-20 bg-card rounded-3xl border border-dashed border-border text-center text-muted-foreground">
                   <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-6">
                     <Search size={32} className="opacity-20" />
@@ -569,12 +569,12 @@ const Pharmacies = () => {
                   <p className="text-sm max-w-sm">No dispensaries currently fulfill all selected criteria. Refine your tags or category filters.</p>
                 </div>
               ) : (
-                processedPharmacies.map((p, i) => (
-                  <PharmacyCard
+                processedBranches.map((p, i) => (
+                  <BranchCard
                     key={p.id}
                     p={p}
-                    isExpanded={!collapsedPharmacyIds.includes(p.id)}
-                    onToggleExpand={() => setCollapsedPharmacyIds(prev => prev.includes(p.id) ? prev.filter(x => x !== p.id) : [...prev, p.id])}
+                    isExpanded={!collapsedBranchIds.includes(p.id)}
+                    onToggleExpand={() => setCollapsedBranchIds(prev => prev.includes(p.id) ? prev.filter(x => x !== p.id) : [...prev, p.id])}
                     selectedMedicineIds={selectedMedicineIds}
                     addToCart={addToCart}
                   />
@@ -610,4 +610,4 @@ const Pharmacies = () => {
   );
 };
 
-export default Pharmacies;
+export default Branches;

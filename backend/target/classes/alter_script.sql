@@ -3,15 +3,15 @@
 
 -- 1. Update users table with hierarchy linkage and role naming
 ALTER TABLE `users` 
-  ADD COLUMN `pharmacy_id` varchar(36) DEFAULT NULL AFTER `role`,
-  ADD COLUMN `pharmacy_chain_id` varchar(36) DEFAULT NULL AFTER `pharmacy_id`,
-  MODIFY COLUMN `role` varchar(50) NOT NULL COMMENT 'SUPER_ADMIN, CHAIN_ADMIN, PHARMACY_ADMIN, PHARMACY_STAFF, CLIENT, DRIVER',
-  ADD INDEX `idx_user_pharmacy` (`pharmacy_id`),
-  ADD INDEX `idx_user_chain` (`pharmacy_chain_id`);
+  ADD COLUMN `branch_id` varchar(36) DEFAULT NULL AFTER `role`,
+  ADD COLUMN `branch_chain_id` varchar(36) DEFAULT NULL AFTER `branch_id`,
+  MODIFY COLUMN `role` varchar(50) NOT NULL COMMENT 'SUPER_ADMIN, CHAIN_ADMIN, BRANCH_ADMIN, BRANCH_STAFF, CLIENT, DRIVER',
+  ADD INDEX `idx_user_branch` (`branch_id`),
+  ADD INDEX `idx_user_chain` (`branch_chain_id`);
 
 -- 2. Migrate existing role data to new naming convention
 UPDATE `users` SET `role` = 'SUPER_ADMIN' WHERE `role` = 'ADMIN';
-UPDATE `users` SET `role` = 'PHARMACY_ADMIN' WHERE `role` = 'PHARMACY';
+UPDATE `users` SET `role` = 'BRANCH_ADMIN' WHERE `role` = 'BRANCH';
 
 -- 4. Centralized File Management System
 DROP TABLE IF EXISTS `files`;
@@ -49,7 +49,7 @@ DROP TABLE IF EXISTS `schedules`;
 CREATE TABLE `schedules` (
   `id` varchar(36) NOT NULL,
   `entity_id` varchar(36) NOT NULL,
-  `entity_type` enum('PHARMACY', 'DOCTOR') NOT NULL,
+  `entity_type` enum('BRANCH', 'DOCTOR') NOT NULL,
   `day_of_week` enum('MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY') NOT NULL,
   `open_time` varchar(10) DEFAULT '09:00',
   `close_time` varchar(10) DEFAULT '21:00',
@@ -62,8 +62,8 @@ CREATE TABLE `schedules` (
   KEY `idx_schedule_entity` (`entity_id`, `entity_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
-ALTER TABLE `pharmacies` 
-  ADD COLUMN `tags` varchar(500) DEFAULT 'Pharmacy, Medical Store',
+ALTER TABLE `branches` 
+  ADD COLUMN `tags` varchar(500) DEFAULT 'Branch, Medical Store',
   ADD COLUMN `tax_id` varchar(100) DEFAULT NULL,
   ADD COLUMN `license_expiry_date` date DEFAULT NULL,
   ADD COLUMN `pharmacist_name` varchar(255) DEFAULT NULL,
@@ -71,7 +71,7 @@ ALTER TABLE `pharmacies`
   ADD COLUMN `established_year` int DEFAULT NULL,
   ADD COLUMN `verification_notes` text DEFAULT NULL;
 
--- Link pharmacy_document to the central file management system
-ALTER TABLE `pharmacy_document`
+-- Link branch_document to the central file management system
+ALTER TABLE `branch_document`
   ADD COLUMN `file_id` varchar(36) DEFAULT NULL,
   ADD COLUMN `document_type` varchar(100) DEFAULT 'LICENSE' COMMENT 'LICENSE, TAX_CERT, OWNER_ID, STORE_PHOTO';

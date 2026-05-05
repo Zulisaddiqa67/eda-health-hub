@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 public class Schedule {
     private String id;
     private String entityId;
-    private String entityType; // PHARMACY, DOCTOR
+    private String entityType; // BRANCH, DOCTOR
     private String dayOfWeek; // MONDAY, TUESDAY, etc.
     private String openTime;
     private String closeTime;

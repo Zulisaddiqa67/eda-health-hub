@@ -15,7 +15,7 @@ const AddInventorySelection = () => {
       color: "text-blue-600",
       bgColor: "bg-blue-500/10",
       features: ["Active Salt tracking", "Dosage Form details", "Rx Certification"],
-      path: "/pharmacy-dashboard/inventory/new?type=MEDICINE"
+      path: "/branch-dashboard/inventory/new?type=MEDICINE"
     },
     {
       id: "product",
@@ -25,7 +25,7 @@ const AddInventorySelection = () => {
       color: "text-emerald-600",
       bgColor: "bg-emerald-500/10",
       features: ["Quick commercial entry", "Manufacturer tracking", "No Rx required"],
-      path: "/pharmacy-dashboard/inventory/new?type=PRODUCT"
+      path: "/branch-dashboard/inventory/new?type=PRODUCT"
     }
   ];
 
@@ -33,7 +33,7 @@ const AddInventorySelection = () => {
     <div className="max-w-4xl mx-auto space-y-12 animate-in fade-in slide-in-from-bottom-8 duration-1000">
       <div className="flex flex-col items-center text-center space-y-4">
         <Link 
-          to="/pharmacy-dashboard/inventory"
+          to="/branch-dashboard/inventory"
           className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors"
         >
           <ChevronLeft size={14} /> Back to Catalog

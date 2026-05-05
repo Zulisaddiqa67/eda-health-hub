@@ -20,7 +20,7 @@ const RegistrationSuccess = () => {
             Account created<br/>successfully!
           </h2>
           <p className="text-muted-foreground text-[15px] mb-8">
-            You can now manage all your pharmacies in one place.
+            You can now manage all your branches in one place.
           </p>
           
           <Button 

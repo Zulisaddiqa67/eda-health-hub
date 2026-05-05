@@ -39,8 +39,8 @@ const Login = () => {
       // Route based on role
       if (data.user?.role === "DOCTOR") {
         navigate("/doctor/dashboard");
-      } else if (data.user?.role?.includes("PHARMACY")) {
-        navigate("/pharmacy-dashboard");
+      } else if (data.user?.role?.includes("BRANCH")) {
+        navigate("/branch-dashboard");
       } else {
         navigate("/");
       }

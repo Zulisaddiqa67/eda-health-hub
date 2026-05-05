@@ -21,7 +21,7 @@ public class OrderRepository {
     private final RowMapper<Order> orderRowMapper = (rs, rowNum) -> Order.builder()
             .id(rs.getString("order_id"))
             .userId(rs.getString("user_id"))
-            .pharmacyId(rs.getString("pharmacy_id"))
+            .branchId(rs.getString("branch_id"))
             .pickupDeliveryAddressId(rs.getString("pickup_delivery_address_id"))
             .destinationDeliveryAddressId(rs.getString("destination_delivery_address_id"))
             .deliveryRiderId(rs.getString("delivery_rider_id"))
@@ -54,14 +54,14 @@ public class OrderRepository {
     public Order save(Order order) {
         if (order.getId() == null) {
             order.setId(UUID.randomUUID().toString());
-            String sql = "INSERT INTO orders (order_id, user_id, pharmacy_id, pickup_delivery_address_id, destination_delivery_address_id, " +
+            String sql = "INSERT INTO orders (order_id, user_id, branch_id, pickup_delivery_address_id, destination_delivery_address_id, " +
                          "delivery_rider_id, order_type, price, tax, delivery_fee, platform_fee, discount, total_order_amount, " +
                          "order_status, payment_status, payment_method) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             
             jdbcTemplate.update(sql, 
                 order.getId(),
                 order.getUserId(),
-                order.getPharmacyId(),
+                order.getBranchId(),
                 order.getPickupDeliveryAddressId(),
                 order.getDestinationDeliveryAddressId(),
                 order.getDeliveryRiderId(),

@@ -7,7 +7,7 @@ import {
 
 // Top-level Pages
 import Index from "../pages/Index";
-import Pharmacies from "../pages/Pharmacies";
+import Branches from "../pages/Branches";
 import Orders from "../pages/Orders";
 import Consult from "../pages/Consult";
 import Profile from "../pages/Profile";
@@ -27,18 +27,18 @@ import ResetSuccess from "../pages/Auth/ResetSuccess";
 import Unauthorized from "../pages/Unauthorized";
 import NotFound from "../pages/NotFound";
 
-// Pharmacy Dashboard
-import PharmacyDashboardLayout from "../pages/PharmacyDashboard/Layout";
-import PharmacyOverview from "../pages/PharmacyDashboard/Overview";
-import PharmacyOrders from "../pages/PharmacyDashboard/Orders";
-import PharmacyOrderDetail from "../pages/PharmacyDashboard/OrderDetailView";
-import PharmacyInventory from "../pages/PharmacyDashboard/Inventory";
-import PharmacyMedicineView from "../pages/PharmacyDashboard/MedicineProductFullView";
-import PharmacyCategoryView from "../pages/PharmacyDashboard/CategoryManagement";
-import AddInventorySelection from "../pages/PharmacyDashboard/AddInventorySelection";
-import PharmacyReports from "../pages/PharmacyDashboard/Reports";
-import PharmacySettings from "../pages/PharmacyDashboard/Settings";
-import PharmacyLogin from "../pages/PharmacyDashboard/Login";
+// Branch Dashboard
+import BranchDashboardLayout from "../pages/BranchDashboard/Layout";
+import BranchOverview from "../pages/BranchDashboard/Overview";
+import BranchOrders from "../pages/BranchDashboard/Orders";
+import BranchOrderDetail from "../pages/BranchDashboard/OrderDetailView";
+import BranchInventory from "../pages/BranchDashboard/Inventory";
+import BranchMedicineView from "../pages/BranchDashboard/MedicineProductFullView";
+import BranchCategoryView from "../pages/BranchDashboard/CategoryManagement";
+import AddInventorySelection from "../pages/BranchDashboard/AddInventorySelection";
+import BranchReports from "../pages/BranchDashboard/Reports";
+import BranchSettings from "../pages/BranchDashboard/Settings";
+import BranchLogin from "../pages/BranchDashboard/Login";
 
 // Doctor Portal
 import DoctorSignup from "../pages/DoctorPortal/Signup";
@@ -55,7 +55,7 @@ export interface SidebarConfig {
   label: string;
   icon?: React.ElementType;
   group?: "main" | "secondary";
-  dashboardRole: "client" | "pharmacy" | "doctor";
+  dashboardRole: "client" | "branch" | "doctor";
   order: number;
 }
 
@@ -86,7 +86,7 @@ export const APP_ROUTES: AppRoute[] = [
   { path: "/doctor/login", element: <DoctorLogin />, isPublic: true },
   { path: "/doctor/signup", element: <DoctorSignup />, isPublic: true },
   
-  { path: "/pharmacy/login", element: <PharmacyLogin />, isPublic: true },
+  { path: "/branch/login", element: <BranchLogin />, isPublic: true },
 
   // =====================
   // CLIENT ROUTES
@@ -98,10 +98,10 @@ export const APP_ROUTES: AppRoute[] = [
     sidebar: { label: "Home", icon: Home, dashboardRole: "client", order: 1 }
   },
   { 
-    path: "/pharmacies", 
-    element: <Pharmacies />, 
+    path: "/branches", 
+    element: <Branches />, 
     allowedRoles: ["CLIENT", "SUPER_ADMIN"],
-    sidebar: { label: "Pharmacies", icon: Building2, dashboardRole: "client", order: 2 }
+    sidebar: { label: "Branches", icon: Building2, dashboardRole: "client", order: 2 }
   },
   { 
     path: "/orders", 
@@ -167,51 +167,51 @@ export const APP_ROUTES: AppRoute[] = [
   },
 
   // =====================
-  // PHARMACY DASHBOARD
+  // BRANCH DASHBOARD
   // =====================
   {
-    path: "/pharmacy-dashboard",
-    element: <PharmacyDashboardLayout />,
-    allowedRoles: ["PHARMACY_ADMIN", "PHARMACY_STAFF", "CHAIN_ADMIN", "SUPER_ADMIN"],
+    path: "/branch-dashboard",
+    element: <BranchDashboardLayout />,
+    allowedRoles: ["BRANCH_ADMIN", "BRANCH_STAFF", "CHAIN_ADMIN", "SUPER_ADMIN"],
     children: [
       { 
         path: "", 
-        element: <PharmacyOverview />,
-        sidebar: { label: "Dashboard", icon: LayoutDashboard, dashboardRole: "pharmacy", group: "main", order: 1 }
+        element: <BranchOverview />,
+        sidebar: { label: "Dashboard", icon: LayoutDashboard, dashboardRole: "branch", group: "main", order: 1 }
       },
       { 
         path: "orders", 
-        element: <PharmacyOrders />,
-        sidebar: { label: "Orders", icon: ClipboardList, dashboardRole: "pharmacy", group: "main", order: 2 }
+        element: <BranchOrders />,
+        sidebar: { label: "Orders", icon: ClipboardList, dashboardRole: "branch", group: "main", order: 2 }
       },
-      { path: "orders/:id", element: <PharmacyOrderDetail /> },
+      { path: "orders/:id", element: <BranchOrderDetail /> },
       { 
         path: "inventory", 
-        element: <PharmacyInventory />,
-        sidebar: { label: "Inventory", icon: Package, dashboardRole: "pharmacy", group: "main", order: 3 }
+        element: <BranchInventory />,
+        sidebar: { label: "Inventory", icon: Package, dashboardRole: "branch", group: "main", order: 3 }
       },
       { 
         path: "inventory/categories", 
-        element: <PharmacyCategoryView />,
-        sidebar: { label: "Categories", icon: Layers, dashboardRole: "pharmacy", group: "main", order: 3.5 }
+        element: <BranchCategoryView />,
+        sidebar: { label: "Categories", icon: Layers, dashboardRole: "branch", group: "main", order: 3.5 }
       },
       { path: "inventory/add", element: <AddInventorySelection /> },
-      { path: "inventory/new", element: <PharmacyMedicineView /> },
-      { path: "inventory/:id", element: <PharmacyMedicineView /> },
+      { path: "inventory/new", element: <BranchMedicineView /> },
+      { path: "inventory/:id", element: <BranchMedicineView /> },
       { 
         path: "reports", 
-        element: <PharmacyReports />,
-        sidebar: { label: "Analytics", icon: TrendingUp, dashboardRole: "pharmacy", group: "main", order: 4 }
+        element: <BranchReports />,
+        sidebar: { label: "Analytics", icon: TrendingUp, dashboardRole: "branch", group: "main", order: 4 }
       },
       { 
         path: "settings", 
-        element: <PharmacySettings />,
-        sidebar: { label: "Settings", icon: Settings, dashboardRole: "pharmacy", group: "secondary", order: 5 }
+        element: <BranchSettings />,
+        sidebar: { label: "Settings", icon: Settings, dashboardRole: "branch", group: "secondary", order: 5 }
       },
       { 
         path: "support", 
-        element: <PharmacyOverview />, // Fallback to overview as per original App.tsx
-        sidebar: { label: "Support", icon: HelpCircle, dashboardRole: "pharmacy", group: "secondary", order: 6 }
+        element: <BranchOverview />, // Fallback to overview as per original App.tsx
+        sidebar: { label: "Support", icon: HelpCircle, dashboardRole: "branch", group: "secondary", order: 6 }
       }
     ]
   },
@@ -225,7 +225,7 @@ export const APP_ROUTES: AppRoute[] = [
 /**
  * Utility to extract sidebar navigation links for a specific dashboard role
  */
-export const getSidebarNavigation = (role: "client" | "pharmacy" | "doctor") => {
+export const getSidebarNavigation = (role: "client" | "branch" | "doctor") => {
   const links: { path: string; label: string; icon: React.ElementType; group: "main" | "secondary" }[] = [];
 
   const extractLinks = (routes: AppRoute[], parentPath: string = "") => {

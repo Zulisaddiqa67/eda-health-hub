@@ -15,8 +15,8 @@ public class InventoryController {
 
     private final InventoryService inventoryService;
 
-    @GetMapping("/pharmacy/{pharmacyId}")
-    public ResponseEntity<List<UnifiedInventoryResponse>> getPharmacyInventory(@PathVariable String pharmacyId) {
-        return ResponseEntity.ok(inventoryService.getPharmacyInventory(pharmacyId));
+    @GetMapping("/branch/{branchId}")
+    public ResponseEntity<List<UnifiedInventoryResponse>> getBranchInventory(@PathVariable String branchId) {
+        return ResponseEntity.ok(inventoryService.getBranchInventory(branchId));
     }
 }

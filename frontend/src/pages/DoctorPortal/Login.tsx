@@ -20,8 +20,8 @@ const DoctorLogin = () => {
     if (isAuthenticated) {
       if (user?.role === "DOCTOR") {
         navigate("/doctor/dashboard");
-      } else if (user?.role?.includes("PHARMACY")) {
-        navigate("/pharmacy-dashboard");
+      } else if (user?.role?.includes("BRANCH")) {
+        navigate("/branch-dashboard");
       } else {
         navigate("/");
       }

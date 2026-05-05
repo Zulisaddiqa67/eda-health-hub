@@ -16,7 +16,7 @@ public class Order {
 
     private String id; // maps to order_id in SQL
     private String userId; // maps to user_id
-    private String pharmacyId;
+    private String branchId;
     private String pickupDeliveryAddressId;
     private String destinationDeliveryAddressId;
     private String deliveryRiderId;
