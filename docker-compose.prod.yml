@@ -1,35 +1,19 @@
 version: '3.8'
 
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: eda-mysql-prod
-    restart: always
-    environment:
-      MYSQL_DATABASE: ${DB_NAME:-edha_pharma}
-      MYSQL_USER: ${DB_USERNAME:-eda_user}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-secure_password_123}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_password_456}
-    ports:
-      - "3306:3306"
-    volumes:
-      - eda-db-data:/var/lib/mysql
-    networks:
-      - eda-network
-
   eda-app:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: eda-health-hub-prod
     restart: always
-    depends_on:
-      - mysql
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "3000:3000"  # Frontend on port 3000
       - "8080:8080"  # Backend on port 8080
     environment:
-      - DB_HOST=mysql
+      - DB_HOST=host.docker.internal
       - DB_PORT=3306
       - DB_USERNAME=${DB_USERNAME}
       - DB_PASSWORD=${DB_PASSWORD}
@@ -38,8 +22,19 @@ services:
     networks:
       - eda-network
 
-volumes:
-  eda-db-data:
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile.nginx
+    container_name: eda-nginx-prod
+    restart: always
+    depends_on:
+      - eda-app
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - eda-network
 
 networks:
   eda-network:
