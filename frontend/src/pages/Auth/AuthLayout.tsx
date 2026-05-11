@@ -11,18 +11,13 @@ interface AuthLayoutProps {
 const AuthLayout: React.FC<AuthLayoutProps> = ({ children, showBackButton, onBack }) => {
   return (
     <div className="min-h-screen w-full flex bg-background">
+      {/* Logo - fixed to top-left corner */}
+      <div className="absolute top-6 left-6 z-20">
+        <img src="/logo-full.png" alt="EDAH-PHARMA" className="h-10 w-auto object-contain" />
+      </div>
+
       {/* Left Form Section */}
       <div className="w-full lg:w-1/2 flex flex-col p-8 sm:p-12 md:p-16 lg:p-24 relative z-10">
-        {/* Logo */}
-        <div className="mb-16 flex items-center gap-2">
-          <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center">
-            <span className="text-white font-bold text-lg">+</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="font-bold text-lg leading-tight tracking-tight text-foreground">EDAH-PHARMA</span>
-            <span className="text-[0.6rem] text-muted-foreground uppercase tracking-wider font-medium">Votre santé, livrée chez vous</span>
-          </div>
-        </div>
 
         {/* Form Container */}
         <div className="flex-1 flex flex-col justify-center max-w-md w-full mx-auto">
@@ -39,8 +34,8 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ children, showBackButton, onBac
       </div>
 
       {/* Right Image Section */}
-      <div className="hidden lg:flex w-1/2 relative p-4 pl-0 bg-background">
-        <div className="w-full h-full relative overflow-hidden rounded-[2.5rem] shadow-2xl">
+      <div className="hidden lg:flex w-1/2 relative bg-background">
+        <div className="w-full h-full relative overflow-hidden rounded-l-[2.5rem] rounded-r-none shadow-2xl">
           <img 
             src="/auth_secure_access.png" 
             alt="Secure Access Biometric" 

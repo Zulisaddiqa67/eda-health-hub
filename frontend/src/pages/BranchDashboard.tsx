@@ -69,14 +69,8 @@ const BranchDashboard = () => {
       {/* Sidebar - Consistent with AppSidebar */}
       <aside className="fixed left-0 top-0 bottom-0 w-64 bg-card border-r border-border hidden md:flex flex-col z-40">
         <div className="p-5 border-b border-border">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-card">
-              <Package size={22} />
-            </div>
-            <div>
-              <h1 className="font-display text-base font-bold tracking-tight">EDAH-PHARMA</h1>
-              <p className="text-[10px] text-muted-foreground uppercase tracking-widest">Partner Dashboard</p>
-            </div>
+          <div className="flex items-center">
+            <img src="/logo-full.png" alt="EDAH-PHARMA" className="h-10 w-auto object-contain" />
           </div>
         </div>
 

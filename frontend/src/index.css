@@ -159,4 +159,20 @@
   .text-glow {
     text-shadow: 0 0 10px hsl(var(--primary) / 0.2);
   }
+
+  .PhoneInput {
+    @apply h-12 bg-background border border-border/60 focus-within:border-primary rounded-xl text-base px-3;
+  }
+
+  .PhoneInputInput {
+    @apply h-full bg-transparent border-0 outline-none text-base;
+  }
+
+  .PhoneInputCountry {
+    @apply mr-2;
+  }
+
+  .PhoneInputCountrySelectArrow {
+    @apply text-muted-foreground;
+  }
 }

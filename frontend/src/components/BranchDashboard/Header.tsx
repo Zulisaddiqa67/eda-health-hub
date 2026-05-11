@@ -1,5 +1,4 @@
-import { Search, Bell, Moon, Sun, Globe, Settings } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Search, Globe } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 export const Header = () => {
@@ -18,40 +17,20 @@ export const Header = () => {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 md:gap-6">
-        {/* Store Status Toggle */}
-        <div className="hidden lg:flex items-center gap-2.5 px-4 h-10 bg-success/5 border border-success/20 rounded-xl transition-all hover:bg-success/10 cursor-pointer">
+      <div className="flex items-center gap-2 md:gap-4">
+        {/* Store Status */}
+        <div className="hidden lg:flex items-center gap-2.5 px-4 h-10 bg-success/5 border border-success/20 rounded-xl hover:bg-success/10 cursor-pointer">
           <div className="w-2 h-2 rounded-full bg-success animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.5)]" />
           <span className="text-[10px] font-bold text-success uppercase tracking-widest">Store Online</span>
         </div>
 
-        <div className="h-8 w-px bg-border hidden sm:block" />
-
-        <div className="flex items-center gap-1 md:gap-2">
-            <button 
-              onClick={toggleLanguage}
-              className="h-9 px-3 md:h-10 flex items-center gap-2 text-muted-foreground hover:bg-muted rounded-xl transition-all border border-transparent hover:border-border text-[10px] font-bold uppercase tracking-widest"
-            >
-              <Globe size={16} />
-              <span>{language === 'en' ? 'AR' : 'EN'}</span>
-            </button>
-            <button className="h-9 w-9 md:h-10 md:w-10 flex items-center justify-center text-muted-foreground hover:bg-muted rounded-xl transition-all relative border border-transparent hover:border-border">
-              <Bell size={18} />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full border-2 border-background shadow-sm" />
-            </button>
-            <button className="h-9 w-9 md:h-10 md:w-10 flex items-center justify-center text-muted-foreground hover:bg-muted rounded-xl transition-all border border-transparent hover:border-border">
-                <Settings size={18} />
-            </button>
-        </div>
-        
-        <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-xl border border-border">
-           <button className="p-1.5 text-muted-foreground hover:bg-card hover:text-foreground rounded-lg transition-all">
-             <Sun size={14} />
-           </button>
-           <button className="p-1.5 bg-card text-primary shadow-sm rounded-lg transition-all border border-border/50">
-             <Moon size={14} />
-           </button>
-        </div>
+        <button 
+          onClick={toggleLanguage}
+          className="h-9 px-3 flex items-center gap-2 text-muted-foreground hover:bg-muted rounded-xl transition-all border border-transparent hover:border-border text-[10px] font-bold uppercase tracking-widest"
+        >
+          <Globe size={16} />
+          <span>{language === 'en' ? 'AR' : 'EN'}</span>
+        </button>
       </div>
     </header>
   );
