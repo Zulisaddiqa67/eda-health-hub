@@ -2,11 +2,14 @@ package com.edahpharma.api.repository;
 
 import com.edahpharma.api.entity.User;
 import com.edahpharma.api.entity.enums.Role;
+import com.edahpharma.api.util.UuidUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.BadSqlGrammarException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,12 +26,20 @@ public class UserRepository {
             .fullName(rs.getString("full_name"))
             .phone(rs.getString("phone"))
             .role(Role.fromValue(rs.getString("role")))
-            .branchId(rs.getString("branch_id"))
+            .branchId(getStringOrNull(rs, "branch_id"))
             .branchChainId(rs.getString("branch_chain_id"))
             .status(rs.getString("status"))
             .createdAt(rs.getTimestamp("created_at") != null ? rs.getTimestamp("created_at").toLocalDateTime() : null)
             .updatedAt(rs.getTimestamp("updated_at") != null ? rs.getTimestamp("updated_at").toLocalDateTime() : null)
             .build();
+
+    private String getStringOrNull(java.sql.ResultSet rs, String columnName) {
+        try {
+            return rs.getString(columnName);
+        } catch (SQLException ex) {
+            return null;
+        }
+    }
 
     public Optional<User> findByEmail(String email) {
         String sql = "SELECT * FROM users WHERE email = ?";
@@ -42,35 +53,66 @@ public class UserRepository {
         return users.stream().findFirst();
     }
 
+    public Optional<User> findById(String id) {
+        String sql = "SELECT * FROM users WHERE id = ?";
+        List<User> users = jdbcTemplate.query(sql, userRowMapper, id);
+        return users.stream().findFirst();
+    }
+
     public User save(User user) {
         if (user.getId() == null) {
-            String uuid = java.util.UUID.randomUUID().toString();
-            user.setId(uuid);
-            String sql = "INSERT INTO users (id, email, password_hash, full_name, phone, role, branch_id, branch_chain_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            
-            jdbcTemplate.update(sql, 
-                user.getId(),
-                user.getEmail(),
-                user.getPasswordHash(),
-                user.getFullName(),
-                user.getPhone(),
-                user.getRole().name(),
-                user.getBranchId(),
-                user.getBranchChainId(),
-                user.getStatus() != null ? user.getStatus() : "ACTIVE"
-            );
+            user.setId(UuidUtil.generateUuid36());
+            try {
+                String sql = "INSERT INTO users (id, email, password_hash, full_name, phone, role, branch_id, branch_chain_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                jdbcTemplate.update(sql,
+                        user.getId(),
+                        user.getEmail(),
+                        user.getPasswordHash(),
+                        user.getFullName(),
+                        user.getPhone(),
+                        user.getRole().name(),
+                        user.getBranchId(),
+                        user.getBranchChainId(),
+                        user.getStatus() != null ? user.getStatus() : "ACTIVE"
+                );
+            } catch (BadSqlGrammarException ex) {
+                String fallbackSql = "INSERT INTO users (id, email, password_hash, full_name, phone, role, branch_chain_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                jdbcTemplate.update(fallbackSql,
+                        user.getId(),
+                        user.getEmail(),
+                        user.getPasswordHash(),
+                        user.getFullName(),
+                        user.getPhone(),
+                        user.getRole().name(),
+                        user.getBranchChainId(),
+                        user.getStatus() != null ? user.getStatus() : "ACTIVE"
+                );
+            }
         } else {
-            String sql = "UPDATE users SET email = ?, password_hash = ?, full_name = ?, phone = ?, role = ?, branch_id = ?, branch_chain_id = ?, status = ? WHERE id = ?";
-            jdbcTemplate.update(sql, 
-                user.getEmail(), 
-                user.getPasswordHash(), 
-                user.getFullName(),
-                user.getPhone(), 
-                user.getRole().name(), 
-                user.getBranchId(),
-                user.getBranchChainId(),
-                user.getStatus(), 
-                user.getId());
+            try {
+                String sql = "UPDATE users SET email = ?, password_hash = ?, full_name = ?, phone = ?, role = ?, branch_id = ?, branch_chain_id = ?, status = ? WHERE id = ?";
+                jdbcTemplate.update(sql,
+                        user.getEmail(),
+                        user.getPasswordHash(),
+                        user.getFullName(),
+                        user.getPhone(),
+                        user.getRole().name(),
+                        user.getBranchId(),
+                        user.getBranchChainId(),
+                        user.getStatus(),
+                        user.getId());
+            } catch (BadSqlGrammarException ex) {
+                String fallbackSql = "UPDATE users SET email = ?, password_hash = ?, full_name = ?, phone = ?, role = ?, branch_chain_id = ?, status = ? WHERE id = ?";
+                jdbcTemplate.update(fallbackSql,
+                        user.getEmail(),
+                        user.getPasswordHash(),
+                        user.getFullName(),
+                        user.getPhone(),
+                        user.getRole().name(),
+                        user.getBranchChainId(),
+                        user.getStatus(),
+                        user.getId());
+            }
         }
         return user;
     }
@@ -88,5 +130,10 @@ public class UserRepository {
     public List<User> findByBranchChainId(String chainId) {
         String sql = "SELECT * FROM users WHERE branch_chain_id = ?";
         return jdbcTemplate.query(sql, userRowMapper, chainId);
+    }
+
+    public void updatePasswordByPhone(String phone, String newPasswordHash) {
+        String sql = "UPDATE users SET password_hash = ? WHERE phone = ?";
+        jdbcTemplate.update(sql, newPasswordHash, phone);
     }
 }

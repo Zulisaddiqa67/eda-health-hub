@@ -11,7 +11,7 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   isAuthenticated: boolean;
-  login: (token: string, user: User) => void;
+  login: (token: string, user: User, rememberMe?: boolean) => void;
   logout: () => void;
 }
 
@@ -31,14 +31,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return null;
   });
   
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem("token"));
+  const [token, setToken] = useState<string | null>(() => {
+    const expiry = localStorage.getItem("tokenExpiry");
+    if (expiry && Date.now() > parseInt(expiry, 10)) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      localStorage.removeItem("tokenExpiry");
+      return null;
+    }
+    return localStorage.getItem("token");
+  });
 
 
-  const login = (newToken: string, newUser: User) => {
+  const login = (newToken: string, newUser: User, rememberMe = false) => {
     setToken(newToken);
     setUser(newUser);
     localStorage.setItem("token", newToken);
     localStorage.setItem("user", JSON.stringify(newUser));
+    if (rememberMe) {
+      const expiry = Date.now() + 30 * 24 * 60 * 60 * 1000; // 30 days
+      localStorage.setItem("tokenExpiry", String(expiry));
+    } else {
+      localStorage.removeItem("tokenExpiry");
+    }
   };
 
   const logout = () => {
@@ -46,6 +61,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    localStorage.removeItem("tokenExpiry");
   };
 
   return (

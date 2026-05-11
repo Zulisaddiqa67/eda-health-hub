@@ -4,10 +4,12 @@ import AuthLayout from "./Auth/AuthLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { motion } from "framer-motion";
 import { useAuth } from "@/context/AuthContext";
 import apiFetch from "@/api/apiClient";
 import { Loader2 } from "lucide-react";
+import PhoneInput from "react-phone-number-input";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -15,6 +17,7 @@ const Login = () => {
   
   const [mobileNumber, setMobileNumber] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -34,12 +37,12 @@ const Login = () => {
       }
 
       const data = await response.json();
-      login(data.token, data.user);
+      login(data.token, data.user, rememberMe);
       
       // Route based on role
       if (data.user?.role === "DOCTOR") {
         navigate("/doctor/dashboard");
-      } else if (data.user?.role?.includes("BRANCH")) {
+      } else if (data.user?.role?.includes("BRANCH") || data.user?.role === "CHAIN_ADMIN") {
         navigate("/branch-dashboard");
       } else {
         navigate("/");
@@ -72,13 +75,13 @@ const Login = () => {
           )}
           <div className="space-y-2">
             <Label htmlFor="mobile" className="font-semibold text-sm">Mobile Number</Label>
-            <Input
+            <PhoneInput
               id="mobile"
-              type="tel"
+              international
+              defaultCountry="CM"
               placeholder="Enter your mobile number"
-              value={mobileNumber}
-              onChange={(e) => setMobileNumber(e.target.value)}
-              className="h-12 bg-background border-border/60 focus:border-primary rounded-xl text-base"
+              value={mobileNumber || undefined}
+              onChange={(value) => setMobileNumber(value || "")}
               required
             />
           </div>
@@ -94,11 +97,22 @@ const Login = () => {
               className="h-12 bg-background border-border/60 focus:border-primary rounded-xl text-base tracking-widest"
               required
             />
-            <div className="flex justify-end pt-1">
-              <Link to="/forgot-password" className="text-sm font-medium text-primary hover:underline">
-                Forgot password?
-              </Link>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="rememberMe"
+                checked={rememberMe}
+                onCheckedChange={(checked) => setRememberMe(checked === true)}
+              />
+              <Label htmlFor="rememberMe" className="text-sm font-normal cursor-pointer select-none">
+                Remember for 30 days
+              </Label>
             </div>
+            <Link to="/forgot-password" className="text-sm font-medium text-primary hover:underline">
+              Forgot password
+            </Link>
           </div>
 
           <Button 
@@ -106,7 +120,7 @@ const Login = () => {
             disabled={loading}
             className="w-full h-12 text-[15px] font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
           >
-            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Signin"}
+            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Sign in"}
           </Button>
         </form>
 

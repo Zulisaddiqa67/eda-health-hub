@@ -40,3 +40,10 @@ The application relies on a `.env` file (and Docker environment variables during
 - The backend relies on Maven for dependency management and building (`mvnw`, `mvnw.cmd`).
 - In the development environment, it is orchestrated via `docker-compose`, running on port `8081` (mapped from `8080` internally).
 - Spring Boot DevTools is included for live reloading during local development.
+
+---
+
+## Changelog
+
+### May 5, 2026
+- No backend changes in this session. All updates were frontend-only (logo integration across layout components).

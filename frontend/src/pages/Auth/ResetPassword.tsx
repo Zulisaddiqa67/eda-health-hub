@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { motion } from "framer-motion";
 import { Check, Loader2 } from "lucide-react";
+import apiFetch from "@/api/apiClient";
 
 const ResetPassword = () => {
   const navigate = useNavigate();
@@ -31,11 +32,21 @@ const ResetPassword = () => {
     setLoading(true);
     setError("");
 
-    // Simulate API call for resetting password
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const res = await apiFetch("/api/v1/auth/forgot-password/reset", {
+        method: "POST",
+        body: JSON.stringify({ phone, newPassword: password }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data?.message || "Failed to reset password. Please try again.");
+      }
       navigate("/reset-success");
-    }, 1000);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

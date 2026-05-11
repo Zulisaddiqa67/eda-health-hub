@@ -36,11 +36,8 @@ const AppLayout = ({ children, title, subtitle, headerActions }: AppLayoutProps)
         <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-border px-6 md:px-8 py-3 md:py-4">
           <div className="flex items-center justify-between">
             <div>
-              <div className="md:hidden flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shrink-0">
-                  <span className="text-primary-foreground font-display font-bold text-[10px]">EP</span>
-                </div>
-                <span className="font-display font-bold text-base tracking-tight text-foreground">EDAH-PHARMA</span>
+              <div className="md:hidden flex items-center">
+                <img src="/logo-full.png" alt="EDAH-PHARMA" className="h-8 w-auto object-contain" />
               </div>
               <div className="hidden md:block">
                 <h1 className="font-display text-xl font-bold">{title}</h1>

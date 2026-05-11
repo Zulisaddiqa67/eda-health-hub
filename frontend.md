@@ -109,3 +109,36 @@ This document provides a comprehensive overview of the frontend architecture, co
   - `moveOrder(orderId, to)`: Migrates an order node from one column mapping to the next. If transitioning to "ready", issues a 4-digit random numeric `otpCode`.
   - `toggleStock(name)`: Swaps the boolean `inStock` flag for a specifically named local item list.
 - **Functionality:** Kanban-style interface for pharmacists to process incoming requests, visually validating uploaded prescriptions in a split modal, assigning couriers, and keeping core local supply levels updated in real-time.
+
+---
+
+## Changelog
+
+### May 5, 2026 — Logo Integration
+
+#### Assets Added (`frontend/public/`)
+- `logo-full.png` — Full horizontal logo (emblem + wordmark + tagline). Used as the primary logo across all layouts.
+- `logo-emb.png` — Emblem/icon-only variant (for future use, e.g., favicons, compact spaces).
+- `logo-txt.png` — Wordmark-only variant (for future use).
+
+#### Components Updated
+
+**`src/components/AppSidebar.tsx`**
+- Replaced the manually built logo block (green "EP" rounded square + hardcoded "EDAH-PHARMA" text) with `<img src="/logo-full.png" />`.
+
+**`src/components/AppLayout.tsx`**
+- Replaced the mobile top-bar logo block ("EP" icon + text) with `<img src="/logo-full.png" />`.
+
+**`src/components/BranchDashboard/Sidebar.tsx`**
+- Replaced the Store icon + "EDAH PHARMA" / "Branch Portal" text block with `<img src="/logo-full.png" />`.
+
+**`src/pages/Auth/AuthLayout.tsx`**
+- Replaced the "+" icon + "EDAH-PHARMA" text block with `<img src="/logo-full.png" />`.
+- Moved the logo out of the padded form column and into an `absolute` positioned container at `top-6 left-6` so it sits flush in the true top-left corner of the screen, unaffected by the form's internal padding (`p-8 sm:p-12 md:p-16 lg:p-24`).
+
+**`src/pages/BranchDashboard.tsx`**
+- Replaced the Package icon + "EDAH-PHARMA" / "Partner Dashboard" text block with `<img src="/logo-full.png" />`.
+
+**`src/pages/DoctorPortal/Dashboard/Layout.tsx`**
+- Replaced the Stethoscope icon + "EDAH-PHARMA" / "Physician Portal" text block with `<img src="/logo-full.png" />` inside the existing `<Link>` wrapper.
+

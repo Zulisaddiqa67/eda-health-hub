@@ -19,14 +19,8 @@ const AppSidebar = () => {
     <aside className="fixed inset-y-0 start-0 w-64 bg-card border-e border-border hidden md:flex flex-col z-40">
       {/* Logo */}
       <div className="p-5 border-b border-border">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center">
-            <span className="text-primary-foreground font-display font-bold text-sm">EP</span>
-          </div>
-          <div>
-            <h1 className="font-display text-base font-bold tracking-tight">EDAH-PHARMA</h1>
-            <p className="text-[10px] text-muted-foreground">Healthcare Delivery</p>
-          </div>
+        <div className="flex items-center">
+          <img src="/logo-full.png" alt="EDAH-PHARMA" className="h-10 w-auto object-contain" />
         </div>
       </div>
 

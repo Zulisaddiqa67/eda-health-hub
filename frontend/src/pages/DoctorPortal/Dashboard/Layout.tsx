@@ -26,14 +26,8 @@ const DoctorDashboardLayout = () => {
       {/* Sidebar - Matching AppSidebar EXACTLY */}
       <aside className="fixed left-0 top-0 bottom-0 w-64 bg-card border-r border-border hidden md:flex flex-col z-40">
         <div className="p-5 border-b border-border">
-          <Link to="/doctor/dashboard" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-card">
-              <Stethoscope size={22} strokeWidth={2.5} />
-            </div>
-            <div>
-              <h1 className="font-display text-base font-bold tracking-tight">EDAH-PHARMA</h1>
-              <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold">Physician Portal</p>
-            </div>
+          <Link to="/doctor/dashboard" className="flex items-center group">
+            <img src="/logo-full.png" alt="EDAH-PHARMA" className="h-10 w-auto object-contain" />
           </Link>
         </div>
         

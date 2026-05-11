@@ -2,20 +2,44 @@ import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import AuthLayout from "./AuthLayout";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { motion } from "framer-motion";
+import { Loader2 } from "lucide-react";
+import apiFetch from "@/api/apiClient";
+import PhoneInput from "react-phone-number-input";
+import { isValidPhoneNumber } from "react-phone-number-input";
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
   const [mobileNumber, setMobileNumber] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulate API call to send OTP
-    setTimeout(() => {
-      navigate("/forgot-password-otp", { state: { phone: mobileNumber } });
-    }, 500);
+    if (!isValidPhoneNumber(mobileNumber || "")) {
+      setError("Please enter a valid phone number.");
+      return;
+    }
+    setLoading(true);
+    setError("");
+    try {
+      const res = await apiFetch("/api/v1/auth/forgot-password/send-otp", {
+        method: "POST",
+        body: JSON.stringify({ phone: mobileNumber }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.message || "Failed to send OTP. Please try again.");
+      }
+      navigate("/forgot-password-otp", {
+        state: { phone: mobileNumber, letterPrefix: data.letterPrefix },
+      });
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -33,24 +57,30 @@ const ForgotPassword = () => {
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-6">
+            {error && (
+              <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-md font-medium">
+                {error}
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="mobile" className="font-semibold text-sm">Mobile Number</Label>
-              <Input
+              <PhoneInput
                 id="mobile"
-                type="tel"
+                international
+                defaultCountry="CM"
                 placeholder="Enter your mobile number"
-                value={mobileNumber}
-                onChange={(e) => setMobileNumber(e.target.value)}
-                className="h-12 bg-background border-border/60 focus:border-primary rounded-xl text-base"
+                value={mobileNumber || undefined}
+                onChange={(value) => setMobileNumber(value || "")}
                 required
               />
             </div>
 
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
+              disabled={loading || !isValidPhoneNumber(mobileNumber || "")}
               className="w-full h-12 text-[15px] font-semibold rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
             >
-              Send OTP
+              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Send OTP"}
             </Button>
           </form>
 

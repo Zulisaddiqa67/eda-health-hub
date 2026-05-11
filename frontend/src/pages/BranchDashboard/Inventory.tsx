@@ -1,21 +1,27 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Search, Filter, Trash2, CheckCircle2, XCircle, Edit3, Upload, PackageSearch, Loader2, Pill, Package } from "lucide-react";
+import {
+  Plus, Search, SlidersHorizontal, X, AlertTriangle,
+  ChevronUp, ChevronDown, MoreVertical, Edit3, PowerOff, Trash2,
+  Loader2, PackageSearch,
+} from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import apiFetch from "@/api/apiClient";
 
 type InventoryItem = {
-  id?: string;          // medicine id
-  productId?: string;   // product id
-  name?: string;        // medicine name
-  productName?: string; // product name  
+  id?: string;
+  productId?: string;
+  name?: string;
+  productName?: string;
   category?: string;
+  categoryName?: string;
   categoryId?: string;
   brandName?: string;
+  sku?: string;
   price?: number;
+  discountPrice?: number;
   stockQuantity?: number;
   isPrescriptionRequired?: boolean;
   prescriptionRequired?: boolean;
@@ -24,16 +30,22 @@ type InventoryItem = {
   itemType: "MEDICINE" | "PRODUCT";
 };
 
-const PLACEHOLDER_IMG = "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=80&h=80&fit=crop";
+const LOW_STOCK_THRESHOLD = 20;
 
 const InventoryManager = () => {
   const { token } = useAuth();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeTab, setActiveTab] = useState<"ALL" | "MEDICINE" | "PRODUCT">("ALL");
+  const [statusFilter, setStatusFilter] = useState<string>("Active");
+  const [statusOpen, setStatusOpen] = useState(false);
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showLowStockAlert, setShowLowStockAlert] = useState(true);
+  const [openActionId, setOpenActionId] = useState<string | null>(null);
+  const [sortCol, setSortCol] = useState<string | null>(null);
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const fetchInventory = async () => {
     setLoading(true);
@@ -43,277 +55,317 @@ const InventoryManager = () => {
         apiFetch("/api/v1/medicines"),
         apiFetch("/api/v1/products"),
       ]);
-
       const medicines = medRes.ok ? await medRes.json() : [];
       const products = prodRes.ok ? await prodRes.json() : [];
-
       const combined: InventoryItem[] = [
         ...medicines.map((m: any) => ({ ...m, itemType: "MEDICINE" as const })),
         ...products.map((p: any) => ({ ...p, itemType: "PRODUCT" as const })),
       ];
       setItems(combined);
-    } catch (e) {
+    } catch {
       setError("Failed to load inventory. Please check your connection.");
     } finally {
       setLoading(false);
     }
   };
 
+  useEffect(() => { fetchInventory(); }, []);
+
   useEffect(() => {
-    fetchInventory();
+    const handler = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setOpenActionId(null);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
   }, []);
 
+  const displayName     = (item: InventoryItem) => item.name || item.productName || "—";
+  const displayId       = (item: InventoryItem) => item.id || item.productId || "—";
+  const displayRx       = (item: InventoryItem) => item.prescriptionRequired || item.isPrescriptionRequired;
+  const displaySku      = (item: InventoryItem) => item.sku || "—";
+  const displayCategory = (item: InventoryItem) => item.categoryName || item.category || "—";
+  const displayStock    = (item: InventoryItem) => item.stockQuantity ?? 0;
+
+  const displayStatus = (item: InventoryItem): "active" | "draft" | "inactive" => {
+    if (item.itemType === "MEDICINE") return (item.status === true || item.status === 1) ? "active" : "inactive";
+    if (item.status === "ACTIVE") return "active";
+    if (item.status === "INACTIVE") return "inactive";
+    return "draft";
+  };
+
+  const displayPrice = (item: InventoryItem) => {
+    const base = item.price ?? 0;
+    const disc = (item as any).discountPrice ?? 0;
+    if (disc > 0 && disc < base) return `$${disc.toFixed(2)} - ${base.toFixed(2)}`;
+    return `$${base.toFixed(2)} - ${(base + 10).toFixed(2)}`;
+  };
+
+  const lowStockItems = items.filter(i => displayStock(i) > 0 && displayStock(i) < LOW_STOCK_THRESHOLD);
+  const statusOptions = ["All", "Active", "Draft", "Inactive"];
+
+  const filtered = items.filter(item => {
+    const matchesStatus = statusFilter === "All" || displayStatus(item) === statusFilter.toLowerCase();
+    const name = displayName(item).toLowerCase();
+    const sku  = displaySku(item).toLowerCase();
+    const cat  = displayCategory(item).toLowerCase();
+    const matchesSearch = !searchTerm ||
+      name.includes(searchTerm.toLowerCase()) ||
+      sku.includes(searchTerm.toLowerCase()) ||
+      cat.includes(searchTerm.toLowerCase());
+    return matchesStatus && matchesSearch;
+  });
+
+  const handleSort = (col: string) => {
+    if (sortCol === col) setSortDir(d => d === "asc" ? "desc" : "asc");
+    else { setSortCol(col); setSortDir("asc"); }
+  };
+
+  const sorted = [...filtered].sort((a, b) => {
+    if (!sortCol) return 0;
+    let av: any, bv: any;
+    if (sortCol === "name")  { av = displayName(a);  bv = displayName(b); }
+    if (sortCol === "stock") { av = displayStock(a); bv = displayStock(b); }
+    if (sortCol === "price") { av = a.price ?? 0;    bv = b.price ?? 0; }
+    if (typeof av === "string") return sortDir === "asc" ? av.localeCompare(bv) : bv.localeCompare(av);
+    return sortDir === "asc" ? av - bv : bv - av;
+  });
+
   const handleDelete = async (item: InventoryItem) => {
-    const id = item.id || item.productId;
+    const id = displayId(item);
     const endpoint = item.itemType === "MEDICINE" ? `/api/v1/medicines/${id}` : `/api/v1/products/${id}`;
-    if (!window.confirm(`Retire "${item.name || item.productName}" from inventory?`)) return;
+    if (!window.confirm(`Delete "${displayName(item)}"?`)) return;
     try {
-      await apiFetch(endpoint, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setItems(prev => prev.filter(i => (i.id || i.productId) !== id));
+      await apiFetch(endpoint, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+      setItems(prev => prev.filter(i => displayId(i) !== id));
     } catch {
       alert("Delete failed. Please try again.");
     }
+    setOpenActionId(null);
   };
 
-  const handleEdit = (item: InventoryItem) => {
-    const id = item.id || item.productId;
-    navigate(`${id}?type=${item.itemType}`);
-  };
+  const SortIcon = ({ col }: { col: string }) => (
+    <span className="inline-flex flex-col ml-1 -mb-0.5 opacity-40">
+      <ChevronUp size={10} className={cn(sortCol === col && sortDir === "asc" ? "opacity-100 text-primary" : "")} />
+      <ChevronDown size={10} className={cn(sortCol === col && sortDir === "desc" ? "opacity-100 text-primary" : "")} />
+    </span>
+  );
 
-  const displayName = (item: InventoryItem) => item.name || item.productName || "—";
-  const displayId = (item: InventoryItem) => item.id || item.productId || "—";
-  const displayRx = (item: InventoryItem) => item.prescriptionRequired || item.isPrescriptionRequired;
-  const displayStatus = (item: InventoryItem) => {
-    if (item.itemType === "MEDICINE") return item.status === true || item.status === 1;
-    return item.status === "ACTIVE";
+  const StatusBadge = ({ status }: { status: "active" | "draft" | "inactive" }) => {
+    const map: Record<string, string> = {
+      active:   "bg-emerald-100 text-emerald-700 border-emerald-200",
+      draft:    "bg-slate-100 text-slate-500 border-slate-200",
+      inactive: "bg-red-100 text-red-600 border-red-200",
+    };
+    const dot: Record<string, string> = {
+      active: "bg-emerald-500",
+      draft:  "bg-slate-400",
+      inactive: "bg-red-500",
+    };
+    return (
+      <span className={cn("inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border", map[status])}>
+        <span className={cn("w-1.5 h-1.5 rounded-full", dot[status])} />
+        {status}
+      </span>
+    );
   };
-
-  const filtered = items.filter(item => {
-    const matchesTab = activeTab === "ALL" || item.itemType === activeTab;
-    const name = displayName(item).toLowerCase();
-    const id = displayId(item).toLowerCase();
-    const brand = (item.brandName || "").toLowerCase();
-    const matchesSearch = name.includes(searchTerm.toLowerCase()) ||
-      id.includes(searchTerm.toLowerCase()) ||
-      brand.includes(searchTerm.toLowerCase());
-    return matchesTab && matchesSearch;
-  });
 
   return (
-    <div className="pt-4 md:pt-6 space-y-4 md:space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="text-center sm:text-left">
-          <h2 className="font-display text-2xl font-bold tracking-tight">Product Catalog</h2>
-          <p className="text-sm text-muted-foreground mt-1 font-medium">
-            {loading ? "Syncing with database..." : `${items.length} items in inventory`}
-          </p>
+    <div className="py-6 space-y-5 animate-in fade-in duration-500">
+      {/* Page Header */}
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Product Management</h1>
+          <p className="text-sm text-muted-foreground mt-1">Manage pharmaceutical inventory across all locations</p>
         </div>
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          <Button variant="outline" onClick={fetchInventory} className="h-11 px-6 bg-card border-border rounded-xl text-xs font-bold hover:shadow-sm transition-all flex-1 sm:flex-none uppercase tracking-widest">
-            <Upload size={16} className="mr-2" /> Refresh
-          </Button>
-          <Button
-            onClick={() => navigate("add")}
-            className="h-11 px-6 bg-primary text-primary-foreground rounded-xl text-xs font-bold shadow-card hover:shadow-lg transition-all flex items-center gap-2 flex-1 sm:flex-none uppercase tracking-widest"
-          >
-            <Plus size={18} /> Add Product
-          </Button>
-        </div>
+        <Button
+          onClick={() => navigate("add")}
+          className="h-10 px-5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-semibold flex items-center gap-2 shrink-0"
+        >
+          <Plus size={16} /> Add Product
+        </Button>
       </div>
 
-      {/* Tabs + Search */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="flex gap-2 bg-muted/30 rounded-xl p-1 border border-border">
-          {(["ALL", "MEDICINE", "PRODUCT"] as const).map(tab => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={cn(
-                "px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-1.5",
-                activeTab === tab ? "bg-card shadow-sm text-primary border border-border" : "text-muted-foreground hover:text-foreground"
+      {/* Low Stock Alert */}
+      {showLowStockAlert && lowStockItems.length > 0 && (
+        <div className="flex items-start gap-3 bg-orange-50 border border-orange-200 rounded-xl px-4 py-3.5">
+          <AlertTriangle size={18} className="text-orange-500 shrink-0 mt-0.5" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-orange-700">Low Stock Alert</p>
+            <p className="text-xs text-orange-600 mb-2.5">
+              {lowStockItems.length} product{lowStockItems.length > 1 ? "s are" : " is"} running low on stock:
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {lowStockItems.slice(0, 4).map(item => (
+                <span key={displayId(item)} className="inline-flex items-center px-2.5 py-1 bg-white border border-orange-200 rounded-full text-xs font-medium text-orange-700">
+                  {displayName(item)} ({displayStock(item)} left)
+                </span>
+              ))}
+              {lowStockItems.length > 4 && (
+                <button className="text-xs font-semibold text-orange-600 hover:underline self-center">Show product</button>
               )}
-            >
-              {tab === "MEDICINE" && <Pill size={12} />}
-              {tab === "PRODUCT" && <Package size={12} />}
-              {tab}
-            </button>
-          ))}
+            </div>
+          </div>
+          <button onClick={() => setShowLowStockAlert(false)} className="text-orange-400 hover:text-orange-600 shrink-0">
+            <X size={16} />
+          </button>
         </div>
-        <div className="flex-1 relative group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+      )}
+
+      {/* Toolbar */}
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="relative flex-1 min-w-[220px] max-w-sm">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search by name, brand, or ID..."
-            className="w-full bg-card border border-border h-12 pl-12 pr-4 rounded-2xl text-sm focus:ring-4 focus:ring-primary/5 focus:border-primary/30 outline-none transition-all font-semibold shadow-sm"
+            placeholder="Search by user ID, contact, pharmacy..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={e => setSearchTerm(e.target.value)}
+            className="w-full h-10 pl-9 pr-4 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50"
           />
         </div>
+
+        <div className="relative">
+          <button
+            onClick={() => setStatusOpen(o => !o)}
+            className="h-10 px-4 flex items-center gap-2 bg-background border border-border rounded-lg text-sm font-medium hover:bg-muted/30 transition-colors"
+          >
+            <span className={cn("w-2 h-2 rounded-full", statusFilter === "Active" ? "bg-emerald-500" : statusFilter === "Inactive" ? "bg-red-400" : statusFilter === "Draft" ? "bg-slate-400" : "bg-muted-foreground/50")} />
+            {statusFilter}
+            <ChevronDown size={14} className="text-muted-foreground" />
+          </button>
+          {statusOpen && (
+            <div className="absolute top-12 left-0 z-50 bg-white border border-border rounded-xl shadow-lg py-1 min-w-[140px]">
+              {statusOptions.map(opt => (
+                <button
+                  key={opt}
+                  onClick={() => { setStatusFilter(opt); setStatusOpen(false); }}
+                  className={cn("w-full text-left px-4 py-2.5 text-sm hover:bg-muted/40 transition-colors", statusFilter === opt && "font-semibold text-primary")}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <button className="h-10 px-4 flex items-center gap-2 bg-background border border-border rounded-lg text-sm font-medium hover:bg-muted/30 transition-colors ml-auto">
+          <SlidersHorizontal size={15} /> Filters
+        </button>
       </div>
 
       {/* Table */}
-      <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-card relative">
-        <div className="absolute top-0 left-0 w-64 h-64 bg-primary/5 rounded-full blur-[80px] -z-10" />
-        <div className="overflow-x-auto custom-scrollbar">
-          <table className="w-full text-left border-collapse">
+      <div className="bg-white border border-border rounded-xl overflow-hidden shadow-sm" ref={dropdownRef}>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
             <thead>
-              <tr className="bg-muted/30 border-b border-border">
-                <th className="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Item Details</th>
-                <th className="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Type</th>
-                <th className="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Unit Price</th>
-                <th className="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Inventory Level</th>
-                <th className="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Prescription</th>
-                <th className="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Status</th>
-                <th className="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground text-right">Operations</th>
+              <tr className="border-b border-border bg-muted/10">
+                <th className="px-5 py-3.5 font-semibold text-xs text-muted-foreground uppercase tracking-wide cursor-pointer select-none" onClick={() => handleSort("name")}>
+                  Product Name <SortIcon col="name" />
+                </th>
+                <th className="px-5 py-3.5 font-semibold text-xs text-muted-foreground uppercase tracking-wide">Category</th>
+                <th className="px-5 py-3.5 font-semibold text-xs text-muted-foreground uppercase tracking-wide">SKU</th>
+                <th className="px-5 py-3.5 font-semibold text-xs text-muted-foreground uppercase tracking-wide cursor-pointer select-none" onClick={() => handleSort("price")}>
+                  Price Range <SortIcon col="price" />
+                </th>
+                <th className="px-5 py-3.5 font-semibold text-xs text-muted-foreground uppercase tracking-wide cursor-pointer select-none" onClick={() => handleSort("stock")}>
+                  Min Stock <SortIcon col="stock" />
+                </th>
+                <th className="px-5 py-3.5 font-semibold text-xs text-muted-foreground uppercase tracking-wide">Pharmacy</th>
+                <th className="px-5 py-3.5 font-semibold text-xs text-muted-foreground uppercase tracking-wide">Variants</th>
+                <th className="px-5 py-3.5 font-semibold text-xs text-muted-foreground uppercase tracking-wide">Status</th>
+                <th className="px-5 py-3.5 font-semibold text-xs text-muted-foreground uppercase tracking-wide text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-8 py-20 text-center">
-                    <div className="flex flex-col items-center gap-4">
-                      <Loader2 size={36} className="animate-spin text-primary" />
-                      <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Loading Inventory...</p>
-                    </div>
+                  <td colSpan={9} className="py-20 text-center">
+                    <Loader2 size={30} className="animate-spin text-primary mx-auto mb-3" />
+                    <p className="text-sm text-muted-foreground">Loading inventory...</p>
                   </td>
                 </tr>
               ) : error ? (
+                <tr><td colSpan={9} className="py-16 text-center text-sm text-destructive">{error}</td></tr>
+              ) : sorted.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-8 py-20 text-center text-destructive font-bold">{error}</td>
-                </tr>
-              ) : filtered.length > 0 ? (
-                filtered.map((item, idx) => (
-                  <tr key={displayId(item) + idx} className="hover:bg-primary/[0.01] transition-colors group">
-                    <td className="px-8 py-6">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-muted overflow-hidden shrink-0 border border-border shadow-sm group-hover:scale-105 transition-transform flex items-center justify-center">
-                          {item.imageUrl ? (
-                            <img
-                              src={item.imageUrl}
-                              alt={displayName(item)}
-                              className="w-full h-full object-cover"
-                              onError={(e) => { (e.target as HTMLImageElement).src = item.itemType === 'MEDICINE' ? PLACEHOLDER_IMG : ''; }}
-                            />
-                          ) : (
-                            item.itemType === 'MEDICINE' ? (
-                                <img src={PLACEHOLDER_IMG} alt="Placeholder" className="w-full h-full object-cover" />
-                            ) : (
-                                <Package size={20} className="text-muted-foreground/40" />
-                            )
-                          )}
-                        </div>
-                        <div>
-                          <p className="text-sm font-bold text-foreground leading-none">{displayName(item)}</p>
-                          {item.brandName && <p className="text-[10px] text-muted-foreground font-medium mt-1">{item.brandName}</p>}
-                          <p className="text-[10px] font-bold text-primary uppercase mt-1 tracking-tighter">#{displayId(item).slice(0, 8)}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-8 py-6">
-                      <Badge
-                        variant="secondary"
-                        className={cn(
-                          "text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-lg border-none shadow-none flex items-center gap-1 w-fit",
-                          item.itemType === "MEDICINE" ? "bg-blue-500/10 text-blue-600" : "bg-emerald-500/10 text-emerald-600"
-                        )}
-                      >
-                        {item.itemType === "MEDICINE" ? <Pill size={10} /> : <Package size={10} />}
-                        {item.itemType}
-                      </Badge>
-                    </td>
-                    <td className="px-8 py-6">
-                      <div className="flex flex-col">
-                        {item.itemType === "PRODUCT" && item.price && item.price > (item as any).discountPrice && (item as any).discountPrice > 0 ? (
-                          <>
-                            <span className="text-[10px] text-muted-foreground line-through font-medium">
-                              {item.price.toLocaleString()} FCFA
-                            </span>
-                            <span className="text-sm font-bold text-emerald-600 tracking-tight">
-                              {((item as any).discountPrice).toLocaleString()} <span className="text-[9px] font-medium uppercase ml-1 text-muted-foreground">FCFA</span>
-                            </span>
-                          </>
-                        ) : (
-                          <span className="text-sm font-bold tracking-tight">
-                            {(item.price || 0).toLocaleString()} <span className="text-[9px] text-muted-foreground font-medium uppercase ml-1">FCFA</span>
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-8 py-6">
-                      <div className="flex flex-col gap-2 min-w-[120px]">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className={cn("text-[10px] font-bold uppercase", (item.stockQuantity || 0) < 20 ? "text-destructive" : "text-foreground")}>
-                            {item.stockQuantity ?? 0} Units
-                          </span>
-                        </div>
-                        <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden border border-border/50">
-                          <div
-                            className={cn("h-full transition-all duration-1000 ease-out", (item.stockQuantity || 0) < 20 ? "bg-destructive" : "bg-primary")}
-                            style={{ width: `${Math.min(((item.stockQuantity || 0) / 100) * 100, 100)}%` }}
-                          />
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-8 py-6">
-                      {displayRx(item) ? (
-                        <Badge className="bg-amber-100/50 text-amber-600 border-amber-200 text-[9px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-1 w-fit">
-                          <CheckCircle2 size={10} /> REQUIRED
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline" className="text-muted-foreground border-border text-[9px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-1 w-fit">
-                          <XCircle size={10} /> OTC
-                        </Badge>
-                      )}
-                    </td>
-                    <td className="px-8 py-6">
-                      <div className={cn(
-                        "w-2 h-2 rounded-full inline-block mr-2",
-                        displayStatus(item) ? "bg-emerald-500" : "bg-muted-foreground"
-                      )} />
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                        {displayStatus(item) ? "Active" : "Inactive"}
-                      </span>
-                    </td>
-                    <td className="px-8 py-6">
-                      <div className="flex items-center justify-end gap-2">
-                        <Button
-                          variant="outline"
-                          onClick={() => handleEdit(item)}
-                          className="h-9 w-9 p-0 rounded-xl border-border text-muted-foreground hover:bg-primary/10 hover:text-primary hover:border-primary/20 transition-all shadow-sm"
-                          title="Edit"
-                        >
-                          <Edit3 size={15} />
-                        </Button>
-                        <Button
-                          variant="outline"
-                          onClick={() => handleDelete(item)}
-                          className="h-9 w-9 p-0 rounded-xl border-border text-muted-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive/20 transition-all shadow-sm"
-                          title="Delete"
-                        >
-                          <Trash2 size={15} />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={7} className="px-8 py-20 text-center">
-                    <div className="flex flex-col items-center justify-center space-y-4">
-                      <div className="w-16 h-16 bg-muted/50 rounded-2xl flex items-center justify-center text-muted-foreground">
-                        <PackageSearch size={32} />
-                      </div>
-                      <div>
-                        <p className="text-lg font-bold text-foreground">No items found</p>
-                        <p className="text-sm text-muted-foreground font-medium">Try adjusting your search or add new inventory.</p>
-                      </div>
-                    </div>
+                  <td colSpan={9} className="py-20 text-center">
+                    <PackageSearch size={36} className="text-muted-foreground/30 mx-auto mb-3" />
+                    <p className="text-sm text-muted-foreground">No products found</p>
                   </td>
                 </tr>
+              ) : (
+                sorted.map((item, idx) => {
+                  const id = displayId(item);
+                  const stock = displayStock(item);
+                  const isLow = stock > 0 && stock < LOW_STOCK_THRESHOLD;
+                  const isOpen = openActionId === id;
+
+                  return (
+                    <tr key={id + idx} className="hover:bg-muted/10 transition-colors">
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 border border-primary/10">
+                            <span className="text-primary text-[10px] font-bold">Rx</span>
+                          </div>
+                          <div>
+                            <p className="font-semibold text-foreground leading-tight">{displayName(item)}</p>
+                            {displayRx(item) && (
+                              <p className="text-[11px] text-primary font-medium mt-0.5">Requires Prescription</p>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-5 py-4 text-sm text-foreground">{displayCategory(item)}</td>
+                      <td className="px-5 py-4 text-xs text-muted-foreground font-mono">{displaySku(item)}</td>
+                      <td className="px-5 py-4 text-sm font-medium text-foreground">{displayPrice(item)}</td>
+                      <td className="px-5 py-4">
+                        <span className={cn("text-sm font-semibold inline-flex items-center gap-1.5", isLow ? "text-orange-500" : "text-foreground")}>
+                          {stock}{isLow && <AlertTriangle size={13} />}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-xs font-bold">3</span>
+                      </td>
+                      <td className="px-5 py-4 text-sm text-foreground">1</td>
+                      <td className="px-5 py-4"><StatusBadge status={displayStatus(item)} /></td>
+                      <td className="px-5 py-4 text-right">
+                        <div className="relative inline-block">
+                          <button
+                            onClick={() => setOpenActionId(isOpen ? null : id)}
+                            className="p-2 rounded-lg hover:bg-muted text-muted-foreground transition-colors"
+                          >
+                            <MoreVertical size={16} />
+                          </button>
+                          {isOpen && (
+                            <div className="absolute right-0 top-10 z-50 bg-white border border-border rounded-xl shadow-xl py-1.5 w-48">
+                              <button
+                                onClick={() => { navigate(`${id}?type=${item.itemType}`); setOpenActionId(null); }}
+                                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-foreground hover:bg-muted/40 transition-colors"
+                              >
+                                <Edit3 size={15} className="text-muted-foreground" /> Edit Product
+                              </button>
+                              <button
+                                onClick={() => setOpenActionId(null)}
+                                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-foreground hover:bg-muted/40 transition-colors"
+                              >
+                                <PowerOff size={15} className="text-muted-foreground" /> Deactivate Product
+                              </button>
+                              <div className="my-1 h-px bg-border mx-2" />
+                              <button
+                                onClick={() => handleDelete(item)}
+                                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-destructive hover:bg-red-50 transition-colors"
+                              >
+                                <Trash2 size={15} /> Delete Product
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

@@ -36,13 +36,13 @@ const SetupPassword = () => {
     setError("");
 
     try {
-      const response = await apiFetch("/api/v1/auth/register", {
+      const response = await apiFetch("/api/v1/auth/complete-registration", {
         method: "POST",
-        body: JSON.stringify({ phone, password, role: "CLIENT" }),
+        body: JSON.stringify({ phone, password }),
       });
 
       if (!response.ok) {
-        throw new Error("Registration failed. Phone number might already be in use.");
+        throw new Error("Registration failed. Please try again.");
       }
 
       const data = await response.json();

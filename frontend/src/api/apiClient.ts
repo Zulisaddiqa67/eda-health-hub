@@ -2,10 +2,9 @@
  * Central API Client configuration
  */
 
-// Use host.docker.internal for development if running in Docker, 
-// or the environment variable VITE_API_URL if provided.
-// Default to an empty string for production if using a reverse proxy.
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8081';
+// Use VITE_API_URL when provided.
+// Default to backend port 8081 (docker mapping in this project).
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
 
 export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
   // Ensure endpoint starts with /

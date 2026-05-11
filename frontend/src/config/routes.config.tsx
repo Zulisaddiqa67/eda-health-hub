@@ -2,7 +2,8 @@ import React from "react";
 import { 
   Home, Building2, Package, Stethoscope, User, 
   LayoutDashboard, ClipboardList, TrendingUp, Settings, HelpCircle,
-  BarChart3, Calendar as CalendarIcon, Clock, Users, Bell, Layers
+  BarChart3, Calendar as CalendarIcon, Clock, Users, Bell, Layers,
+  Store, RotateCcw, ShieldAlert
 } from "lucide-react";
 
 // Top-level Pages
@@ -39,6 +40,10 @@ import AddInventorySelection from "../pages/BranchDashboard/AddInventorySelectio
 import BranchReports from "../pages/BranchDashboard/Reports";
 import BranchSettings from "../pages/BranchDashboard/Settings";
 import BranchLogin from "../pages/BranchDashboard/Login";
+import BranchUsers from "../pages/BranchDashboard/Users";
+import BranchPharmacies from "../pages/BranchDashboard/Pharmacies";
+import BranchRefunds from "../pages/BranchDashboard/Refunds";
+import BranchFraudDetection from "../pages/BranchDashboard/FraudDetection";
 
 // Doctor Portal
 import DoctorSignup from "../pages/DoctorPortal/Signup";
@@ -57,6 +62,7 @@ export interface SidebarConfig {
   group?: "main" | "secondary";
   dashboardRole: "client" | "branch" | "doctor";
   order: number;
+  badge?: number | string;
 }
 
 export interface AppRoute {
@@ -180,38 +186,54 @@ export const APP_ROUTES: AppRoute[] = [
         sidebar: { label: "Dashboard", icon: LayoutDashboard, dashboardRole: "branch", group: "main", order: 1 }
       },
       { 
-        path: "orders", 
-        element: <BranchOrders />,
-        sidebar: { label: "Orders", icon: ClipboardList, dashboardRole: "branch", group: "main", order: 2 }
-      },
-      { path: "orders/:id", element: <BranchOrderDetail /> },
-      { 
         path: "inventory", 
         element: <BranchInventory />,
-        sidebar: { label: "Inventory", icon: Package, dashboardRole: "branch", group: "main", order: 3 }
+        sidebar: { label: "Products", icon: Package, dashboardRole: "branch", group: "main", order: 2 }
       },
-      { 
-        path: "inventory/categories", 
-        element: <BranchCategoryView />,
-        sidebar: { label: "Categories", icon: Layers, dashboardRole: "branch", group: "main", order: 3.5 }
-      },
+      { path: "inventory/categories", element: <BranchCategoryView /> },
       { path: "inventory/add", element: <AddInventorySelection /> },
       { path: "inventory/new", element: <BranchMedicineView /> },
       { path: "inventory/:id", element: <BranchMedicineView /> },
       { 
+        path: "users", 
+        element: <BranchUsers />,
+        sidebar: { label: "Users", icon: Users, dashboardRole: "branch", group: "main", order: 3 }
+      },
+      { 
+        path: "pharmacies", 
+        element: <BranchPharmacies />,
+        sidebar: { label: "Pharmacies", icon: Store, dashboardRole: "branch", group: "main", order: 4 }
+      },
+      { 
+        path: "orders", 
+        element: <BranchOrders />,
+        sidebar: { label: "Orders", icon: ClipboardList, dashboardRole: "branch", group: "main", order: 5 }
+      },
+      { path: "orders/:id", element: <BranchOrderDetail /> },
+      { 
+        path: "refunds", 
+        element: <BranchRefunds />,
+        sidebar: { label: "Refunds", icon: RotateCcw, dashboardRole: "branch", group: "main", order: 6 }
+      },
+      { 
+        path: "fraud", 
+        element: <BranchFraudDetection />,
+        sidebar: { label: "Fraud Detection", icon: ShieldAlert, dashboardRole: "branch", group: "main", order: 7 }
+      },
+      { 
         path: "reports", 
         element: <BranchReports />,
-        sidebar: { label: "Analytics", icon: TrendingUp, dashboardRole: "branch", group: "main", order: 4 }
+        sidebar: { label: "Analytics", icon: TrendingUp, dashboardRole: "branch", group: "secondary", order: 8 }
+      },
+      { 
+        path: "support", 
+        element: <BranchOverview />,
+        sidebar: { label: "Support", icon: HelpCircle, dashboardRole: "branch", group: "secondary", order: 9 }
       },
       { 
         path: "settings", 
         element: <BranchSettings />,
-        sidebar: { label: "Settings", icon: Settings, dashboardRole: "branch", group: "secondary", order: 5 }
-      },
-      { 
-        path: "support", 
-        element: <BranchOverview />, // Fallback to overview as per original App.tsx
-        sidebar: { label: "Support", icon: HelpCircle, dashboardRole: "branch", group: "secondary", order: 6 }
+        sidebar: { label: "Settings", icon: Settings, dashboardRole: "branch", group: "secondary", order: 10 }
       }
     ]
   },
@@ -226,7 +248,7 @@ export const APP_ROUTES: AppRoute[] = [
  * Utility to extract sidebar navigation links for a specific dashboard role
  */
 export const getSidebarNavigation = (role: "client" | "branch" | "doctor") => {
-  const links: { path: string; label: string; icon: React.ElementType; group: "main" | "secondary" }[] = [];
+  const links: { path: string; label: string; icon: React.ElementType; group: "main" | "secondary"; order: number; badge?: number | string }[] = [];
 
   const extractLinks = (routes: AppRoute[], parentPath: string = "") => {
     routes.forEach(route => {
@@ -239,7 +261,9 @@ export const getSidebarNavigation = (role: "client" | "branch" | "doctor") => {
           path: fullPath,
           label: route.sidebar.label,
           icon: route.sidebar.icon!,
-          group: route.sidebar.group || "main"
+          group: route.sidebar.group || "main",
+          order: route.sidebar.order,
+          badge: route.sidebar.badge,
         });
       }
 
@@ -251,5 +275,5 @@ export const getSidebarNavigation = (role: "client" | "branch" | "doctor") => {
 
   extractLinks(APP_ROUTES);
   
-  return links; // The order should naturally follow the config file order, or you can .sort() here.
+  return links.sort((a, b) => a.order - b.order);
 };

@@ -1,103 +1,202 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate, useLocation, Link } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import AuthLayout from "./AuthLayout";
-import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import apiFetch from "@/api/apiClient";
+import { isValidPhoneNumber } from "react-phone-number-input";
+
+const OTP_EXPIRY_SECONDS = 4 * 60;
+const RESEND_COOLDOWN_SECONDS = 30;
+
+function maskPhone(phone: string): string {
+  if (!phone) return "";
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 4) return phone;
+  const first2 = digits.slice(0, 2);
+  const last4 = digits.slice(-4);
+  const stars = "*".repeat(Math.max(0, digits.length - 6));
+  return first2 + stars + last4;
+}
 
 const ForgotVerifyOTP = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const phone = location.state?.phone || "";
-  
-  const [code, setCode] = useState(["", "", "", "", "", ""]);
-  const [timeLeft, setTimeLeft] = useState(90);
+  const phone: string = location.state?.phone || "";
+  const initialPrefix: string = location.state?.letterPrefix || "GTK";
+
+  const [letters] = useState<string[]>(initialPrefix.split("").slice(0, 3));
+  const [digits, setDigits] = useState<string[]>(["", "", "", ""]);
+
+  const [expiryLeft, setExpiryLeft] = useState(OTP_EXPIRY_SECONDS);
+  const [resendLeft, setResendLeft] = useState(RESEND_COOLDOWN_SECONDS);
+  const [expired, setExpired] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [error, setError] = useState("");
+
+  const digitRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
-    if (timeLeft > 0) {
-      const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
-      return () => clearTimeout(timer);
+    const t = setTimeout(() => {
+      setExpiryLeft(prev => {
+        const next = Math.max(0, prev - 1);
+        if (next === 0) setExpired(true);
+        return next;
+      });
+      setResendLeft(prev => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearTimeout(t);
+  }, [expiryLeft, resendLeft]);
+
+  const formatTime = (s: number) => {
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${m}:${sec < 10 ? "0" : ""}${sec}`;
+  };
+
+  const handleDigitChange = (index: number, value: string) => {
+    const cleaned = value.replace(/\D/g, "").slice(-1);
+    const updated = [...digits];
+    updated[index] = cleaned;
+    setDigits(updated);
+    setError("");
+
+    if (cleaned && index < 3) {
+      digitRefs.current[index + 1]?.focus();
     }
-  }, [timeLeft]);
 
-  const handleChange = (index: number, value: string) => {
-    if (value.length > 1) value = value.slice(-1);
-    
-    const newCode = [...code];
-    newCode[index] = value;
-    setCode(newCode);
-
-    if (value && index < 5) {
-      const nextInput = document.getElementById(`forgot-otp-${index + 1}`);
-      nextInput?.focus();
-    }
-
-    if (index === 5 && value && newCode.every(c => c !== "")) {
-      setTimeout(() => navigate("/reset-password", { state: { phone } }), 500);
+    if (index === 3 && cleaned && updated.every(d => d !== "")) {
+      handleVerify(updated.join(""));
     }
   };
 
-  const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
-    if (e.key === "Backspace" && !code[index] && index > 0) {
-      const prevInput = document.getElementById(`forgot-otp-${index - 1}`);
-      prevInput?.focus();
+  const handleDigitKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace" && !digits[index] && index > 0) {
+      digitRefs.current[index - 1]?.focus();
     }
   };
 
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  const handleVerify = async (code?: string) => {
+    const enteredDigits = code ?? digits.join("");
+    if (enteredDigits.length < 4) {
+      setError("Please enter all 4 digits.");
+      return;
+    }
+    setVerifying(true);
+    setError("");
+    try {
+      const res = await apiFetch("/api/v1/auth/otp/verify", {
+        method: "POST",
+        body: JSON.stringify({ phone, digits: enteredDigits }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data?.message || "Invalid OTP.");
+      }
+      navigate("/reset-password", { state: { phone } });
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleResend = async () => {
+    if (!isValidPhoneNumber(phone || "")) {
+      setError("Invalid phone number. Please go back and re-enter your number.");
+      return;
+    }
+    setResending(true);
+    setError("");
+    try {
+      const res = await apiFetch("/api/v1/auth/forgot-password/send-otp", {
+        method: "POST",
+        body: JSON.stringify({ phone }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data?.message || "Failed to resend OTP.");
+      }
+      setDigits(["", "", "", ""]);
+      setExpiryLeft(OTP_EXPIRY_SECONDS);
+      setResendLeft(RESEND_COOLDOWN_SECONDS);
+      setExpired(false);
+      digitRefs.current[0]?.focus();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setResending(false);
+    }
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout showBackButton onBack={() => navigate(-1)}>
       <motion.div
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.4 }}
-        className="w-full flex flex-col min-h-full"
+        className="w-full"
       >
-        <div className="flex-1 flex flex-col justify-center">
-          <div className="bg-muted/30 rounded-3xl p-8 sm:p-10 border border-border shadow-sm">
-            <h1 className="text-3xl font-bold mb-3">Verification Code</h1>
-            <p className="text-muted-foreground text-sm mb-8">
-              Please enter the code received on your mobile<br/>
-              <span className="font-medium text-foreground">05xxxxxx6631</span>
-            </p>
+        <h1 className="text-4xl font-bold mb-3 tracking-tight">Verification Code</h1>
+        <p className="text-muted-foreground text-[15px] mb-10">
+          Please enter the code received on your mobile<br />
+          <span className="font-semibold text-foreground">{maskPhone(phone)}</span>
+        </p>
 
-            <div className="flex gap-2 sm:gap-3 mb-8 justify-center">
-              {code.map((digit, index) => (
-                <Input
-                  key={index}
-                  id={`forgot-otp-${index}`}
-                  type="text"
-                  inputMode="numeric"
-                  value={digit}
-                  onChange={(e) => handleChange(index, e.target.value)}
-                  onKeyDown={(e) => handleKeyDown(index, e)}
-                  className="w-10 h-12 sm:w-14 sm:h-14 text-center text-xl font-medium bg-background border-border/60 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl"
-                  maxLength={1}
-                />
-              ))}
+        {/* OTP Boxes: 3 letter (pre-filled) + 4 digit (user input) */}
+        <div className="flex gap-2 sm:gap-3 mb-8">
+          {letters.map((letter, i) => (
+            <div
+              key={`letter-${i}`}
+              className="w-12 h-14 sm:w-14 sm:h-16 flex items-center justify-center rounded-xl border border-border bg-muted text-foreground text-xl font-bold select-none"
+            >
+              {letter}
             </div>
-
-            <div className="text-center text-sm text-muted-foreground font-medium mb-6">
-              Time remaining to resend code <span className="text-primary">{formatTime(timeLeft)}</span>
-            </div>
-
-            <div className="flex justify-center">
-              <button 
-                onClick={() => navigate(-1)} 
-                className="flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back
-              </button>
-            </div>
-          </div>
+          ))}
+          {digits.map((digit, i) => (
+            <input
+              key={`digit-${i}`}
+              ref={el => { digitRefs.current[i] = el; }}
+              id={`forgot-otp-digit-${i}`}
+              type="text"
+              inputMode="numeric"
+              maxLength={1}
+              value={digit}
+              onChange={e => handleDigitChange(i, e.target.value)}
+              onKeyDown={e => handleDigitKeyDown(i, e)}
+              disabled={expired || verifying}
+              className={`w-12 h-14 sm:w-14 sm:h-16 text-center text-xl font-bold rounded-xl border bg-background outline-none transition-all
+                ${digit ? "border-primary text-primary ring-2 ring-primary/20" : "border-border text-foreground"}
+                focus:border-primary focus:ring-2 focus:ring-primary/20
+                disabled:opacity-50 disabled:cursor-not-allowed`}
+            />
+          ))}
         </div>
-        
+
+        {error && (
+          <p className="text-destructive text-sm font-medium mb-4">{error}</p>
+        )}
+
+        <div className="text-center text-sm text-muted-foreground font-medium mb-8">
+          {expired ? (
+            <span className="text-destructive font-semibold">Code expired.</span>
+          ) : resendLeft > 0 ? (
+            <>Time remaining to resend code{" "}
+              <span className="text-primary font-semibold">{formatTime(resendLeft)}</span>
+            </>
+          ) : (
+            <button
+              onClick={handleResend}
+              disabled={resending}
+              className="text-primary font-semibold hover:underline disabled:opacity-50 flex items-center gap-1 mx-auto"
+            >
+              {resending && <Loader2 className="w-3 h-3 animate-spin" />}
+              Resend code
+            </button>
+          )}
+        </div>
+
         <div className="mt-12 text-xs text-muted-foreground/60 font-medium pb-4">
           © Edah-Pharma 2026
         </div>

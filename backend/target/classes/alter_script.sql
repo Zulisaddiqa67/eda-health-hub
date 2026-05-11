@@ -1,77 +1,91 @@
--- Consolidated Alter Script for EDA Health Hub
--- Run these scripts manually to update your database schema
+ALTER TABLE pharmacies RENAME TO branches;
 
--- 1. Update users table with hierarchy linkage and role naming
-ALTER TABLE `users` 
-  ADD COLUMN `branch_id` varchar(36) DEFAULT NULL AFTER `role`,
-  ADD COLUMN `branch_chain_id` varchar(36) DEFAULT NULL AFTER `branch_id`,
-  MODIFY COLUMN `role` varchar(50) NOT NULL COMMENT 'SUPER_ADMIN, CHAIN_ADMIN, BRANCH_ADMIN, BRANCH_STAFF, CLIENT, DRIVER',
-  ADD INDEX `idx_user_branch` (`branch_id`),
-  ADD INDEX `idx_user_chain` (`branch_chain_id`);
+ALTER TABLE branches 
+CHANGE pharmacy_id branch_id VARCHAR(36) NOT NULL,
+CHANGE pharmacy_name branch_name VARCHAR(255) NOT NULL,
+CHANGE pharmacy_chain_id chain_id VARCHAR(36);
 
--- 2. Migrate existing role data to new naming convention
-UPDATE `users` SET `role` = 'SUPER_ADMIN' WHERE `role` = 'ADMIN';
-UPDATE `users` SET `role` = 'BRANCH_ADMIN' WHERE `role` = 'BRANCH';
 
--- 4. Centralized File Management System
-DROP TABLE IF EXISTS `files`;
-CREATE TABLE `files` (
-  `file_id` varchar(36) NOT NULL,
-  `file_name` varchar(255) NOT NULL,
-  `original_name` varchar(255) NOT NULL,
-  `file_path` varchar(500) NOT NULL,
-  `file_type` varchar(100) DEFAULT NULL,
-  `file_size` bigint(20) DEFAULT NULL,
-  `is_public` tinyint(1) DEFAULT '0',
-  `uploaded_by` varchar(36) DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`file_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+ALTER TABLE branches 
+DROP INDEX idx_pharmacy_name,
+ADD INDEX idx_branch_name (branch_name);
 
-ALTER TABLE `medicines` ADD COLUMN `file_id` varchar(36) DEFAULT NULL AFTER `image_url`;
-ALTER TABLE `products` ADD COLUMN `file_id` varchar(36) DEFAULT NULL AFTER `image_url`;
 
--- 5. Fix type mismatch for product category_id
-ALTER TABLE `products` MODIFY COLUMN `category_id` varchar(36) DEFAULT NULL;
 
--- 6. Category Approval Flow
-ALTER TABLE `categories` 
-  ADD COLUMN `approval_status` enum('PENDING', 'APPROVED', 'REJECTED') DEFAULT 'APPROVED',
-  ADD COLUMN `created_by_role` varchar(50) DEFAULT 'SUPER_ADMIN',
-  ADD COLUMN `created_by_id` varchar(36) DEFAULT NULL;
+ALTER TABLE pharmacies_stock_price RENAME TO branches_stock_price;
 
-ALTER TABLE `categories` MODIFY COLUMN `category_type` varchar(50) DEFAULT 'PRODUCT';
+ALTER TABLE branches_stock_price 
+CHANGE pharmacy_id branch_id VARCHAR(36) NOT NULL;
 
-UPDATE `categories` SET `approval_status` = 'APPROVED' WHERE `approval_status` IS NULL;
 
--- 7. Unified Schedule System
-DROP TABLE IF EXISTS `schedules`;
-CREATE TABLE `schedules` (
-  `id` varchar(36) NOT NULL,
-  `entity_id` varchar(36) NOT NULL,
-  `entity_type` enum('BRANCH', 'DOCTOR') NOT NULL,
-  `day_of_week` enum('MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY') NOT NULL,
-  `open_time` varchar(10) DEFAULT '09:00',
-  `close_time` varchar(10) DEFAULT '21:00',
-  `is_closed` tinyint(1) DEFAULT '0',
-  `is_24_hours` tinyint(1) DEFAULT '0',
-  `is_on_call` tinyint(1) DEFAULT '0',
-  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_schedule_entity` (`entity_id`, `entity_type`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
-ALTER TABLE `branches` 
-  ADD COLUMN `tags` varchar(500) DEFAULT 'Branch, Medical Store',
-  ADD COLUMN `tax_id` varchar(100) DEFAULT NULL,
-  ADD COLUMN `license_expiry_date` date DEFAULT NULL,
-  ADD COLUMN `pharmacist_name` varchar(255) DEFAULT NULL,
-  ADD COLUMN `pharmacist_license_number` varchar(100) DEFAULT NULL,
-  ADD COLUMN `established_year` int DEFAULT NULL,
-  ADD COLUMN `verification_notes` text DEFAULT NULL;
+ALTER TABLE pharmacy_chain RENAME TO branch_chain;
 
--- Link branch_document to the central file management system
-ALTER TABLE `branch_document`
-  ADD COLUMN `file_id` varchar(36) DEFAULT NULL,
-  ADD COLUMN `document_type` varchar(100) DEFAULT 'LICENSE' COMMENT 'LICENSE, TAX_CERT, OWNER_ID, STORE_PHOTO';
+ALTER TABLE branch_chain
+CHANGE pharmacy_chain_id branch_chain_id VARCHAR(36) NOT NULL,
+CHANGE pharmacy_brand_name branch_brand_name VARCHAR(255),
+CHANGE main_pharmacy_id main_branch_id VARCHAR(45);
+
+
+
+ALTER TABLE pharmacy_document RENAME TO branch_document;
+
+ALTER TABLE branch_document 
+CHANGE pharmacy_id branch_id VARCHAR(36) NOT NULL;
+
+
+ALTER TABLE users CHANGE pharmacy_id branch_id VARCHAR(36);
+ALTER TABLE users CHANGE pharmacy_chain_id branch_chain_id VARCHAR(36);
+ALTER TABLE orders CHANGE pharmacy_id branch_id VARCHAR(36);
+
+UPDATE users SET role = 'BRANCH_ADMIN' WHERE role = 'PHARMACY_ADMIN';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ALTER TABLE branch_chain RENAME TO chain;
+
+
+
+ALTER TABLE chain 
+CHANGE COLUMN branch_chain_id chain_id varchar(36);
+
+ALTER TABLE chain 
+CHANGE COLUMN branch_brand_name chain_name varchar(255);
+
+
+
+ALTER TABLE users DROP COLUMN branch_id;
+
+
+
+
+
+CREATE TABLE user_branches (
+    user_id VARCHAR(36) NOT NULL,
+    branch_id VARCHAR(36) NOT NULL,
+    created_by VARCHAR(36),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, branch_id)
+);
+
+-- Create indexes for better query performance
+CREATE INDEX idx_user_branches_user_id ON user_branches(user_id);
+CREATE INDEX idx_user_branches_branch_id ON user_branches(branch_id);
