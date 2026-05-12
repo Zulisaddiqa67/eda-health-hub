@@ -1,5 +1,5 @@
 # --- STAGE 1: Backend Build (Cache Dependencies) ---
-FROM eclipse-temurin:25-jdk-jammy AS backend-builder
+FROM eclipse-temurin:latest AS backend-builder
 WORKDIR /app/backend
 # Copy only Maven files first to cache dependencies
 COPY backend/pom.xml backend/mvnw ./
@@ -11,7 +11,7 @@ COPY backend/src src
 RUN ./mvnw package -DskipTests
 
 # --- STAGE 2: Frontend Build (Cache Dependencies) ---
-FROM node:22-jammy AS frontend-builder
+FROM node:latest AS frontend-builder
 WORKDIR /app/frontend
 # Copy package files first
 COPY frontend/package*.json ./
@@ -23,7 +23,7 @@ ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 # --- STAGE 3: Final Production Image ---
-FROM eclipse-temurin:25-jdk-jammy
+FROM eclipse-temurin:latest
 # Install Node.js (needed for 'serve') and other utilities
 RUN apt-get update && apt-get install -y \
     curl wget unzip software-properties-common && \
