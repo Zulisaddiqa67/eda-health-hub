@@ -112,11 +112,17 @@
 			<artifactId>spring-security-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<!-- Dotenv for loading .env files -->
+		<!-- dotEnv for loading .env files -->
 		<dependency>
 			<groupId>io.github.cdimascio</groupId>
 			<artifactId>dotenv-java</artifactId>
 			<version>3.0.0</version>
+		</dependency>
+		<!-- Jsoup for XSS Sanitization -->
+		<dependency>
+			<groupId>org.jsoup</groupId>
+			<artifactId>jsoup</artifactId>
+			<version>1.17.2</version>
 		</dependency>
 		<!-- Spring Boot DevTools for Live Reload -->
 		<dependency>
