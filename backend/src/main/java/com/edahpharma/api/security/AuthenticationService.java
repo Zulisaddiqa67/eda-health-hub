@@ -76,19 +76,18 @@ public class AuthenticationService {
         /**
          * Step 1: allow only invited BRANCH_ADMIN accounts to continue signup.
          */
-    public SendOtpResponse registerWithPhone(PhoneRegisterRequest request) {
-                Optional<User> existingUser = userRepository.findByPhone(request.getPhone());
-
-                if (existingUser.isEmpty()) {
-                        throw new IllegalArgumentException("Phone number is not invited. Please contact your administrator.");
+        public SendOtpResponse registerWithPhone(PhoneRegisterRequest request) {
+                String phone = request.getPhone() != null ? request.getPhone().trim() : "";
+                if (phone.isEmpty()) {
+                        throw new IllegalArgumentException("Phone number is required.");
                 }
 
-                User user = existingUser.get();
-                if (!canCompleteInvitedBranchAdminSignup(user)) {
+                Optional<User> existingUser = userRepository.findByPhone(phone);
+                if (existingUser.isPresent() && !canCompleteInvitedBranchAdminSignup(existingUser.get())) {
                         throw new IllegalArgumentException("This account is not eligible for signup. Please contact support.");
-        }
+                }
 
-        String prefix = otpService.sendOtp(request.getPhone());
+                String prefix = otpService.sendOtp(phone);
         return SendOtpResponse.builder()
                 .letterPrefix(prefix)
                 .message("OTP sent successfully.")
@@ -100,20 +99,31 @@ public class AuthenticationService {
          */
         @Transactional
         public AuthenticationResponse completeRegistration(CompleteRegistrationRequest request) {
-        if (!otpService.isOtpVerified(request.getPhone())) {
+        String phone = request.getPhone() != null ? request.getPhone().trim() : "";
+        if (!otpService.isOtpVerified(phone)) {
             throw new IllegalStateException("Phone number has not been verified. Please complete OTP verification first.");
         }
 
-                User user = userRepository.findByPhone(request.getPhone())
-                                .orElseThrow(() -> new IllegalArgumentException("Phone number is not invited. Please contact your administrator."));
+                User user = userRepository.findByPhone(phone).orElse(null);
+                if (user != null) {
+                        if (!canCompleteInvitedBranchAdminSignup(user)) {
+                                throw new IllegalArgumentException("This account is not eligible for signup. Please contact support.");
+                        }
 
-                if (!canCompleteInvitedBranchAdminSignup(user)) {
-                        throw new IllegalArgumentException("This account is not eligible for signup. Please contact support.");
+                        user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+                        user.setStatus("ACTIVE");
+                        user = userRepository.save(user);
+                } else {
+                        user = User.builder()
+                                .phone(phone)
+                                .email(buildAutoEmailForPhone(phone))
+                                .fullName("Chain Admin")
+                                .passwordHash(passwordEncoder.encode(request.getPassword()))
+                                .role(Role.CHAIN_ADMIN)
+                                .status("ACTIVE")
+                                .build();
+                        user = userRepository.save(user);
                 }
-
-                user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
-                user.setStatus("ACTIVE");
-                user = userRepository.save(user);
 
         var jwtToken = jwtService.generateToken(user);
         return AuthenticationResponse.builder()
@@ -133,18 +143,27 @@ public class AuthenticationService {
                 if (user == null) {
                         return false;
                 }
-                boolean isBranchAdmin = user.getRole() == Role.BRANCH_ADMIN;
+                                boolean isBranchAdmin = user.getRole() == Role.BRANCH_ADMIN || user.getRole() == Role.CHAIN_ADMIN;
                 boolean isInactive = user.getStatus() != null && "INACTIVE".equalsIgnoreCase(user.getStatus());
                 boolean passwordNotSet = user.getPasswordHash() == null || user.getPasswordHash().trim().isEmpty();
-                return isBranchAdmin && isInactive && passwordNotSet;
+                                return isBranchAdmin && isInactive && passwordNotSet;
+        }
+
+        private String buildAutoEmailForPhone(String phone) {
+                String digits = phone.replaceAll("\\D", "");
+                if (digits.isEmpty()) {
+                        digits = String.valueOf(System.currentTimeMillis());
+                }
+                return "chainadmin+" + digits + "@auto.edah.local";
         }
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
+                String phone = request.getPhone() != null ? request.getPhone().trim() : "";
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getPhone(), request.getPassword())
+                                new UsernamePasswordAuthenticationToken(phone, request.getPassword())
         );
 
-        var user = userRepository.findByPhone(request.getPhone())
+                var user = userRepository.findByPhone(phone)
                 .orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Invalid phone or password"));
 
         var jwtToken = jwtService.generateToken(user);
@@ -165,6 +184,7 @@ public class AuthenticationService {
      * Forgot-password Step 1: verify the phone is registered, then send OTP.
      */
     public SendOtpResponse forgotPasswordSendOtp(String phone) {
+                phone = phone != null ? phone.trim() : "";
         userRepository.findByPhone(phone)
                 .orElseThrow(() -> new IllegalArgumentException("No account found with this phone number."));
         String prefix = otpService.sendOtp(phone);
@@ -178,11 +198,12 @@ public class AuthenticationService {
      * Forgot-password Step 3: after OTP is verified, update the user's password.
      */
     public void resetPassword(ResetPasswordRequest request) {
-        if (!otpService.isOtpVerified(request.getPhone())) {
+                String phone = request.getPhone() != null ? request.getPhone().trim() : "";
+                if (!otpService.isOtpVerified(phone)) {
             throw new IllegalStateException("Phone number has not been verified. Please complete OTP verification first.");
         }
-        userRepository.findByPhone(request.getPhone())
+                userRepository.findByPhone(phone)
                 .orElseThrow(() -> new IllegalArgumentException("No account found with this phone number."));
-        userRepository.updatePasswordByPhone(request.getPhone(), passwordEncoder.encode(request.getNewPassword()));
+                userRepository.updatePasswordByPhone(phone, passwordEncoder.encode(request.getNewPassword()));
     }
 }
