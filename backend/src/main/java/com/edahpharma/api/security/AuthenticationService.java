@@ -10,10 +10,8 @@ import com.edahpharma.api.dto.otp.SendOtpResponse;
 import com.edahpharma.api.dto.user.UserResponse;
 import com.edahpharma.api.entity.User;
 import com.edahpharma.api.entity.enums.Role;
-import com.edahpharma.api.repository.ChainRepository;
 import com.edahpharma.api.repository.UserRepository;
 import com.edahpharma.api.service.OtpService;
-import com.edahpharma.api.util.UuidUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -22,6 +20,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -32,7 +32,6 @@ public class AuthenticationService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final OtpService otpService;
-        private final ChainRepository chainRepository;
 
     public AuthenticationResponse register(RegisterRequest request) {
         // Only authenticated SUPER_ADMIN can create another SUPER_ADMIN.
@@ -74,13 +73,19 @@ public class AuthenticationService {
                 .build();
     }
 
-    /**
-     * Step 1: validate the phone is not already registered and send OTP.
-     * The users table is NOT touched in this step.
-     */
+        /**
+         * Step 1: allow only invited BRANCH_ADMIN accounts to continue signup.
+         */
     public SendOtpResponse registerWithPhone(PhoneRegisterRequest request) {
-        if (userRepository.findByPhone(request.getPhone()).isPresent()) {
-            throw new IllegalArgumentException("A user with this phone number already exists.");
+                Optional<User> existingUser = userRepository.findByPhone(request.getPhone());
+
+                if (existingUser.isEmpty()) {
+                        throw new IllegalArgumentException("Phone number is not invited. Please contact your administrator.");
+                }
+
+                User user = existingUser.get();
+                if (!canCompleteInvitedBranchAdminSignup(user)) {
+                        throw new IllegalArgumentException("This account is not eligible for signup. Please contact support.");
         }
 
         String prefix = otpService.sendOtp(request.getPhone());
@@ -90,34 +95,25 @@ public class AuthenticationService {
                 .build();
     }
 
-    /**
-     * Step 3: create the user after OTP has been verified.
-     */
+        /**
+         * Step 3: activate an invited BRANCH_ADMIN user after OTP verification.
+         */
         @Transactional
         public AuthenticationResponse completeRegistration(CompleteRegistrationRequest request) {
         if (!otpService.isOtpVerified(request.getPhone())) {
             throw new IllegalStateException("Phone number has not been verified. Please complete OTP verification first.");
         }
 
-        if (userRepository.findByPhone(request.getPhone()).isPresent()) {
-            throw new IllegalArgumentException("A user with this phone number already exists.");
-        }
+                User user = userRepository.findByPhone(request.getPhone())
+                                .orElseThrow(() -> new IllegalArgumentException("Phone number is not invited. Please contact your administrator."));
 
-        // Placeholder email to satisfy NOT NULL UNIQUE constraint.
-        String placeholderEmail = request.getPhone().replaceAll("[^0-9]", "") + "@edah.placeholder";
-        String chainId = UuidUtil.generateUuid36();
+                if (!canCompleteInvitedBranchAdminSignup(user)) {
+                        throw new IllegalArgumentException("This account is not eligible for signup. Please contact support.");
+                }
 
-        var user = User.builder()
-                .email(placeholderEmail)
-                .passwordHash(passwordEncoder.encode(request.getPassword()))
-                .phone(request.getPhone())
-                .role(Role.CHAIN_ADMIN)
-                .branchChainId(chainId)
-                .status("ACTIVE")
-                .build();
-
-        user = userRepository.save(user);
-        chainRepository.createChain(chainId, "Chain " + request.getPhone(), user.getId());
+                user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+                user.setStatus("ACTIVE");
+                user = userRepository.save(user);
 
         var jwtToken = jwtService.generateToken(user);
         return AuthenticationResponse.builder()
@@ -132,6 +128,16 @@ public class AuthenticationService {
                         .build())
                 .build();
     }
+
+        private boolean canCompleteInvitedBranchAdminSignup(User user) {
+                if (user == null) {
+                        return false;
+                }
+                boolean isBranchAdmin = user.getRole() == Role.BRANCH_ADMIN;
+                boolean isInactive = user.getStatus() != null && "INACTIVE".equalsIgnoreCase(user.getStatus());
+                boolean passwordNotSet = user.getPasswordHash() == null || user.getPasswordHash().trim().isEmpty();
+                return isBranchAdmin && isInactive && passwordNotSet;
+        }
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
         authenticationManager.authenticate(
