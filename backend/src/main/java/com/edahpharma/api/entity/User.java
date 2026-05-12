@@ -24,6 +24,7 @@ public class User implements UserDetails {
     private Role role;
     private String branchId;
     private String branchChainId;
+    private String createdBy;
     @Builder.Default
     private String status = "ACTIVE";
     private LocalDateTime createdAt;

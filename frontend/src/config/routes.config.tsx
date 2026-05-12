@@ -40,10 +40,12 @@ import AddInventorySelection from "../pages/BranchDashboard/AddInventorySelectio
 import BranchReports from "../pages/BranchDashboard/Reports";
 import BranchSettings from "../pages/BranchDashboard/Settings";
 import BranchLogin from "../pages/BranchDashboard/Login";
-import BranchUsers from "../pages/BranchDashboard/Users";
+import BranchUsers from "../pages/BranchDashboard/Users.tsx";
 import BranchPharmacies from "../pages/BranchDashboard/Pharmacies";
 import BranchRefunds from "../pages/BranchDashboard/Refunds";
 import BranchFraudDetection from "../pages/BranchDashboard/FraudDetection";
+import AddManager from "../pages/BranchDashboard/AddManager";
+import AddPharmacy from "../pages/BranchDashboard/AddPharmacy";
 
 // Doctor Portal
 import DoctorSignup from "../pages/DoctorPortal/Signup";
@@ -199,11 +201,15 @@ export const APP_ROUTES: AppRoute[] = [
         element: <BranchUsers />,
         sidebar: { label: "Users", icon: Users, dashboardRole: "branch", group: "main", order: 3 }
       },
+      { path: "managers/add", element: <AddManager /> },
+      { path: "managers/:managerId/edit", element: <AddManager /> },
       { 
         path: "pharmacies", 
         element: <BranchPharmacies />,
         sidebar: { label: "Pharmacies", icon: Store, dashboardRole: "branch", group: "main", order: 4 }
       },
+      { path: "pharmacies/add", element: <AddPharmacy /> },
+      { path: "pharmacies/:pharmacyId/edit", element: <AddPharmacy /> },
       { 
         path: "orders", 
         element: <BranchOrders />,

@@ -29,7 +29,7 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(request -> {
                     var corsConfiguration = new org.springframework.web.cors.CorsConfiguration();
                     corsConfiguration.setAllowedOriginPatterns(java.util.List.of("http://localhost:[*]"));
-                    corsConfiguration.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                    corsConfiguration.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
                     corsConfiguration.setAllowedHeaders(java.util.List.of("*"));
                     corsConfiguration.setAllowCredentials(true);
                     return corsConfiguration;
@@ -50,6 +50,7 @@ public class SecurityConfig {
                         // Hierarchical RBAC
                         .requestMatchers("/api/v1/client/**").hasAnyRole("CLIENT", "SUPER_ADMIN")
                         .requestMatchers("/api/v1/branch/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN")
+                        .requestMatchers("/api/v1/branches/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN")
                         .requestMatchers("/api/v1/branch/documents/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN")
                         .requestMatchers("/api/v1/medicines/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN")
                         .requestMatchers("/api/v1/products/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN")

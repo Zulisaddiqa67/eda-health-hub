@@ -42,8 +42,19 @@ UPDATE users SET role = 'BRANCH_ADMIN' WHERE role = 'PHARMACY_ADMIN';
 
 
 
+CREATE TABLE `user_otp` (
+  `phone` varchar(50) NOT NULL,
+  `otp` varchar(10) NOT NULL,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `expiry_at` datetime NOT NULL,
+  `is_used` tinyint(1) DEFAULT 0,
+  KEY `idx_user_id` (`phone`),
+  KEY `idx_otp` (`otp`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 
+ALTER TABLE users
+ADD COLUMN created_by VARCHAR(36);
 
 
 

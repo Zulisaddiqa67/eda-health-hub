@@ -31,6 +31,8 @@
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/product/ProductRequest.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/product/ProductResponse.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/stock/StockUpdateRequest.java
+/home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/user/CreateManagerRequest.java
+/home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/user/UpdateManagerRequest.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/user/UserResponse.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/entity/User.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/entity/UserOtp.java
@@ -45,6 +47,7 @@
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/model/Branch.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/model/BranchDocument.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/model/BranchStockPrice.java
+/home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/model/BranchWithManager.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/model/Category.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/model/Consultation.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/model/FileRecord.java

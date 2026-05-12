@@ -2,74 +2,201 @@ package com.edahpharma.api.controller;
 
 import com.edahpharma.api.entity.User;
 import com.edahpharma.api.model.Branch;
+import com.edahpharma.api.model.BranchWithManager;
 import com.edahpharma.api.repository.BranchRepository;
+import com.edahpharma.api.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/branch")
 @RequiredArgsConstructor
 public class BranchController {
 
     private final BranchRepository branchRepository;
+    private final UserRepository userRepository;
 
-    @GetMapping("/all")
+    // ──────────────────────────────────────────
+    //  Helpers
+    // ──────────────────────────────────────────
+
+    private User getAuthenticatedUser() {
+        String phone = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByPhone(phone)
+                .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found."));
+    }
+
+    // ──────────────────────────────────────────
+    //  Legacy endpoints kept at /api/v1/branch/*
+    //  (used by Settings page)
+    // ──────────────────────────────────────────
+
+    @GetMapping("/api/v1/branch/all")
     public ResponseEntity<List<Branch>> getAll() {
         return ResponseEntity.ok(branchRepository.findAll());
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/api/v1/branch/{id}")
     public ResponseEntity<Branch> getById(@PathVariable String id) {
         return branchRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    private final com.edahpharma.api.repository.UserRepository userRepository;
-
-    @GetMapping("/my")
-    public ResponseEntity<Branch> getMyBranch(@AuthenticationPrincipal org.springframework.security.core.userdetails.UserDetails userDetails) {
-        System.out.println("getMyBranch called for: " + userDetails.getUsername());
-        
-        User user = userRepository.findByEmail(userDetails.getUsername())
-                .orElse(null);
-                
-        if (user == null) {
-            System.out.println("User not found in DB: " + userDetails.getUsername());
-            return ResponseEntity.status(401).build();
-        }
-        
+    @GetMapping("/api/v1/branch/my")
+    public ResponseEntity<Branch> getMyBranch() {
+        User user = getAuthenticatedUser();
         if (user.getBranchId() != null) {
-            System.out.println("Finding branch by ID: " + user.getBranchId());
             return branchRepository.findById(user.getBranchId())
                     .map(ResponseEntity::ok)
                     .orElse(ResponseEntity.notFound().build());
         }
-        
-        // Fallback search
-        System.out.println("Falling back to search by email: " + user.getEmail() + " or createdBy: " + user.getId());
         Branch found = branchRepository.findAll().stream()
-                .filter(p -> user.getEmail().equals(p.getEmail()) || user.getId().equals(p.getCreatedBy()))
+                .filter(p -> (user.getEmail() != null && user.getEmail().equals(p.getEmail()))
+                          || user.getId().equals(p.getCreatedBy()))
                 .findFirst()
                 .orElse(null);
-        
         if (found == null) {
-            System.out.println("No branch found for user: " + user.getEmail());
             return ResponseEntity.notFound().build();
         }
-        
-        System.out.println("Found branch: " + found.getBranchName());
         return ResponseEntity.ok(found);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/api/v1/branch/{id}")
     public ResponseEntity<Branch> update(@PathVariable String id, @RequestBody Branch branch) {
         branch.setBranchId(id);
         return ResponseEntity.ok(branchRepository.save(branch));
+    }
+
+    // ──────────────────────────────────────────
+    //  Chain-scoped Pharmacies endpoints
+    //  /api/v1/branches
+    // ──────────────────────────────────────────
+
+    /** List all pharmacies for the current user's chain. */
+    @GetMapping("/api/v1/branches")
+    public ResponseEntity<List<BranchWithManager>> listChainBranches() {
+        User user = getAuthenticatedUser();
+        String chainId = user.getBranchChainId();
+        if (chainId == null) {
+            return ResponseEntity.ok(List.of());
+        }
+        return ResponseEntity.ok(branchRepository.findByChainIdWithManager(chainId));
+    }
+
+    /** Create a new pharmacy branch. */
+    @PostMapping("/api/v1/branches")
+    public ResponseEntity<BranchWithManager> createBranch(@RequestBody Map<String, Object> body) {
+        User user = getAuthenticatedUser();
+
+        Branch branch = new Branch();
+        branch.setBranchName((String) body.get("branchName"));
+        branch.setLicenseNumber((String) body.get("licenseNumber"));
+        branch.setAddress((String) body.get("address"));
+        branch.setCity((String) body.get("city"));
+        branch.setPhone((String) body.get("phone"));
+        branch.setEmail((String) body.get("email"));
+        branch.setStatus(body.getOrDefault("status", "active").toString());
+        branch.setBranchChainId(user.getBranchChainId());
+        branch.setCreatedBy(user.getId());
+
+        Branch saved = branchRepository.save(branch);
+
+        String managerId = (String) body.get("managerId");
+        if (managerId != null && !managerId.isBlank()) {
+            branchRepository.assignManager(saved.getBranchId(), managerId, user.getId());
+            User manager = userRepository.findById(managerId).orElse(null);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(new BranchWithManager(saved, managerId,
+                            manager != null ? manager.getFullName() : null,
+                            manager != null ? manager.getPhone() : null));
+        }
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new BranchWithManager(saved, null, null, null));
+    }
+
+    /** Get a single pharmacy with manager info. */
+    @GetMapping("/api/v1/branches/{id}")
+    public ResponseEntity<BranchWithManager> getBranchWithManager(@PathVariable String id) {
+        return branchRepository.findById(id)
+                .map(b -> {
+                    String cid = b.getBranchChainId() != null ? b.getBranchChainId() : "";
+                    return branchRepository.findByChainIdWithManager(cid).stream()
+                            .filter(bm -> id.equals(bm.getBranch().getBranchId()))
+                            .findFirst()
+                            .orElse(new BranchWithManager(b, null, null, null));
+                })
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    /** Update a pharmacy branch. */
+    @PutMapping("/api/v1/branches/{id}")
+    public ResponseEntity<BranchWithManager> updateBranch(@PathVariable String id,
+                                                           @RequestBody Map<String, Object> body) {
+        User user = getAuthenticatedUser();
+        Branch branch = branchRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Branch not found."));
+
+        if (body.containsKey("branchName")) branch.setBranchName((String) body.get("branchName"));
+        if (body.containsKey("licenseNumber")) branch.setLicenseNumber((String) body.get("licenseNumber"));
+        if (body.containsKey("address")) branch.setAddress((String) body.get("address"));
+        if (body.containsKey("city")) branch.setCity((String) body.get("city"));
+        if (body.containsKey("phone")) branch.setPhone((String) body.get("phone"));
+        if (body.containsKey("email")) branch.setEmail((String) body.get("email"));
+        if (body.containsKey("status")) branch.setStatus((String) body.get("status"));
+
+        branchRepository.save(branch);
+
+        String managerId = (String) body.get("managerId");
+        if (managerId != null) {
+            if (managerId.isBlank()) {
+                branchRepository.unassignManager(id);
+            } else {
+                branchRepository.assignManager(id, managerId, user.getId());
+            }
+        }
+
+        User manager = (managerId != null && !managerId.isBlank())
+                ? userRepository.findById(managerId).orElse(null)
+                : null;
+
+        return ResponseEntity.ok(new BranchWithManager(branch,
+                manager != null ? manager.getId() : null,
+                manager != null ? manager.getFullName() : null,
+                manager != null ? manager.getPhone() : null));
+    }
+
+    /** Delete a pharmacy branch (also removes user_branches assignments). */
+    @DeleteMapping("/api/v1/branches/{id}")
+    public ResponseEntity<Void> deleteBranch(@PathVariable String id) {
+        branchRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Deactivate a pharmacy branch. */
+    @PatchMapping("/api/v1/branches/{id}/deactivate")
+    public ResponseEntity<Void> deactivateBranch(@PathVariable String id) {
+        branchRepository.findById(id).ifPresent(b -> {
+            b.setStatus("inactive");
+            branchRepository.save(b);
+        });
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Activate a pharmacy branch. */
+    @PatchMapping("/api/v1/branches/{id}/activate")
+    public ResponseEntity<Void> activateBranch(@PathVariable String id) {
+        branchRepository.findById(id).ifPresent(b -> {
+            b.setStatus("active");
+            branchRepository.save(b);
+        });
+        return ResponseEntity.noContent().build();
     }
 }
