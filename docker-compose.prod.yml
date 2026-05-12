@@ -5,6 +5,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=https://edhatech.vjoinlife.com
     container_name: eda-health-hub-prod
     restart: always
     extra_hosts:
