@@ -99,6 +99,11 @@ public class BranchRepository {
         return jdbcTemplate.query(sql, branchWithManagerRowMapper, chainId);
     }
 
+    public int assignNullChainBranchesToUserChain(String userId, String chainId) {
+        String sql = "UPDATE branches SET chain_id = ? WHERE created_by = ? AND (chain_id IS NULL OR chain_id = '')";
+        return jdbcTemplate.update(sql, chainId, userId);
+    }
+
     public Optional<Branch> findById(String id) {
         String sql = "SELECT * FROM branches WHERE branch_id = ?";
         List<Branch> list = jdbcTemplate.query(sql, rowMapper, id);

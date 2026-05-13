@@ -10,6 +10,7 @@ import com.edahpharma.api.dto.otp.SendOtpResponse;
 import com.edahpharma.api.dto.user.UserResponse;
 import com.edahpharma.api.entity.User;
 import com.edahpharma.api.entity.enums.Role;
+import com.edahpharma.api.repository.ChainRepository;
 import com.edahpharma.api.repository.UserRepository;
 import com.edahpharma.api.service.OtpService;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,7 @@ public class AuthenticationService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final OtpService otpService;
+        private final ChainRepository chainRepository;
 
     public AuthenticationResponse register(RegisterRequest request) {
         // Only authenticated SUPER_ADMIN can create another SUPER_ADMIN.
@@ -112,6 +114,7 @@ public class AuthenticationService {
 
                         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
                         user.setStatus("ACTIVE");
+                        user = ensureChainForChainAdmin(user);
                         user = userRepository.save(user);
                 } else {
                         user = User.builder()
@@ -122,6 +125,8 @@ public class AuthenticationService {
                                 .role(Role.CHAIN_ADMIN)
                                 .status("ACTIVE")
                                 .build();
+                        user = userRepository.save(user);
+                        user = ensureChainForChainAdmin(user);
                         user = userRepository.save(user);
                 }
 
@@ -155,6 +160,32 @@ public class AuthenticationService {
                         digits = String.valueOf(System.currentTimeMillis());
                 }
                 return "chainadmin+" + digits + "@auto.edah.local";
+        }
+
+        private User ensureChainForChainAdmin(User user) {
+                if (user == null || user.getRole() != Role.CHAIN_ADMIN) {
+                        return user;
+                }
+                if (user.getBranchChainId() != null && !user.getBranchChainId().isBlank()) {
+                        return user;
+                }
+
+                String chainId = java.util.UUID.randomUUID().toString();
+                String chainName = buildDefaultChainName(user);
+                chainRepository.createChain(chainId, chainName, user.getId());
+                user.setBranchChainId(chainId);
+                return user;
+        }
+
+        private String buildDefaultChainName(User user) {
+                if (user.getFullName() != null && !user.getFullName().isBlank()) {
+                        return user.getFullName().trim() + " Chain";
+                }
+                String phone = user.getPhone() != null ? user.getPhone().replaceAll("\\D", "") : "";
+                if (phone.isBlank()) {
+                        return "New Chain";
+                }
+                return "Chain " + phone;
         }
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
