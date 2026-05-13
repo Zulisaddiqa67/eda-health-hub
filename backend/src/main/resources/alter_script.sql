@@ -69,7 +69,6 @@ ADD COLUMN created_by VARCHAR(36);
 
 
 
-
 ALTER TABLE branch_chain RENAME TO chain;
 
 

@@ -67,7 +67,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .headers(headers -> headers
                         .contentSecurityPolicy(csp -> csp
-                                .policyDirectives("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' edhatech.vjoinlife.com http://localhost:8080;")
+                                .policyDirectives("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://edhatech.vjoinlife.com http://edhatech.vjoinlife.com http://localhost:8081 http://localhost:8080 ws://localhost:3000;")
                         )
                 )
                 .authenticationProvider(authenticationProvider)

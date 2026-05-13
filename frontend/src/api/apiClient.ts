@@ -3,17 +3,28 @@
  */
 
 // Use VITE_API_URL when provided.
-// Default to backend port 8081 (docker mapping in this project).
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
-
-const FALLBACK_BASE_URL = "http://localhost:8080";
+// Otherwise, try host-aware candidates first to avoid localhost-only failures.
+const BASE_URL = import.meta.env.VITE_API_URL || "";
 
 const getApiBaseCandidates = () => {
-  const candidates = [BASE_URL];
-  if (!candidates.includes(FALLBACK_BASE_URL)) {
-    candidates.push(FALLBACK_BASE_URL);
+  const candidates: string[] = [];
+
+  if (BASE_URL) {
+    candidates.push(BASE_URL);
   }
-  return candidates;
+
+  if (typeof window !== "undefined") {
+    const { protocol, hostname } = window.location;
+    candidates.push(`${protocol}//${hostname}:8081`);
+    candidates.push(`${protocol}//${hostname}:8080`);
+  }
+
+  // Keep localhost fallbacks for local development.
+  candidates.push("http://localhost:8081");
+  candidates.push("http://localhost:8080");
+
+  // De-duplicate while preserving order.
+  return [...new Set(candidates)];
 };
 
 export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {

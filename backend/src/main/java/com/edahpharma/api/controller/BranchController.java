@@ -4,7 +4,9 @@ import com.edahpharma.api.entity.User;
 import com.edahpharma.api.model.Branch;
 import com.edahpharma.api.model.BranchWithManager;
 import com.edahpharma.api.repository.BranchRepository;
+import com.edahpharma.api.repository.ChainRepository;
 import com.edahpharma.api.repository.UserRepository;
+import com.edahpharma.api.entity.enums.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,7 @@ public class BranchController {
 
     private final BranchRepository branchRepository;
     private final UserRepository userRepository;
+    private final ChainRepository chainRepository;
 
     // ──────────────────────────────────────────
     //  Helpers
@@ -29,6 +32,23 @@ public class BranchController {
         String phone = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByPhone(phone)
                 .orElseThrow(() -> new IllegalArgumentException("Authenticated user not found."));
+    }
+
+    private User ensureChainForCurrentUser(User user) {
+        if (user == null || user.getRole() != Role.CHAIN_ADMIN) {
+            return user;
+        }
+        if (user.getBranchChainId() != null && !user.getBranchChainId().isBlank()) {
+            return user;
+        }
+
+        String chainId = java.util.UUID.randomUUID().toString();
+        String chainName = (user.getFullName() != null && !user.getFullName().isBlank())
+                ? user.getFullName().trim() + " Chain"
+                : "New Chain";
+        chainRepository.createChain(chainId, chainName, user.getId());
+        user.setBranchChainId(chainId);
+        return userRepository.save(user);
     }
 
     // ──────────────────────────────────────────
@@ -81,18 +101,19 @@ public class BranchController {
     /** List all pharmacies for the current user's chain. */
     @GetMapping("/api/v1/branches")
     public ResponseEntity<List<BranchWithManager>> listChainBranches() {
-        User user = getAuthenticatedUser();
+        User user = ensureChainForCurrentUser(getAuthenticatedUser());
         String chainId = user.getBranchChainId();
         if (chainId == null) {
             return ResponseEntity.ok(List.of());
         }
+        branchRepository.assignNullChainBranchesToUserChain(user.getId(), chainId);
         return ResponseEntity.ok(branchRepository.findByChainIdWithManager(chainId));
     }
 
     /** Create a new pharmacy branch. */
     @PostMapping("/api/v1/branches")
     public ResponseEntity<BranchWithManager> createBranch(@RequestBody Map<String, Object> body) {
-        User user = getAuthenticatedUser();
+        User user = ensureChainForCurrentUser(getAuthenticatedUser());
 
         Branch branch = new Branch();
         branch.setBranchName((String) body.get("branchName"));
