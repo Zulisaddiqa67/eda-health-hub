@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import apiFetch from "@/api/apiClient";
 import { useAuth } from "@/context/AuthContext";
+import MapPickerModal from "@/components/BranchDashboard/MapPickerModal";
 
 interface Branch {
   branchId: string;
@@ -32,6 +33,8 @@ interface Branch {
   city: string;
   status: string;
   documentApproval: string;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 interface BranchWithManager {
@@ -74,6 +77,7 @@ const Pharmacies = () => {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<BranchWithManager | null>(null);
+  const [mapTarget, setMapTarget] = useState<BranchWithManager | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const fetchPharmacies = async () => {
@@ -137,6 +141,25 @@ const Pharmacies = () => {
       fetchPharmacies();
     } catch {
       setError("Failed to delete pharmacy.");
+    }
+  };
+
+  const handleSaveLocation = async (lat: number, lng: number) => {
+    if (!mapTarget) return;
+    try {
+      await apiFetch(`/api/v1/branches/${mapTarget.branch.branchId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ latitude: lat, longitude: lng }),
+      });
+      setSuccessMsg("Location saved.");
+      setMapTarget(null);
+      fetchPharmacies();
+    } catch {
+      setError("Failed to save location.");
     }
   };
 
@@ -264,11 +287,12 @@ const Pharmacies = () => {
                     <p className="text-foreground">
                       {[bm.branch.address, bm.branch.city].filter(Boolean).join(", ") || "—"}
                     </p>
-                    {bm.branch.city && (
-                      <button className="text-xs text-[#1a6b4a] underline underline-offset-2 hover:text-[#155a3e]">
-                        View map
-                      </button>
-                    )}
+                    <button
+                      className="text-xs text-[#1a6b4a] underline underline-offset-2 hover:text-[#155a3e] mt-0.5"
+                      onClick={() => setMapTarget(bm)}
+                    >
+                      {bm.branch.latitude ? "View map" : "Pick on map"}
+                    </button>
                   </td>
                   <td className="px-5 py-4 text-foreground">—</td>
                   <td className="px-5 py-4 text-foreground">—</td>
@@ -359,6 +383,17 @@ const Pharmacies = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Map picker modal */}
+      <MapPickerModal
+        open={Boolean(mapTarget)}
+        onClose={() => setMapTarget(null)}
+        onConfirm={handleSaveLocation}
+        initialLat={mapTarget?.branch.latitude ?? null}
+        initialLng={mapTarget?.branch.longitude ?? null}
+        readOnly={false}
+        title={mapTarget?.branch.branchName ?? "Pick Location"}
+      />
     </div>
   );
 };

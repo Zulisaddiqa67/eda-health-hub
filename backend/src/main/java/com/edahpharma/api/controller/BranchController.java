@@ -120,11 +120,22 @@ public class BranchController {
         branch.setLicenseNumber((String) body.get("licenseNumber"));
         branch.setAddress((String) body.get("address"));
         branch.setCity((String) body.get("city"));
+        branch.setProvince((String) body.get("province"));
+        branch.setCountry((String) body.get("country"));
         branch.setPhone((String) body.get("phone"));
         branch.setEmail((String) body.get("email"));
+        if (body.containsKey("is24Hours")) {
+            branch.setIs24Hours(Boolean.parseBoolean(String.valueOf(body.get("is24Hours"))));
+        }
         branch.setStatus(body.getOrDefault("status", "active").toString());
         branch.setBranchChainId(user.getBranchChainId());
         branch.setCreatedBy(user.getId());
+        if (body.get("latitude") != null) {
+            branch.setLatitude(new java.math.BigDecimal(body.get("latitude").toString()));
+        }
+        if (body.get("longitude") != null) {
+            branch.setLongitude(new java.math.BigDecimal(body.get("longitude").toString()));
+        }
 
         Branch saved = branchRepository.save(branch);
 
@@ -169,9 +180,20 @@ public class BranchController {
         if (body.containsKey("licenseNumber")) branch.setLicenseNumber((String) body.get("licenseNumber"));
         if (body.containsKey("address")) branch.setAddress((String) body.get("address"));
         if (body.containsKey("city")) branch.setCity((String) body.get("city"));
+        if (body.containsKey("province")) branch.setProvince((String) body.get("province"));
+        if (body.containsKey("country")) branch.setCountry((String) body.get("country"));
         if (body.containsKey("phone")) branch.setPhone((String) body.get("phone"));
         if (body.containsKey("email")) branch.setEmail((String) body.get("email"));
+        if (body.containsKey("is24Hours")) {
+            branch.setIs24Hours(Boolean.parseBoolean(String.valueOf(body.get("is24Hours"))));
+        }
         if (body.containsKey("status")) branch.setStatus((String) body.get("status"));
+        if (body.get("latitude") != null) {
+            branch.setLatitude(new java.math.BigDecimal(body.get("latitude").toString()));
+        }
+        if (body.get("longitude") != null) {
+            branch.setLongitude(new java.math.BigDecimal(body.get("longitude").toString()));
+        }
 
         branchRepository.save(branch);
 
