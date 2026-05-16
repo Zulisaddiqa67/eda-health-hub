@@ -46,7 +46,7 @@ const Overview = () => {
               Download Report
             </Button>
             <Button 
-              onClick={() => navigate('/branch-dashboard/inventory')}
+              onClick={() => navigate('/branch-dashboard/inventory/new?type=PRODUCT')}
               className="h-11 px-6 rounded-xl text-xs font-bold bg-primary text-primary-foreground shadow-card hover:shadow-lg transition-all flex items-center gap-2 flex-1 sm:flex-none"
             >
               <Plus size={16} /> New Product

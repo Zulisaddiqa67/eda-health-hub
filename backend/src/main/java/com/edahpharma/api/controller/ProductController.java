@@ -2,6 +2,7 @@ package com.edahpharma.api.controller;
 
 import com.edahpharma.api.dto.product.ProductRequest;
 import com.edahpharma.api.dto.product.ProductResponse;
+import com.edahpharma.api.dto.product.ProductBranchStockRequest;
 import com.edahpharma.api.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -22,9 +23,46 @@ public class ProductController {
         return ResponseEntity.ok(productService.getAllProducts());
     }
 
+    @GetMapping("/search")
+    public ResponseEntity<List<ProductResponse>> searchProducts(
+            @RequestParam("q") String query,
+            @RequestParam(value = "limit", defaultValue = "10") int limit
+    ) {
+        return ResponseEntity.ok(productService.searchProducts(query, limit));
+    }
+
+    @GetMapping("/searchproduct")
+    public ResponseEntity<List<ProductResponse>> searchProductsAlias(
+            @RequestParam("q") String query,
+            @RequestParam(value = "limit", defaultValue = "10") int limit
+    ) {
+        return ResponseEntity.ok(productService.searchProducts(query, limit));
+    }
+
+    @GetMapping("/fetch")
+    public ResponseEntity<List<ProductResponse>> fetchProducts(
+            @RequestParam(value = "q", required = false) String query,
+            @RequestParam(value = "limit", defaultValue = "20") int limit
+    ) {
+        return ResponseEntity.ok(productService.fetchProducts(query, limit));
+    }
+
+    @GetMapping("/fetchproduct")
+    public ResponseEntity<List<ProductResponse>> fetchProductsAlias(
+            @RequestParam(value = "q", required = false) String query,
+            @RequestParam(value = "limit", defaultValue = "20") int limit
+    ) {
+        return ResponseEntity.ok(productService.fetchProducts(query, limit));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> getProductById(@PathVariable String id) {
         return ResponseEntity.ok(productService.getProductById(id));
+    }
+
+    @GetMapping("/{id}/branch-pricing")
+    public ResponseEntity<List<ProductBranchStockRequest>> getBranchPricing(@PathVariable String id) {
+        return ResponseEntity.ok(productService.getBranchPricingByItemId(id));
     }
 
     @PostMapping

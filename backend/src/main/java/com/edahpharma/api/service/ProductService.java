@@ -1,15 +1,23 @@
 package com.edahpharma.api.service;
 
+import com.edahpharma.api.dto.product.ProductBranchStockRequest;
 import com.edahpharma.api.dto.product.ProductRequest;
 import com.edahpharma.api.dto.product.ProductResponse;
+import com.edahpharma.api.dto.product.ProductVariantRequest;
 import com.edahpharma.api.exception.ResourceNotFoundException;
+import com.edahpharma.api.model.BranchStockPrice;
 import com.edahpharma.api.model.Product;
+import com.edahpharma.api.repository.BranchStockPriceRepository;
 import com.edahpharma.api.repository.ProductRepository;
+import com.edahpharma.api.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -17,6 +25,8 @@ import java.util.stream.Collectors;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final BranchStockPriceRepository branchStockPriceRepository;
+    private final UserRepository userRepository;
 
     public List<ProductResponse> getAllProducts() {
         return productRepository.findAll().stream()
@@ -30,48 +40,52 @@ public class ProductService {
         return mapToResponse(product);
     }
 
+    public List<ProductResponse> searchProducts(String query, int limit) {
+        int safeLimit = Math.max(1, Math.min(limit, 50));
+        return productRepository.searchByKeyword(query, safeLimit).stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    public List<ProductResponse> fetchProducts(String query, int limit) {
+        int safeLimit = Math.max(1, Math.min(limit, 100));
+        if (query == null || query.trim().isEmpty()) {
+            return productRepository.findAll().stream()
+                    .limit(safeLimit)
+                    .map(this::mapToResponse)
+                    .collect(Collectors.toList());
+        }
+        return searchProducts(query, safeLimit);
+    }
+
+    public List<ProductBranchStockRequest> getBranchPricingByItemId(String itemId) {
+        if (itemId == null || itemId.isBlank()) {
+            return List.of();
+        }
+        return branchStockPriceRepository.findByItemId(itemId, "PRODUCT").stream()
+                .map(row -> ProductBranchStockRequest.builder()
+                        .branchId(row.getBranchId())
+                        .stocks(row.getStocks())
+                        .price(row.getPrice())
+                        .build())
+                .collect(Collectors.toList());
+    }
+
     public ProductResponse createProduct(ProductRequest request) {
-        String createdBy = SecurityContextHolder.getContext().getAuthentication().getName();
-        Product product = Product.builder()
-                .productName(request.getProductName())
-                .productType(request.getProductType() != null ? request.getProductType() : "WELLNESS")
-                .categoryId(request.getCategoryId())
-                .brandName(request.getBrandName())
-                .manufacturer(request.getManufacturer())
-                .description(request.getDescription())
-                .imageUrl(request.getImageUrl())
-                .price(request.getPrice())
-                .discountPrice(request.getDiscountPrice())
-                .stockQuantity(request.getStockQuantity() != null ? request.getStockQuantity() : 0)
-                .barcode(request.getBarcode())
-                .isPrescriptionRequired(request.getIsPrescriptionRequired() != null ? request.getIsPrescriptionRequired() : false)
-                .status(request.getStatus() != null ? request.getStatus() : "ACTIVE")
-                .createdBy(createdBy)
-                .build();
-        Product saved = productRepository.save(product);
-        return mapToResponse(saved);
+        String createdBy = getAuthenticatedUserId();
+        Product saved = upsertProduct(null, request, createdBy);
+        Product hydrated = productRepository.findById(saved.getProductId()).orElse(saved);
+        return mapToResponse(hydrated);
     }
 
     public ProductResponse updateProduct(String id, ProductRequest request) {
-        Product product = productRepository.findById(id)
+        Product existing = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
 
-        product.setProductName(request.getProductName());
-        product.setProductType(request.getProductType());
-        product.setCategoryId(request.getCategoryId());
-        product.setBrandName(request.getBrandName());
-        product.setManufacturer(request.getManufacturer());
-        product.setDescription(request.getDescription());
-        product.setImageUrl(request.getImageUrl());
-        product.setPrice(request.getPrice());
-        product.setDiscountPrice(request.getDiscountPrice());
-        product.setStockQuantity(request.getStockQuantity());
-        product.setBarcode(request.getBarcode());
-        product.setIsPrescriptionRequired(request.getIsPrescriptionRequired());
-        if (request.getStatus() != null) product.setStatus(request.getStatus());
-
-        Product saved = productRepository.save(product);
-        return mapToResponse(saved);
+        String actor = getAuthenticatedUserId();
+        Product saved = upsertProduct(existing, request, actor);
+        Product hydrated = productRepository.findById(saved.getProductId()).orElse(saved);
+        return mapToResponse(hydrated);
     }
 
     public void deleteProduct(String id) {
@@ -81,25 +95,220 @@ public class ProductService {
         productRepository.deleteById(id);
     }
 
+    private String getAuthenticatedUserId() {
+        String principal = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByPhone(principal)
+                .map(u -> u.getId())
+                .orElse(principal);
+    }
+
+    private Product upsertProduct(Product existing, ProductRequest request, String actorUserId) {
+        Product product = existing != null ? existing : Product.builder().build();
+
+        if (request.getProductId() != null && !request.getProductId().isBlank() && (product.getProductId() == null || product.getProductId().isBlank())) {
+            product.setProductId(request.getProductId().trim());
+        }
+
+        product.setProductName(defaultIfBlank(request.getProductName(), product.getProductName()));
+        product.setProductSku(defaultIfBlank(request.getProductSku(), product.getProductSku()));
+        product.setProductType(defaultIfBlank(request.getProductType(), product.getProductType() != null ? product.getProductType() : "WELLNESS"));
+        product.setCategoryId(blankToNull(request.getCategoryId()));
+        product.setBrandName(blankToNull(request.getBrandName()));
+        product.setManufacturer(blankToNull(request.getManufacturer()));
+        product.setActiveSalt(blankToNull(request.getActiveSalt()));
+        product.setSaltStrength(blankToNull(request.getSaltStrength()));
+        product.setDosageForm(blankToNull(request.getDosageForm()));
+        product.setPackSize(blankToNull(request.getPackSize()));
+        product.setDescription(blankToNull(request.getDescription()));
+        product.setImageUrl(blankToNull(request.getImageUrl()));
+        product.setFileId(blankToNull(request.getFileId()));
+        product.setIsPrescriptionRequired(request.getIsPrescriptionRequired() != null
+                ? request.getIsPrescriptionRequired()
+                : (product.getIsPrescriptionRequired() != null ? product.getIsPrescriptionRequired() : Boolean.FALSE));
+        product.setStatus(defaultIfBlank(request.getStatus(), product.getStatus() != null ? product.getStatus() : "ACTIVE"));
+        if (product.getCreatedBy() == null || product.getCreatedBy().isBlank()) {
+            product.setCreatedBy(actorUserId);
+        }
+
+        Product saved = productRepository.save(product);
+
+        if (saved.getFileId() != null && !saved.getFileId().isBlank()) {
+            productRepository.saveProductImage(saved.getProductId(), saved.getFileId());
+        }
+
+        persistBranchPricing(saved.getProductId(), request.getBranchPricing(), request.getPrice(), request.getStockQuantity(), actorUserId);
+
+        if (request.getParentProductId() != null && !request.getParentProductId().isBlank()) {
+            productRepository.unlinkVariantByVariantId(saved.getProductId());
+            productRepository.linkVariant(request.getParentProductId(), saved.getProductId());
+        }
+
+        if (request.getVariants() != null && !request.getVariants().isEmpty()) {
+            for (ProductVariantRequest variantRequest : request.getVariants()) {
+                Product variantExisting = null;
+                if (variantRequest.getProductId() != null && !variantRequest.getProductId().isBlank()) {
+                    variantExisting = productRepository.findById(variantRequest.getProductId()).orElse(null);
+                }
+
+                ProductRequest childReq = ProductRequest.builder()
+                        .productId(variantRequest.getProductId())
+                        .productName(defaultIfBlank(variantRequest.getProductName(), saved.getProductName()))
+                        .productSku(defaultIfBlank(variantRequest.getProductSku(), saved.getProductSku()))
+                        .productType(defaultIfBlank(variantRequest.getProductType(), saved.getProductType()))
+                        .categoryId(defaultIfBlank(variantRequest.getCategoryId(), saved.getCategoryId()))
+                        .brandName(defaultIfBlank(variantRequest.getBrandName(), saved.getBrandName()))
+                        .manufacturer(defaultIfBlank(variantRequest.getManufacturer(), saved.getManufacturer()))
+                        .activeSalt(defaultIfBlank(variantRequest.getActiveSalt(), saved.getActiveSalt()))
+                        .saltStrength(defaultIfBlank(variantRequest.getSaltStrength(), saved.getSaltStrength()))
+                        .dosageForm(defaultIfBlank(variantRequest.getDosageForm(), saved.getDosageForm()))
+                        .packSize(defaultIfBlank(variantRequest.getPackSize(), saved.getPackSize()))
+                        .description(defaultIfBlank(variantRequest.getDescription(), saved.getDescription()))
+                        .imageUrl(defaultIfBlank(variantRequest.getImageUrl(), saved.getImageUrl()))
+                        .fileId(defaultIfBlank(variantRequest.getFileId(), saved.getFileId()))
+                        .isPrescriptionRequired(variantRequest.getIsPrescriptionRequired() != null
+                                ? variantRequest.getIsPrescriptionRequired()
+                                : saved.getIsPrescriptionRequired())
+                        .status(defaultIfBlank(variantRequest.getStatus(), saved.getStatus()))
+                        .parentProductId(saved.getProductId())
+                        .branchPricing(variantRequest.getBranchPricing())
+                        .build();
+
+                Product variantSaved = upsertProduct(variantExisting, childReq, actorUserId);
+                productRepository.linkVariant(saved.getProductId(), variantSaved.getProductId());
+            }
+        }
+
+        return saved;
+    }
+
+    private void persistBranchPricing(
+            String itemId,
+            List<ProductBranchStockRequest> pricing,
+            BigDecimal fallbackPrice,
+            Integer fallbackStocks,
+            String actorUserId
+    ) {
+        if (pricing != null && !pricing.isEmpty()) {
+            for (ProductBranchStockRequest p : pricing) {
+                if (p == null || p.getBranchId() == null || p.getBranchId().isBlank()) {
+                    continue;
+                }
+                BranchStockPrice row = BranchStockPrice.builder()
+                        .branchId(p.getBranchId())
+                        .itemId(itemId)
+                        .itemType("PRODUCT")
+                        .stocks(p.getStocks() != null ? p.getStocks() : 0)
+                        .price(p.getPrice() != null ? p.getPrice() : BigDecimal.ZERO)
+                        .createdBy(actorUserId)
+                        .build();
+                branchStockPriceRepository.save(row);
+            }
+            return;
+        }
+
+        String primaryBranchId = userRepository.findPrimaryBranchIdByUserId(actorUserId).orElse(null);
+        if (primaryBranchId == null) {
+            return;
+        }
+        if (fallbackPrice == null && fallbackStocks == null) {
+            return;
+        }
+
+        BranchStockPrice row = BranchStockPrice.builder()
+                .branchId(primaryBranchId)
+                .itemId(itemId)
+                .itemType("PRODUCT")
+                .stocks(fallbackStocks != null ? fallbackStocks : 0)
+                .price(fallbackPrice != null ? fallbackPrice : BigDecimal.ZERO)
+                .createdBy(actorUserId)
+                .build();
+        branchStockPriceRepository.save(row);
+    }
+
     private ProductResponse mapToResponse(Product product) {
+        String parentProductId = productRepository.findParentProductId(product.getProductId()).orElse(null);
+        String parentProductName = null;
+        if (parentProductId != null) {
+            parentProductName = productRepository.findById(parentProductId)
+                    .map(Product::getProductName)
+                    .orElse(null);
+        }
+
+        List<String> imageUrls = new ArrayList<>(productRepository.findImageUrls(product.getProductId()));
+        if (product.getFileId() != null && !product.getFileId().isBlank()) {
+            productRepository.resolveImageUrlByFileId(product.getFileId()).ifPresent(url -> {
+                if (!imageUrls.contains(url)) {
+                    imageUrls.add(0, url);
+                }
+            });
+        }
+
+        String resolvedImage = product.getImageUrl();
+        if ((resolvedImage == null || resolvedImage.isBlank()) && !imageUrls.isEmpty()) {
+            resolvedImage = imageUrls.get(0);
+        }
+
+        List<ProductResponse.VariantSummary> variants = productRepository.findVariantIdsByParentProductId(product.getProductId())
+                .stream()
+                .map(productRepository::findById)
+                .flatMap(Optional::stream)
+                .map(v -> ProductResponse.VariantSummary.builder()
+                        .productVariantId(v.getProductId())
+                        .productName(v.getProductName())
+                        .productSku(v.getProductSku())
+                        .saltStrength(v.getSaltStrength())
+                        .stockQuantity(v.getStockQuantity())
+                        .minPrice(v.getMinPrice())
+                        .maxPrice(v.getMaxPrice())
+                        .imageUrl(v.getImageUrl())
+                        .status(v.getStatus())
+                        .build())
+                .collect(Collectors.toList());
+
         return ProductResponse.builder()
                 .productId(product.getProductId())
                 .productName(product.getProductName())
+                .productSku(product.getProductSku())
                 .productType(product.getProductType())
                 .categoryId(product.getCategoryId())
+                .categoryName(product.getCategoryName())
                 .brandName(product.getBrandName())
                 .manufacturer(product.getManufacturer())
+                .activeSalt(product.getActiveSalt())
+                .saltStrength(product.getSaltStrength())
+                .dosageForm(product.getDosageForm())
+                .packSize(product.getPackSize())
                 .description(product.getDescription())
+                .fileId(product.getFileId())
                 .price(product.getPrice())
+                .minPrice(product.getMinPrice())
+                .maxPrice(product.getMaxPrice())
                 .discountPrice(product.getDiscountPrice())
                 .stockQuantity(product.getStockQuantity())
-                .imageUrl(product.getImageUrl())
-                .barcode(product.getBarcode())
+                .imageUrl(resolvedImage)
+                .imageUrls(imageUrls)
+                .barcode(product.getProductSku())
                 .isPrescriptionRequired(product.getIsPrescriptionRequired())
                 .status(product.getStatus())
+                .isVariant(parentProductId != null)
+                .parentProductId(parentProductId)
+                .parentProductName(parentProductName)
+                .variants(variants)
                 .createdBy(product.getCreatedBy())
                 .createdAt(product.getCreatedAt())
                 .updatedAt(product.getUpdatedAt())
                 .build();
+    }
+
+    private String blankToNull(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return null;
+        }
+        return value.trim();
+    }
+
+    private String defaultIfBlank(String value, String fallback) {
+        String cleaned = blankToNull(value);
+        return cleaned != null ? cleaned : fallback;
     }
 }

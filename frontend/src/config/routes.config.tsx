@@ -1,4 +1,5 @@
 import React from "react";
+import { Navigate } from "react-router-dom";
 import { 
   Home, Building2, Package, Stethoscope, User, 
   LayoutDashboard, ClipboardList, TrendingUp, Settings, HelpCircle,
@@ -36,7 +37,6 @@ import BranchOrderDetail from "../pages/BranchDashboard/OrderDetailView";
 import BranchInventory from "../pages/BranchDashboard/Inventory";
 import BranchMedicineView from "../pages/BranchDashboard/MedicineProductFullView";
 import BranchCategoryView from "../pages/BranchDashboard/CategoryManagement";
-import AddInventorySelection from "../pages/BranchDashboard/AddInventorySelection";
 import BranchReports from "../pages/BranchDashboard/Reports";
 import BranchSettings from "../pages/BranchDashboard/Settings";
 import BranchLogin from "../pages/BranchDashboard/Login";
@@ -193,7 +193,7 @@ export const APP_ROUTES: AppRoute[] = [
         sidebar: { label: "Products", icon: Package, dashboardRole: "branch", group: "main", order: 2 }
       },
       { path: "inventory/categories", element: <BranchCategoryView /> },
-      { path: "inventory/add", element: <AddInventorySelection /> },
+      { path: "inventory/add", element: <Navigate to="/branch-dashboard/inventory/new?type=PRODUCT" replace /> },
       { path: "inventory/new", element: <BranchMedicineView /> },
       { path: "inventory/:id", element: <BranchMedicineView /> },
       { 

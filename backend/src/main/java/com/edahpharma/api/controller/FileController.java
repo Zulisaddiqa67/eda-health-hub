@@ -9,6 +9,7 @@ import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -29,12 +30,22 @@ public class FileController {
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "isPublic", defaultValue = "false") boolean isPublic,
             Authentication authentication) throws IOException {
-        
-        String uploadedBy = authentication != null ? authentication.getName() : "anonymous";
-        FileRecord record = fileService.uploadFile(file, isPublic, uploadedBy);
-        
-        String url = isPublic ? "/api/files/public/" + record.getFileName() : "/api/files/private/" + record.getFileId();
-        return ResponseEntity.ok(new FileUploadResponse(record.getFileId(), url, record.getOriginalName()));
+
+        try {
+            String uploadedBy = authentication != null ? authentication.getName() : "anonymous";
+            FileRecord record = fileService.uploadFile(file, isPublic, uploadedBy);
+
+            String url = isPublic ? "/api/files/public/" + record.getFileName() : "/api/files/private/" + record.getFileId();
+            return ResponseEntity.ok(new FileUploadResponse(record.getFileId(), url, record.getOriginalName()));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                    new FileUploadResponse(null, null, ex.getMessage())
+            );
+        } catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+                    new FileUploadResponse(null, null, "File upload failed. Please try again.")
+            );
+        }
     }
 
     @org.springframework.beans.factory.annotation.Value("${file.upload-dir:uploads}")

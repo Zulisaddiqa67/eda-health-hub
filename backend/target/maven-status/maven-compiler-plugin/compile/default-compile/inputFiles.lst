@@ -28,8 +28,10 @@
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/otp/SendOtpRequest.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/otp/SendOtpResponse.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/otp/VerifyOtpRequest.java
+/home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/product/ProductBranchStockRequest.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/product/ProductRequest.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/product/ProductResponse.java
+/home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/product/ProductVariantRequest.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/stock/StockUpdateRequest.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/user/CreateManagerRequest.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/user/UpdateManagerRequest.java
@@ -71,10 +73,13 @@
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/repository/UserRepository.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/security/ApplicationConfig.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/security/AuthenticationService.java
+/home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/security/JacksonXssConfig.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/security/JwtAuthenticationFilter.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/security/JwtService.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/security/RateLimitFilter.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/security/SecurityConfig.java
+/home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/security/XssFilter.java
+/home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/security/XssRequestWrapper.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/service/BranchStockService.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/service/FileService.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/service/InventoryService.java

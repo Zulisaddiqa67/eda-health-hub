@@ -15,19 +15,34 @@ import java.time.LocalDateTime;
 public class Product {
     private String productId;
     private String productName;
+    private String productSku;
     private String productType; // MEDICINE, DEVICE, SUPPLY, WELLNESS
-    private String categoryId;  // UUID - references categories.category_id
+    private String categoryId;
+    private String categoryName;
     private String brandName;
     private String manufacturer;
+    private String activeSalt;
+    private String saltStrength;
+    private String dosageForm;
+    private String packSize;
     private String description;
-    private BigDecimal price;
-    private BigDecimal discountPrice;
-    private Integer stockQuantity;
     private String imageUrl;
+    private String fileId;
     private String barcode;
+    private BigDecimal discountPrice;
     private Boolean isPrescriptionRequired;
     private String status; // ACTIVE, INACTIVE, OUT_OF_STOCK
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private String createdBy;
+
+    // Derived from branches_stock_price (item_type = PRODUCT)
+    private BigDecimal price;
+    private BigDecimal minPrice;
+    private BigDecimal maxPrice;
+    private Integer stockQuantity;
+
+    // Variant metadata
+    private String parentProductId;
+    private String parentProductName;
 }

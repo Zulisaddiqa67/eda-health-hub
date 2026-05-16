@@ -1,6 +1,7 @@
 package com.edahpharma.api.repository;
 
 import com.edahpharma.api.model.BranchStockPrice;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -15,10 +16,14 @@ public class BranchStockPriceRepository {
 
     private final JdbcTemplate jdbcTemplate;
 
+    private boolean hasItemIdColumn;
+    private boolean hasItemTypeColumn;
+    private boolean hasMedicineIdColumn;
+
     private final RowMapper<BranchStockPrice> rowMapper = (rs, rowNum) -> BranchStockPrice.builder()
             .branchId(rs.getString("branch_id"))
-            .itemId(rs.getString("item_id"))
-            .itemType(rs.getString("item_type"))
+            .itemId(rs.getString(hasItemIdColumn ? "item_id" : "medicine_id"))
+            .itemType(hasItemTypeColumn ? rs.getString("item_type") : "MEDICINE")
             .stocks(rs.getInt("stocks"))
             .price(rs.getBigDecimal("price"))
             .createdBy(rs.getString("created_by"))
@@ -26,41 +31,104 @@ public class BranchStockPriceRepository {
             .updatedAt(rs.getTimestamp("updated_at") != null ? rs.getTimestamp("updated_at").toLocalDateTime() : null)
             .build();
 
+    @PostConstruct
+    public void ensureCompatibleSchema() {
+        hasItemIdColumn = hasColumn("item_id");
+        hasItemTypeColumn = hasColumn("item_type");
+        hasMedicineIdColumn = hasColumn("medicine_id");
+
+        // Legacy schema uses medicine_id only. Add new columns and backfill for product support.
+        if (!hasItemIdColumn) {
+            jdbcTemplate.execute("ALTER TABLE branches_stock_price ADD COLUMN item_id VARCHAR(36) NULL");
+            hasItemIdColumn = true;
+            if (hasMedicineIdColumn) {
+                jdbcTemplate.execute("UPDATE branches_stock_price SET item_id = medicine_id WHERE item_id IS NULL");
+            }
+        }
+
+        if (!hasItemTypeColumn) {
+            jdbcTemplate.execute("ALTER TABLE branches_stock_price ADD COLUMN item_type VARCHAR(20) NULL DEFAULT 'MEDICINE'");
+            hasItemTypeColumn = true;
+            jdbcTemplate.execute("UPDATE branches_stock_price SET item_type = 'MEDICINE' WHERE item_type IS NULL OR item_type = ''");
+        }
+    }
+
+    private boolean hasColumn(String columnName) {
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'branches_stock_price' AND COLUMN_NAME = ?",
+                Integer.class,
+                columnName
+        );
+        return count != null && count > 0;
+    }
+
     public List<BranchStockPrice> findByBranchId(String branchId) {
         String sql = "SELECT * FROM branches_stock_price WHERE branch_id = ?";
         return jdbcTemplate.query(sql, rowMapper, branchId);
     }
 
     public List<BranchStockPrice> findByItemId(String itemId, String itemType) {
-        String sql = "SELECT * FROM branches_stock_price WHERE item_id = ? AND item_type = ?";
-        return jdbcTemplate.query(sql, rowMapper, itemId, itemType);
+        if (hasItemTypeColumn) {
+            String sql = "SELECT * FROM branches_stock_price WHERE item_id = ? AND item_type = ?";
+            return jdbcTemplate.query(sql, rowMapper, itemId, itemType);
+        }
+        String sql = "SELECT * FROM branches_stock_price WHERE medicine_id = ?";
+        return jdbcTemplate.query(sql, rowMapper, itemId);
     }
 
     public Optional<BranchStockPrice> findByBranchAndItem(String branchId, String itemId, String itemType) {
-        String sql = "SELECT * FROM branches_stock_price WHERE branch_id = ? AND item_id = ? AND item_type = ?";
-        List<BranchStockPrice> list = jdbcTemplate.query(sql, rowMapper, branchId, itemId, itemType);
+        List<BranchStockPrice> list;
+        if (hasItemTypeColumn) {
+            String sql = "SELECT * FROM branches_stock_price WHERE branch_id = ? AND item_id = ? AND item_type = ?";
+            list = jdbcTemplate.query(sql, rowMapper, branchId, itemId, itemType);
+        } else {
+            String sql = "SELECT * FROM branches_stock_price WHERE branch_id = ? AND medicine_id = ?";
+            list = jdbcTemplate.query(sql, rowMapper, branchId, itemId);
+        }
         return list.stream().findFirst();
     }
 
     public void save(BranchStockPrice stock) {
-        String checkSql = "SELECT COUNT(*) FROM branches_stock_price WHERE branch_id = ? AND item_id = ? AND item_type = ?";
-        Integer count = jdbcTemplate.queryForObject(checkSql, Integer.class, 
-            stock.getBranchId(), stock.getItemId(), stock.getItemType());
+        if (hasItemTypeColumn) {
+            String checkSql = "SELECT COUNT(*) FROM branches_stock_price WHERE branch_id = ? AND item_id = ? AND item_type = ?";
+            Integer count = jdbcTemplate.queryForObject(checkSql, Integer.class,
+                stock.getBranchId(), stock.getItemId(), stock.getItemType());
+
+            if (count != null && count > 0) {
+            String sql = "UPDATE branches_stock_price SET stocks = ?, price = ?, updated_at = CURRENT_TIMESTAMP WHERE branch_id = ? AND item_id = ? AND item_type = ?";
+            jdbcTemplate.update(sql, stock.getStocks(), stock.getPrice(),
+                stock.getBranchId(), stock.getItemId(), stock.getItemType());
+            } else {
+            String sql = "INSERT INTO branches_stock_price (branch_id, item_id, item_type, stocks, price, created_by) VALUES (?, ?, ?, ?, ?, ?)";
+            jdbcTemplate.update(sql, stock.getBranchId(), stock.getItemId(), stock.getItemType(),
+                stock.getStocks(), stock.getPrice(), stock.getCreatedBy());
+            }
+            return;
+        }
+
+        // Legacy fallback path
+        String checkSql = "SELECT COUNT(*) FROM branches_stock_price WHERE branch_id = ? AND medicine_id = ?";
+        Integer count = jdbcTemplate.queryForObject(checkSql, Integer.class,
+                stock.getBranchId(), stock.getItemId());
 
         if (count != null && count > 0) {
-            String sql = "UPDATE branches_stock_price SET stocks = ?, price = ?, updated_at = CURRENT_TIMESTAMP WHERE branch_id = ? AND item_id = ? AND item_type = ?";
-            jdbcTemplate.update(sql, stock.getStocks(), stock.getPrice(), 
-                stock.getBranchId(), stock.getItemId(), stock.getItemType());
+            String sql = "UPDATE branches_stock_price SET stocks = ?, price = ?, updated_at = CURRENT_TIMESTAMP WHERE branch_id = ? AND medicine_id = ?";
+            jdbcTemplate.update(sql, stock.getStocks(), stock.getPrice(), stock.getBranchId(), stock.getItemId());
         } else {
-            String sql = "INSERT INTO branches_stock_price (branch_id, item_id, item_type, stocks, price, created_by) VALUES (?, ?, ?, ?, ?, ?)";
-            jdbcTemplate.update(sql, stock.getBranchId(), stock.getItemId(), stock.getItemType(), 
-                stock.getStocks(), stock.getPrice(), stock.getCreatedBy());
+            String sql = "INSERT INTO branches_stock_price (branch_id, medicine_id, stocks, price, created_by) VALUES (?, ?, ?, ?, ?)";
+            jdbcTemplate.update(sql, stock.getBranchId(), stock.getItemId(), stock.getStocks(), stock.getPrice(), stock.getCreatedBy());
         }
     }
 
     public int countUsage(String itemId, String itemType) {
-        String sql = "SELECT COUNT(*) FROM branches_stock_price WHERE item_id = ? AND item_type = ?";
-        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, itemId, itemType);
+        Integer count;
+        if (hasItemTypeColumn) {
+            String sql = "SELECT COUNT(*) FROM branches_stock_price WHERE item_id = ? AND item_type = ?";
+            count = jdbcTemplate.queryForObject(sql, Integer.class, itemId, itemType);
+        } else {
+            String sql = "SELECT COUNT(*) FROM branches_stock_price WHERE medicine_id = ?";
+            count = jdbcTemplate.queryForObject(sql, Integer.class, itemId);
+        }
         return count != null ? count : 0;
     }
 }

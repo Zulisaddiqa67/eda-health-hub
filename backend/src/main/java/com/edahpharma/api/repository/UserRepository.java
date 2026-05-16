@@ -167,4 +167,10 @@ public class UserRepository {
         List<String> names = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("branch_name"), userId);
         return names.stream().findFirst();
     }
+
+    public Optional<String> findPrimaryBranchIdByUserId(String userId) {
+        String sql = "SELECT ub.branch_id FROM user_branches ub WHERE ub.user_id = ? ORDER BY ub.updated_at DESC LIMIT 1";
+        List<String> ids = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("branch_id"), userId);
+        return ids.stream().findFirst();
+    }
 }

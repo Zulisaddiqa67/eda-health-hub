@@ -15,6 +15,9 @@ type InventoryItem = {
   productId?: string;
   name?: string;
   productName?: string;
+  isVariant?: boolean;
+  parentProductId?: string;
+  productSku?: string;
   category?: string;
   categoryName?: string;
   categoryId?: string;
@@ -27,6 +30,7 @@ type InventoryItem = {
   prescriptionRequired?: boolean;
   status?: string | boolean;
   imageUrl?: string;
+  variantCount?: number;
   itemType: "MEDICINE" | "PRODUCT";
 };
 
@@ -57,9 +61,12 @@ const InventoryManager = () => {
       ]);
       const medicines = medRes.ok ? await medRes.json() : [];
       const products = prodRes.ok ? await prodRes.json() : [];
+      const parentProductsOnly = Array.isArray(products)
+        ? products.filter((p: any) => !p?.isVariant && !p?.parentProductId)
+        : [];
       const combined: InventoryItem[] = [
         ...medicines.map((m: any) => ({ ...m, itemType: "MEDICINE" as const })),
-        ...products.map((p: any) => ({ ...p, itemType: "PRODUCT" as const })),
+        ...parentProductsOnly.map((p: any) => ({ ...p, variantCount: Array.isArray(p.variants) ? p.variants.length : 0, itemType: "PRODUCT" as const })),
       ];
       setItems(combined);
     } catch {
@@ -84,7 +91,7 @@ const InventoryManager = () => {
   const displayName     = (item: InventoryItem) => item.name || item.productName || "—";
   const displayId       = (item: InventoryItem) => item.id || item.productId || "—";
   const displayRx       = (item: InventoryItem) => item.prescriptionRequired || item.isPrescriptionRequired;
-  const displaySku      = (item: InventoryItem) => item.sku || "—";
+  const displaySku      = (item: InventoryItem) => item.sku || (item as any).productSku || "—";
   const displayCategory = (item: InventoryItem) => item.categoryName || item.category || "—";
   const displayStock    = (item: InventoryItem) => item.stockQuantity ?? 0;
 
@@ -93,6 +100,25 @@ const InventoryManager = () => {
     if (item.status === "ACTIVE") return "active";
     if (item.status === "INACTIVE") return "inactive";
     return "draft";
+  };
+
+  const resolveImageUrl = (url?: string) => {
+    if (!url) return "";
+    const trimmed = url.trim();
+    if (!trimmed) return "";
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+
+    const baseFromEnv = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
+    if (baseFromEnv) {
+      return `${baseFromEnv}${trimmed.startsWith("/") ? trimmed : `/${trimmed}`}`;
+    }
+
+    if (typeof window !== "undefined") {
+      const prefix = `${window.location.protocol}//${window.location.hostname}:8081`;
+      return `${prefix}${trimmed.startsWith("/") ? trimmed : `/${trimmed}`}`;
+    }
+
+    return trimmed;
   };
 
   const displayPrice = (item: InventoryItem) => {
@@ -180,7 +206,7 @@ const InventoryManager = () => {
           <p className="text-sm text-muted-foreground mt-1">Manage pharmaceutical inventory across all locations</p>
         </div>
         <Button
-          onClick={() => navigate("add")}
+          onClick={() => navigate("/branch-dashboard/inventory/new?type=PRODUCT")}
           className="h-10 px-5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-semibold flex items-center gap-2 shrink-0"
         >
           <Plus size={16} /> Add Product
@@ -256,9 +282,9 @@ const InventoryManager = () => {
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-border rounded-xl overflow-hidden shadow-sm" ref={dropdownRef}>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+      <div className="bg-white border border-border rounded-xl shadow-sm" ref={dropdownRef}>
+        <div>
+          <table className="w-full table-fixed text-left text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/10">
                 <th className="px-5 py-3.5 font-semibold text-xs text-muted-foreground uppercase tracking-wide cursor-pointer select-none" onClick={() => handleSort("name")}>
@@ -306,19 +332,27 @@ const InventoryManager = () => {
                     <tr key={id + idx} className="hover:bg-muted/10 transition-colors">
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 border border-primary/10">
-                            <span className="text-primary text-[10px] font-bold">Rx</span>
-                          </div>
+                          {item.imageUrl ? (
+                            <img
+                              src={resolveImageUrl(item.imageUrl)}
+                              alt={displayName(item)}
+                              className="w-9 h-9 rounded-lg object-cover shrink-0 border border-border"
+                            />
+                          ) : (
+                            <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 border border-primary/10">
+                              <span className="text-primary text-[10px] font-bold">Rx</span>
+                            </div>
+                          )}
                           <div>
-                            <p className="font-semibold text-foreground leading-tight">{displayName(item)}</p>
+                            <p className="font-semibold text-foreground leading-tight truncate max-w-[220px]">{displayName(item)}</p>
                             {displayRx(item) && (
                               <p className="text-[11px] text-primary font-medium mt-0.5">Requires Prescription</p>
                             )}
                           </div>
                         </div>
                       </td>
-                      <td className="px-5 py-4 text-sm text-foreground">{displayCategory(item)}</td>
-                      <td className="px-5 py-4 text-xs text-muted-foreground font-mono">{displaySku(item)}</td>
+                      <td className="px-5 py-4 text-sm text-foreground truncate">{displayCategory(item)}</td>
+                      <td className="px-5 py-4 text-xs text-muted-foreground font-mono truncate">{displaySku(item)}</td>
                       <td className="px-5 py-4 text-sm font-medium text-foreground">{displayPrice(item)}</td>
                       <td className="px-5 py-4">
                         <span className={cn("text-sm font-semibold inline-flex items-center gap-1.5", isLow ? "text-orange-500" : "text-foreground")}>
@@ -328,7 +362,7 @@ const InventoryManager = () => {
                       <td className="px-5 py-4">
                         <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-xs font-bold">3</span>
                       </td>
-                      <td className="px-5 py-4 text-sm text-foreground">1</td>
+                      <td className="px-5 py-4 text-sm text-foreground">{item.variantCount ?? 0}</td>
                       <td className="px-5 py-4"><StatusBadge status={displayStatus(item)} /></td>
                       <td className="px-5 py-4 text-right">
                         <div className="relative inline-block">
@@ -339,7 +373,7 @@ const InventoryManager = () => {
                             <MoreVertical size={16} />
                           </button>
                           {isOpen && (
-                            <div className="absolute right-0 top-10 z-50 bg-white border border-border rounded-xl shadow-xl py-1.5 w-48">
+                            <div className="absolute right-0 top-10 z-[100] bg-white border border-border rounded-xl shadow-xl py-1.5 w-48 max-h-[60vh] overflow-y-auto">
                               <button
                                 onClick={() => { navigate(`${id}?type=${item.itemType}`); setOpenActionId(null); }}
                                 className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-foreground hover:bg-muted/40 transition-colors"

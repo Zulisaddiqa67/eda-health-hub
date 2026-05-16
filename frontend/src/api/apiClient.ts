@@ -31,12 +31,17 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
   // Ensure endpoint starts with /
   const path = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
 
+  const headers = new Headers(options.headers || {});
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+
+  // Let the browser set multipart boundary for FormData bodies.
+  if (!isFormData && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
   const requestInit: RequestInit = {
     ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
+    headers,
   };
 
   let lastNetworkError: unknown = null;

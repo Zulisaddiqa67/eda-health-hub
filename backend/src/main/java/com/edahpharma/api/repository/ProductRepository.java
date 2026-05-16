@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 @RequiredArgsConstructor
@@ -18,53 +19,274 @@ public class ProductRepository {
     private final RowMapper<Product> rowMapper = (rs, rowNum) -> Product.builder()
             .productId(rs.getString("product_id"))
             .productName(rs.getString("product_name"))
+            .productSku(rs.getString("product_sku"))
             .productType(rs.getString("product_type"))
             .categoryId(rs.getString("category_id"))
+            .categoryName(rs.getString("category_name"))
             .brandName(rs.getString("brand_name"))
             .manufacturer(rs.getString("manufacturer"))
+            .activeSalt(rs.getString("active_salt"))
+            .saltStrength(rs.getString("salt_strength"))
+            .dosageForm(rs.getString("dosage_form"))
+            .packSize(rs.getString("pack_size"))
             .description(rs.getString("description"))
-            .price(rs.getBigDecimal("price"))
-            .discountPrice(rs.getBigDecimal("discount_price"))
-            .stockQuantity(rs.getInt("stock_quantity"))
             .imageUrl(rs.getString("image_url"))
-            .barcode(rs.getString("barcode"))
-            .isPrescriptionRequired(rs.getBoolean("is_prescription_required"))
+            .fileId(rs.getString("file_id"))
+            .isPrescriptionRequired(rs.getObject("is_prescription_required") == null ? null : rs.getBoolean("is_prescription_required"))
             .status(rs.getString("status"))
             .createdAt(rs.getTimestamp("created_at") != null ? rs.getTimestamp("created_at").toLocalDateTime() : null)
             .updatedAt(rs.getTimestamp("updated_at") != null ? rs.getTimestamp("updated_at").toLocalDateTime() : null)
             .createdBy(rs.getString("created_by"))
+            .stockQuantity(rs.getInt("stock_quantity"))
+            .minPrice(rs.getBigDecimal("min_price"))
+            .maxPrice(rs.getBigDecimal("max_price"))
+            .price(rs.getBigDecimal("min_price"))
             .build();
 
+    private static final String BASE_SELECT = """
+            SELECT p.product_id,
+                   p.product_name,
+                   p.product_sku,
+                   p.product_type,
+                   p.category_id,
+                   c.category_name,
+                   p.brand_name,
+                   p.manufacturer,
+                   p.active_salt,
+                   p.salt_strength,
+                   p.dosage_form,
+                   p.pack_size,
+                   p.description,
+                   p.image_url,
+                   p.file_id,
+                   p.is_prescription_required,
+                   p.status,
+                   p.created_at,
+                   p.updated_at,
+                   p.created_by,
+                   COALESCE(inv.total_stock, 0) AS stock_quantity,
+                   inv.min_price,
+                   inv.max_price
+            FROM products p
+            LEFT JOIN categories c ON c.category_id = p.category_id
+            LEFT JOIN (
+                SELECT item_id,
+                       SUM(stocks) AS total_stock,
+                       MIN(price) AS min_price,
+                       MAX(price) AS max_price
+                FROM branches_stock_price
+                WHERE item_type = 'PRODUCT'
+                GROUP BY item_id
+            ) inv ON inv.item_id = p.product_id
+            """;
+
     public List<Product> findAll() {
-        return jdbcTemplate.query("SELECT * FROM products", rowMapper);
+        String sql = BASE_SELECT + " ORDER BY p.updated_at DESC";
+        return jdbcTemplate.query(sql, rowMapper);
     }
 
     public Optional<Product> findById(String id) {
-        String sql = "SELECT * FROM products WHERE product_id = ?";
+        String sql = BASE_SELECT + " WHERE p.product_id = ?";
         List<Product> list = jdbcTemplate.query(sql, rowMapper, id);
         return list.stream().findFirst();
     }
 
+    public List<Product> searchByKeyword(String keyword, int limit) {
+        String q = keyword == null ? "" : keyword.trim().toLowerCase();
+        if (q.length() < 3) {
+            return List.of();
+        }
+
+        String sql = """
+                SELECT p.product_id,
+                       p.product_name,
+                       p.product_sku,
+                       p.product_type,
+                       p.category_id,
+                       c.category_name,
+                       p.brand_name,
+                       p.manufacturer,
+                       p.active_salt,
+                       p.salt_strength,
+                       p.dosage_form,
+                       p.pack_size,
+                       p.description,
+                       p.image_url,
+                       p.file_id,
+                       p.is_prescription_required,
+                       p.status,
+                       p.created_at,
+                       p.updated_at,
+                       p.created_by,
+                       COALESCE(inv.total_stock, 0) AS stock_quantity,
+                       inv.min_price,
+                       inv.max_price
+                FROM products p
+                LEFT JOIN categories c ON c.category_id = p.category_id
+                LEFT JOIN (
+                    SELECT item_id,
+                           SUM(stocks) AS total_stock,
+                           MIN(price) AS min_price,
+                           MAX(price) AS max_price
+                    FROM branches_stock_price
+                    WHERE item_type = 'PRODUCT'
+                    GROUP BY item_id
+                ) inv ON inv.item_id = p.product_id
+                WHERE LOWER(p.product_name) LIKE CONCAT('%', ?, '%')
+                   OR LOWER(COALESCE(p.product_sku, '')) LIKE CONCAT('%', ?, '%')
+                   OR LOWER(COALESCE(p.active_salt, '')) LIKE CONCAT('%', ?, '%')
+                ORDER BY
+                    CASE
+                        WHEN LOWER(p.product_name) = ? THEN 100
+                        WHEN LOWER(p.product_name) LIKE CONCAT(?, '%') THEN 90
+                        WHEN LOWER(COALESCE(p.product_sku, '')) LIKE CONCAT(?, '%') THEN 80
+                        WHEN LOWER(COALESCE(p.active_salt, '')) LIKE CONCAT(?, '%') THEN 70
+                        ELSE 50
+                    END DESC,
+                    p.product_name ASC
+                LIMIT ?
+                """;
+
+        return jdbcTemplate.query(sql, rowMapper, q, q, q, q, q, q, q, limit);
+    }
+
     private String toNullIfEmpty(String str) {
-        return (str == null || str.trim().isEmpty()) ? null : str;
+        return (str == null || str.trim().isEmpty()) ? null : str.trim();
     }
 
     public Product save(Product product) {
-        String catId = toNullIfEmpty(product.getCategoryId());
-        if (product.getProductId() == null) {
-            product.setProductId(java.util.UUID.randomUUID().toString());
-            String sql = "INSERT INTO products (product_id, product_name, product_type, category_id, brand_name, manufacturer, description, price, discount_price, stock_quantity, image_url, barcode, is_prescription_required, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            jdbcTemplate.update(sql, 
-                product.getProductId(), product.getProductName(), product.getProductType(), catId, product.getBrandName(), product.getManufacturer(), product.getDescription(), product.getPrice(), product.getDiscountPrice(), product.getStockQuantity(), product.getImageUrl(), product.getBarcode(), product.getIsPrescriptionRequired(), product.getStatus(), product.getCreatedBy());
+        String categoryId = toNullIfEmpty(product.getCategoryId());
+        String productSku = toNullIfEmpty(product.getProductSku());
+        String brandName = toNullIfEmpty(product.getBrandName());
+        String manufacturer = toNullIfEmpty(product.getManufacturer());
+        String activeSalt = toNullIfEmpty(product.getActiveSalt());
+        String saltStrength = toNullIfEmpty(product.getSaltStrength());
+        String dosageForm = toNullIfEmpty(product.getDosageForm());
+        String packSize = toNullIfEmpty(product.getPackSize());
+        String description = toNullIfEmpty(product.getDescription());
+        String imageUrl = toNullIfEmpty(product.getImageUrl());
+        String fileId = toNullIfEmpty(product.getFileId());
+        Boolean isRx = product.getIsPrescriptionRequired() != null ? product.getIsPrescriptionRequired() : Boolean.FALSE;
+        String status = toNullIfEmpty(product.getStatus()) != null ? product.getStatus() : "ACTIVE";
+        String productType = toNullIfEmpty(product.getProductType()) != null ? product.getProductType() : "WELLNESS";
+
+        if (product.getProductId() == null || product.getProductId().isBlank()) {
+            product.setProductId(UUID.randomUUID().toString());
+            String sql = """
+                    INSERT INTO products (
+                        product_id, product_name, product_sku, product_type, category_id,
+                        brand_name, manufacturer, active_salt, salt_strength, dosage_form,
+                        pack_size, description, image_url, file_id,
+                        is_prescription_required, status, created_by
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """;
+            jdbcTemplate.update(
+                    sql,
+                    product.getProductId(), product.getProductName(), productSku, productType, categoryId,
+                    brandName, manufacturer, activeSalt, saltStrength, dosageForm,
+                    packSize, description, imageUrl, fileId,
+                    isRx, status, product.getCreatedBy()
+            );
         } else {
-            String sql = "UPDATE products SET product_name = ?, product_type = ?, category_id = ?, brand_name = ?, manufacturer = ?, description = ?, price = ?, discount_price = ?, stock_quantity = ?, image_url = ?, barcode = ?, is_prescription_required = ?, status = ?, created_by = ? WHERE product_id = ?";
-            jdbcTemplate.update(sql, 
-                product.getProductName(), product.getProductType(), catId, product.getBrandName(), product.getManufacturer(), product.getDescription(), product.getPrice(), product.getDiscountPrice(), product.getStockQuantity(), product.getImageUrl(), product.getBarcode(), product.getIsPrescriptionRequired(), product.getStatus(), product.getCreatedBy(), product.getProductId());
+            String sql = """
+                    UPDATE products
+                    SET product_name = ?,
+                        product_sku = ?,
+                        product_type = ?,
+                        category_id = ?,
+                        brand_name = ?,
+                        manufacturer = ?,
+                        active_salt = ?,
+                        salt_strength = ?,
+                        dosage_form = ?,
+                        pack_size = ?,
+                        description = ?,
+                        image_url = ?,
+                        file_id = ?,
+                        is_prescription_required = ?,
+                        status = ?
+                    WHERE product_id = ?
+                    """;
+            jdbcTemplate.update(
+                    sql,
+                    product.getProductName(), productSku, productType, categoryId,
+                    brandName, manufacturer, activeSalt, saltStrength, dosageForm,
+                    packSize, description, imageUrl, fileId,
+                    isRx, status, product.getProductId()
+            );
         }
+
         return product;
     }
 
+    public void saveProductImage(String productId, String fileId) {
+        String sql = """
+                INSERT INTO product_images (product_id, file_id)
+                SELECT ?, ?
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM product_images WHERE product_id = ? AND file_id = ?
+                )
+                """;
+        jdbcTemplate.update(sql, productId, fileId, productId, fileId);
+    }
+
+    public List<String> findImageUrls(String productId) {
+        String sql = """
+                SELECT CASE
+                           WHEN f.is_public = 1 THEN CONCAT('/api/files/public/', f.file_name)
+                           ELSE CONCAT('/api/files/private/', f.file_id)
+                       END AS image_url
+                FROM product_images pi
+                JOIN files f ON f.file_id = pi.file_id
+                WHERE pi.product_id = ?
+                ORDER BY pi.created_at ASC
+                """;
+        return jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("image_url"), productId);
+    }
+
+    public Optional<String> resolveImageUrlByFileId(String fileId) {
+        String sql = """
+                SELECT CASE
+                           WHEN f.is_public = 1 THEN CONCAT('/api/files/public/', f.file_name)
+                           ELSE CONCAT('/api/files/private/', f.file_id)
+                       END AS image_url
+                FROM files f
+                WHERE f.file_id = ?
+                """;
+        List<String> urls = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("image_url"), fileId);
+        return urls.stream().findFirst();
+    }
+
+    public void linkVariant(String parentProductId, String productVariantId) {
+        String sql = """
+                INSERT INTO product_variants (product_id, product_variant_id)
+                SELECT ?, ?
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM product_variants WHERE product_id = ? AND product_variant_id = ?
+                )
+                """;
+        jdbcTemplate.update(sql, parentProductId, productVariantId, parentProductId, productVariantId);
+    }
+
+    public void unlinkVariantByVariantId(String productVariantId) {
+        jdbcTemplate.update("DELETE FROM product_variants WHERE product_variant_id = ?", productVariantId);
+    }
+
+    public Optional<String> findParentProductId(String productVariantId) {
+        String sql = "SELECT product_id FROM product_variants WHERE product_variant_id = ? LIMIT 1";
+        List<String> ids = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("product_id"), productVariantId);
+        return ids.stream().findFirst();
+    }
+
+    public List<String> findVariantIdsByParentProductId(String parentProductId) {
+        String sql = "SELECT product_variant_id FROM product_variants WHERE product_id = ?";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("product_variant_id"), parentProductId);
+    }
+
     public void deleteById(String id) {
+        jdbcTemplate.update("DELETE FROM product_variants WHERE product_id = ? OR product_variant_id = ?", id, id);
+        jdbcTemplate.update("DELETE FROM product_images WHERE product_id = ?", id);
+        jdbcTemplate.update("DELETE FROM branches_stock_price WHERE item_id = ? AND item_type = 'PRODUCT'", id);
         jdbcTemplate.update("DELETE FROM products WHERE product_id = ?", id);
     }
 }
