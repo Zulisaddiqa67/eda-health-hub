@@ -222,6 +222,41 @@ const MedicineProductFullView = () => {
   }, [isMedicine, token]);
 
   useEffect(() => {
+    if (isMedicine || !isEditMode || !id) return;
+
+    let cancelled = false;
+
+    apiFetch(`/api/v1/products/${id}/branch-pricing`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((rows) => {
+        if (cancelled || !Array.isArray(rows)) return;
+
+        const mapped = rows.map((r: any) => {
+          const branch = availableBranches.find((b) => b.branchId === r.branchId);
+          return {
+            branchId: r.branchId,
+            branchName: branch?.branchName || "Unknown Branch",
+            city: branch?.city,
+            address: branch?.address,
+            stocks: r.stocks != null ? String(r.stocks) : "",
+            price: r.price != null ? String(r.price) : "",
+          } as VariantBranchAssignment;
+        });
+
+        setProductBranchAssignments(mapped);
+      })
+      .catch(() => {
+        // non-fatal
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isMedicine, isEditMode, id, token, availableBranches]);
+
+  useEffect(() => {
     if (isMedicine) return;
     const term = String(form.productName || "").trim();
     if (!shouldSuggestProducts(term)) {
@@ -1137,11 +1172,7 @@ const MedicineProductFullView = () => {
                         onClick={() => { void openAssignmentModal(null); }}
                         className={cn(inputCls, "flex items-center justify-between text-muted-foreground cursor-pointer")}
                       >
-                        <span>
-                          {productBranchAssignments.length > 0
-                            ? `${productBranchAssignments.length} branches assigned`
-                            : "Assign branches"}
-                        </span>
+                        <span>{`${productBranchAssignments.length} branches assigned`}</span>
                         <Building2 size={12} className="text-primary" />
                       </button>
                     </Field>
@@ -1155,11 +1186,17 @@ const MedicineProductFullView = () => {
                         onChange={handleFileUpload}
                         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                       />
-                      <div className="w-full md:w-[270px] h-28 bg-background border border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 text-center px-4 hover:border-primary/40 hover:bg-primary/5 transition-all">
-                        <Upload size={22} className="text-muted-foreground" />
-                        <span className="text-sm text-foreground font-medium">Click to upload or drag and drop multiple images</span>
-                        <span className="text-[10px] text-muted-foreground">PNG, JPG up to 5MB</span>
-                      </div>
+                      {currentImage ? (
+                        <div className="w-full md:w-[270px] h-28 overflow-hidden rounded-xl border border-border bg-background">
+                          <img src={currentImage} alt="Selected product" className="h-full w-full object-cover" />
+                        </div>
+                      ) : (
+                        <div className="w-full md:w-[270px] h-28 bg-background border border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 text-center px-4 hover:border-primary/40 hover:bg-primary/5 transition-all">
+                          <Upload size={22} className="text-muted-foreground" />
+                          <span className="text-sm text-foreground font-medium">Click to upload or drag and drop multiple images</span>
+                          <span className="text-[10px] text-muted-foreground">PNG, JPG up to 5MB</span>
+                        </div>
+                      )}
                     </div>
                   </Field>
                 </div>
