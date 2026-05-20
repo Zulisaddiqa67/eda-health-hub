@@ -5,7 +5,7 @@ export const Header = () => {
   const { language, toggleLanguage } = useLanguage();
   
   return (
-    <header className="h-16 md:h-20 border-b border-border bg-background/80 backdrop-blur-md flex items-center justify-between px-4 md:px-8 sticky top-0 z-30 transition-all duration-300">
+    <header className="h-16 md:h-20 border-b border-border bg-background/80 backdrop-blur-md flex items-center justify-between px-3 md:px-4 sticky top-0 z-30 transition-all duration-300">
       <div className="flex-1 max-w-md">
         <div className="relative group">
           <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />

@@ -134,7 +134,7 @@ const MedicineProductFullView = () => {
   const [productSuggestions, setProductSuggestions] = useState<ProductMatch[]>([]);
   const [suggestionsLoading, setSuggestionsLoading] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [variantsEnabled, setVariantsEnabled] = useState(!isMedicine);
+  const [variantsEnabled, setVariantsEnabled] = useState(false);
   const [variants, setVariants] = useState<VariantRow[]>([]);
   const [productBranchAssignments, setProductBranchAssignments] = useState<VariantBranchAssignment[]>([]);
   const [currentBranchId, setCurrentBranchId] = useState<string | null>(null);
@@ -622,20 +622,46 @@ const MedicineProductFullView = () => {
     ? variants.reduce((sum, variant) => sum + (Number(variant.stockQuantity) || 0), 0)
     : Number(form.stockQuantity) || 0;
   const basePrice = Number(form.price) || 0;
-  const minPrice = variantsEnabled && variants.length > 0
-    ? Math.min(...variants.map(v => Number(v.price) || 0).filter(price => price > 0))
-    : basePrice;
+  const variantPrices = variantsEnabled
+    ? variants
+      .map((v) => Number(v.price) || 0)
+      .filter((price) => price > 0)
+    : [];
+  const minPrice = variantsEnabled && variantPrices.length > 0
+    ? Math.min(...variantPrices)
+    : 0;
   const maxPrice = variantsEnabled && variants.length > 0
     ? Math.max(...variants.map(v => Number(v.price) || 0))
     : basePrice;
 
   const currentImage = form.imageUrl || (isMedicine ? "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop" : "");
 
+  const buildFirstVariantSeed = (): VariantRow => ({
+    productName: String(form.productName || "").trim(),
+    productSku: String(form.productSku || "").trim(),
+    saltStrength: String(form.saltStrength || "").trim(),
+    price: "",
+    stockQuantity: "",
+  });
+
+  const buildEmptyVariant = (): VariantRow => ({
+    productName: "",
+    productSku: "",
+    saltStrength: "",
+    price: "",
+    stockQuantity: "",
+  });
+
   const addVariantRow = () => {
-    setVariants(prev => ([
-      ...prev,
-      { productName: "", productSku: "", saltStrength: "", price: "", stockQuantity: "" },
-    ]));
+    setVariants(prev => {
+      const isFirstVariant = prev.length === 0;
+
+      if (isFirstVariant) {
+        return [buildFirstVariantSeed(), buildEmptyVariant()];
+      }
+
+      return [...prev, buildEmptyVariant()];
+    });
   };
 
   const duplicateVariantRow = (index: number) => {
@@ -669,11 +695,25 @@ const MedicineProductFullView = () => {
     const hay = `${branch.branchName} ${branch.city || ""} ${branch.address || ""}`.toLowerCase();
     return hay.includes(q);
   });
-  const showPackSizeField = String(form.dosageForm || "").trim().toLowerCase() === "tablets";
+  const selectedPrimaryCategoryName = (categoryPath[0]?.categories || [])
+    .find((cat) => cat.categoryId === categoryPath[0]?.selectedId)
+    ?.categoryName
+    ?.trim()
+    .toLowerCase() || "";
+
+  const selectedSubCategoryName = (categoryPath[1]?.categories || [])
+    .find((cat) => cat.categoryId === categoryPath[1]?.selectedId)
+    ?.categoryName
+    ?.trim()
+    .toLowerCase() || "";
+
+  const isMedicineTabletOrCapsule =
+    selectedPrimaryCategoryName.includes("medicine") &&
+    (selectedSubCategoryName === "tablets" || selectedSubCategoryName === "capsules");
 
   if (!isMedicine) {
     return (
-      <div className="max-w-7xl mx-auto space-y-4 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
+      <div className="w-full space-y-4 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
         <div className="flex items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">{isEditMode ? (form.productName || "Edit Product") : "Add New Product"}</h1>
@@ -828,29 +868,25 @@ const MedicineProductFullView = () => {
                       placeholder="e.g. 500mg"
                     />
                   </Field>
-                  <Field label="Dosage Form">
-                    <div className="relative">
-                      <select
-                        name="dosageForm"
-                        value={form.dosageForm || ""}
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          set("dosageForm", value);
-                          if (String(value).trim().toLowerCase() !== "tablets") {
-                            set("packSize", "");
-                          }
-                        }}
-                        className={cn(inputCls, "appearance-none pr-8 cursor-pointer")}
-                      >
-                        <option value="">Select dosage type</option>
-                        {PRODUCT_DOSAGE_TYPES.map((type) => (
-                          <option key={type} value={type}>{type}</option>
-                        ))}
-                      </select>
-                      <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" />
-                    </div>
-                  </Field>
-                  {showPackSizeField && (
+                  {!isMedicineTabletOrCapsule && (
+                    <Field label="Dosage Form">
+                      <div className="relative">
+                        <select
+                          name="dosageForm"
+                          value={form.dosageForm || ""}
+                          onChange={(e) => set("dosageForm", e.target.value)}
+                          className={cn(inputCls, "appearance-none pr-8 cursor-pointer")}
+                        >
+                          <option value="">Select dosage type</option>
+                          {PRODUCT_DOSAGE_TYPES.map((type) => (
+                            <option key={type} value={type}>{type}</option>
+                          ))}
+                        </select>
+                        <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" />
+                      </div>
+                    </Field>
+                  )}
+                  {isMedicineTabletOrCapsule && (
                     <Field label="Pack Size">
                       <input
                         name="packSize"
@@ -877,21 +913,40 @@ const MedicineProductFullView = () => {
             </div>
 
             <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
-              <div className="px-5 py-4 border-b border-border/70 flex items-center justify-between">
+              <div className="px-5 py-3.5 flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">Product Variants</h3>
-                  <p className="text-xs text-muted-foreground">Manage different variations of this product (strength, dosage, packaging)</p>
+                  <p className="text-sm font-semibold text-foreground">Product Variations</p>
+                  <p className="text-xs text-muted-foreground">Enable if this product has multiple variants (strength, dosage, etc.)</p>
                 </div>
-                <Button
-                  type="button"
-                  onClick={addVariantRow}
-                  className="h-10 px-5 rounded-xl bg-primary text-primary-foreground text-sm font-medium"
-                >
-                  <Plus size={14} className="mr-1.5" /> Add Variant
-                </Button>
+                <Switch
+                  checked={variantsEnabled}
+                  onCheckedChange={(checked) => {
+                    setVariantsEnabled(checked);
+                    if (checked && variants.length === 0) {
+                      setVariants([buildFirstVariantSeed(), buildEmptyVariant()]);
+                    }
+                  }}
+                  aria-label="Enable product variants"
+                />
               </div>
+            </div>
 
-              {variantsEnabled && (
+            {variantsEnabled && (
+              <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+                <div className="px-5 py-4 border-b border-border/70 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground">Product Variants</h3>
+                    <p className="text-xs text-muted-foreground">Manage different variations of this product (strength, dosage, packaging)</p>
+                  </div>
+                  <Button
+                    type="button"
+                    onClick={addVariantRow}
+                    className="h-10 px-5 rounded-xl bg-primary text-primary-foreground text-sm font-medium"
+                  >
+                    <Plus size={14} className="mr-1.5" /> Add Variant
+                  </Button>
+                </div>
+
                 <div className="space-y-0">
                   <div className="overflow-x-auto border-t border-border">
                     <table className="w-full text-sm min-w-[980px]">
@@ -1047,60 +1102,62 @@ const MedicineProductFullView = () => {
                     </div>
                   </div>
                 </div>
-              )}
-            </div>
-
-            <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
-              <div className="px-5 py-4 border-b border-border/70">
-                <h3 className="text-sm font-semibold text-foreground">Pricing & Inventory</h3>
               </div>
-              <div className="p-5 space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Field label="Price">
-                    <input type="number" name="price" value={form.price} onChange={handleChange}
-                      className={inputCls} placeholder="$ 10.00" min="0" />
-                  </Field>
-                  <Field label="Stock Quantity">
-                    <input type="number" name="stockQuantity" value={form.stockQuantity} onChange={handleChange}
-                      className={inputCls} placeholder="200" min="0" />
-                  </Field>
-                  <Field label="Min Stock Level">
-                    <input type="number" name="minStockLevel" value={form.minStockLevel || ""} onChange={handleChange}
-                      className={inputCls} placeholder="10" min="0" />
-                  </Field>
-                  <Field label="Assign Branches">
-                    <button
-                      type="button"
-                      onClick={() => { void openAssignmentModal(null); }}
-                      className={cn(inputCls, "flex items-center justify-between text-muted-foreground cursor-pointer")}
-                    >
-                      <span>
-                        {productBranchAssignments.length > 0
-                          ? `${productBranchAssignments.length} branches assigned`
-                          : "Assign branches"}
-                      </span>
-                      <Building2 size={12} className="text-primary" />
-                    </button>
+            )}
+
+            {!variantsEnabled && (
+              <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+                <div className="px-5 py-4 border-b border-border/70">
+                  <h3 className="text-sm font-semibold text-foreground">Pricing & Inventory</h3>
+                </div>
+                <div className="p-5 space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Field label="Price">
+                      <input type="number" name="price" value={form.price} onChange={handleChange}
+                        className={inputCls} placeholder="$ 10.00" min="0" />
+                    </Field>
+                    <Field label="Stock Quantity">
+                      <input type="number" name="stockQuantity" value={form.stockQuantity} onChange={handleChange}
+                        className={inputCls} placeholder="200" min="0" />
+                    </Field>
+                    <Field label="Min Stock Level">
+                      <input type="number" name="minStockLevel" value={form.minStockLevel || ""} onChange={handleChange}
+                        className={inputCls} placeholder="10" min="0" />
+                    </Field>
+                    <Field label="Assign Branches">
+                      <button
+                        type="button"
+                        onClick={() => { void openAssignmentModal(null); }}
+                        className={cn(inputCls, "flex items-center justify-between text-muted-foreground cursor-pointer")}
+                      >
+                        <span>
+                          {productBranchAssignments.length > 0
+                            ? `${productBranchAssignments.length} branches assigned`
+                            : "Assign branches"}
+                        </span>
+                        <Building2 size={12} className="text-primary" />
+                      </button>
+                    </Field>
+                  </div>
+
+                  <Field label="Product Image">
+                    <div className="relative group">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileUpload}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                      />
+                      <div className="w-full md:w-[270px] h-28 bg-background border border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 text-center px-4 hover:border-primary/40 hover:bg-primary/5 transition-all">
+                        <Upload size={22} className="text-muted-foreground" />
+                        <span className="text-sm text-foreground font-medium">Click to upload or drag and drop multiple images</span>
+                        <span className="text-[10px] text-muted-foreground">PNG, JPG up to 5MB</span>
+                      </div>
+                    </div>
                   </Field>
                 </div>
-
-                <Field label="Product Image">
-                  <div className="relative group">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileUpload}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                    />
-                    <div className="w-full md:w-[270px] h-28 bg-background border border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 text-center px-4 hover:border-primary/40 hover:bg-primary/5 transition-all">
-                      <Upload size={22} className="text-muted-foreground" />
-                      <span className="text-sm text-foreground font-medium">Click to upload or drag and drop multiple images</span>
-                      <span className="text-[10px] text-muted-foreground">PNG, JPG up to 5MB</span>
-                    </div>
-                  </div>
-                </Field>
               </div>
-            </div>
+            )}
           </div>
 
           <div className="space-y-4 lg:sticky lg:top-24">
@@ -1116,8 +1173,8 @@ const MedicineProductFullView = () => {
                   </div>
                   <div>
                     <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Product Type</p>
-                    <p className="font-semibold">Simple</p>
-                    <p className="text-[11px] text-muted-foreground">Single product</p>
+                    <p className="font-semibold">{variantsEnabled ? "Variant" : "Simple"}</p>
+                    <p className="text-[11px] text-muted-foreground">{variantsEnabled ? "Multiple variants" : "Single product"}</p>
                   </div>
                 </div>
 

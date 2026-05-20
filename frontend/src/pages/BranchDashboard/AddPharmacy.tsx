@@ -243,17 +243,19 @@ const AddPharmacy = () => {
   }
 
   return (
-    <div className="py-3">
-      <div className="flex gap-5 items-start">
-        <div className="flex-1 bg-white rounded-xl border border-border p-6 lg:p-8 space-y-6">
-          <div>
-            <h1 className="text-[32px] leading-tight font-bold text-foreground tracking-tight">
+    <div className="w-full space-y-4 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
+        <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+          <div className="px-6 py-6 border-b border-border">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
               {isEditMode ? "Edit Pharmacy" : "Add New Pharmacy"}
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
               {isEditMode ? "Update pharmacy details" : "Enter pharmacy details to add to inventory"}
             </p>
           </div>
+
+          <div className="p-6 space-y-6">
 
           {error && (
             <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-2.5">
@@ -262,7 +264,7 @@ const AddPharmacy = () => {
           )}
 
           <div className="space-y-5">
-            <p className="text-xs font-semibold uppercase text-[#9aa4b2] tracking-wider">Basic Info</p>
+            <p className="text-[11px] font-semibold uppercase text-[#9aa4b2] tracking-wider">Basic Info</p>
 
             <div>
               <Label htmlFor="branchName" className="text-sm font-semibold text-foreground">
@@ -314,7 +316,7 @@ const AddPharmacy = () => {
               </div>
             </div>
 
-            <p className="text-xs font-semibold uppercase text-[#9aa4b2] tracking-wider pt-3">
+            <p className="text-[11px] font-semibold uppercase text-[#9aa4b2] tracking-wider pt-3">
               Location Details
             </p>
 
@@ -457,7 +459,7 @@ const AddPharmacy = () => {
               </div>
             </div>
 
-            <p className="text-xs font-semibold uppercase text-[#9aa4b2] tracking-wider pt-2">
+            <p className="text-[11px] font-semibold uppercase text-[#9aa4b2] tracking-wider pt-2">
               Contact Information
             </p>
 
@@ -491,10 +493,11 @@ const AddPharmacy = () => {
               </div>
             </div>
           </div>
+          </div>
         </div>
 
-        <div className="w-72 space-y-3">
-          <div className="bg-white rounded-xl border border-border p-4">
+        <div className="space-y-3 lg:sticky lg:top-24">
+          <div className="bg-card rounded-2xl border border-border p-4 shadow-sm">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-semibold text-foreground text-sm">Activate Pharmacy</p>
@@ -510,7 +513,7 @@ const AddPharmacy = () => {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-border p-4">
+          <div className="bg-card rounded-2xl border border-border p-4 shadow-sm">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-semibold text-foreground text-sm">Open 24 Hours</p>
@@ -526,17 +529,17 @@ const AddPharmacy = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex items-center gap-3">
             <Button
               variant="outline"
-              className="h-11"
+              className="h-11 flex-1"
               onClick={() => navigate("/branch-dashboard/pharmacies")}
               disabled={loading}
             >
               Cancel
             </Button>
             <Button
-              className="h-11 bg-[#10a271] hover:bg-[#0d8b61] text-white"
+              className="h-11 flex-1 bg-[#10a271] hover:bg-[#0d8b61] text-white"
               onClick={handleSubmit}
               disabled={loading}
             >

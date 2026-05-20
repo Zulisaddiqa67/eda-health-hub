@@ -133,12 +133,12 @@ const Users = () => {
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-border bg-muted/10">
-              <th className="px-4 py-3 text-[11px] uppercase tracking-wide font-semibold text-muted-foreground">Manager Name</th>
-              <th className="px-4 py-3 text-[11px] uppercase tracking-wide font-semibold text-muted-foreground">Pharmacy</th>
-              <th className="px-4 py-3 text-[11px] uppercase tracking-wide font-semibold text-muted-foreground">Contact</th>
-              <th className="px-4 py-3 text-[11px] uppercase tracking-wide font-semibold text-muted-foreground">Revenue</th>
-              <th className="px-4 py-3 text-[11px] uppercase tracking-wide font-semibold text-muted-foreground">Status</th>
-              <th className="px-4 py-3 text-[11px] uppercase tracking-wide font-semibold text-muted-foreground text-right">Actions</th>
+              <th className="px-4 py-3 text-xs uppercase tracking-wide font-semibold text-muted-foreground">Manager Name</th>
+              <th className="px-4 py-3 text-xs uppercase tracking-wide font-semibold text-muted-foreground">Pharmacy</th>
+              <th className="px-4 py-3 text-xs uppercase tracking-wide font-semibold text-muted-foreground">Contact</th>
+              <th className="px-4 py-3 text-xs uppercase tracking-wide font-semibold text-muted-foreground">Revenue</th>
+              <th className="px-4 py-3 text-xs uppercase tracking-wide font-semibold text-muted-foreground">Status</th>
+              <th className="px-4 py-3 text-xs uppercase tracking-wide font-semibold text-muted-foreground text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -220,8 +220,8 @@ const Users = () => {
     <section className="py-6 animate-in fade-in duration-500">
       <div className="border border-border rounded-2xl bg-card shadow-sm">
         <div className="px-6 pt-6 pb-4">
-          <h1 className="text-[32px] leading-none font-bold text-foreground mb-2">User Management</h1>
-          <p className="text-sm text-muted-foreground">Manage patients, managers, and couriers</p>
+          <h1 className="text-2xl font-bold text-foreground">User Management</h1>
+          <p className="text-sm text-muted-foreground mt-1">Manage patients, managers, and couriers</p>
         </div>
 
         <div className="border-t border-border px-6 py-3 flex items-center gap-6 overflow-x-auto">

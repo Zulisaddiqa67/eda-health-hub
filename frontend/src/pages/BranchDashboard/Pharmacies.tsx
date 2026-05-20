@@ -174,52 +174,52 @@ const Pharmacies = () => {
   });
 
   return (
-    <div className="py-6">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-1">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Pharmacies Management</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Manage pharmacies</p>
+    <section className="py-6 animate-in fade-in duration-500">
+      <div className="border border-border rounded-2xl bg-card shadow-sm">
+        <div className="px-6 pt-6 pb-4 flex items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">Pharmacies Management</h1>
+            <p className="text-sm text-muted-foreground mt-1">Manage pharmacies</p>
+          </div>
+          {isChainAdmin && (
+            <Button
+              className="bg-[#1a6b4a] hover:bg-[#155a3e] text-white gap-2"
+              onClick={() => navigate("/branch-dashboard/pharmacies/add")}
+            >
+              <Plus size={16} />
+              Add Pharmacy
+            </Button>
+          )}
         </div>
-        {isChainAdmin && (
-          <Button
-            className="bg-[#1a6b4a] hover:bg-[#155a3e] text-white gap-2"
-            onClick={() => navigate("/branch-dashboard/pharmacies/add")}
-          >
-            <Plus size={16} />
-            Add Pharmacy
-          </Button>
+
+        {successMsg && (
+          <div className="px-6 pb-4">
+            <div className="flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 text-sm px-4 py-2.5 rounded-lg">
+              <span className="inline-block w-2 h-2 rounded-full bg-green-500" />
+              {successMsg}
+              <button className="ml-auto text-green-500 hover:text-green-700" onClick={() => setSuccessMsg(null)}>✕</button>
+            </div>
+          </div>
         )}
-      </div>
 
-      {/* Success toast */}
-      {successMsg && (
-        <div className="mt-3 flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 text-sm px-4 py-2.5 rounded-lg">
-          <span className="inline-block w-2 h-2 rounded-full bg-green-500" />
-          {successMsg}
-          <button className="ml-auto text-green-500 hover:text-green-700" onClick={() => setSuccessMsg(null)}>✕</button>
+        <div className="border-t border-border px-6 py-4 flex items-center gap-3">
+          <div className="relative flex-1">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search users..."
+              className="pl-9"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <Button variant="outline" className="gap-2">
+            <Filter size={16} />
+            Filters
+          </Button>
         </div>
-      )}
 
-      {/* Search + Filters */}
-      <div className="flex items-center gap-3 mt-5">
-        <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search users..."
-            className="pl-9"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-        <Button variant="outline" className="gap-2">
-          <Filter size={16} />
-          Filters
-        </Button>
-      </div>
-
-      {/* Table card */}
-      <div className="mt-5 bg-white rounded-xl border border-border overflow-hidden">
+        <div className="border-t border-border px-6 pb-6 pt-4">
+          <div className="bg-white rounded-xl border border-border overflow-hidden">
         <div className="flex items-center gap-2 px-5 py-4 border-b border-border">
           <span className="font-semibold text-foreground">Pharmacies</span>
           <span className="bg-[#e8f5ee] text-[#1a6b4a] text-xs font-medium px-2 py-0.5 rounded-full">
@@ -255,14 +255,14 @@ const Pharmacies = () => {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-xs text-muted-foreground uppercase border-b border-border bg-muted/30">
-                <th className="px-5 py-3 text-left font-medium">Pharmacy</th>
-                <th className="px-5 py-3 text-left font-medium">Contact</th>
-                <th className="px-5 py-3 text-left font-medium">Location</th>
-                <th className="px-5 py-3 text-left font-medium">Orders</th>
-                <th className="px-5 py-3 text-left font-medium">Revenue</th>
-                <th className="px-5 py-3 text-left font-medium">Manager</th>
-                <th className="px-5 py-3 text-left font-medium">Status</th>
-                {isChainAdmin && <th className="px-5 py-3 text-left font-medium">Actions</th>}
+                <th className="px-5 py-3 text-left font-semibold">Pharmacy</th>
+                <th className="px-5 py-3 text-left font-semibold">Contact</th>
+                <th className="px-5 py-3 text-left font-semibold">Location</th>
+                <th className="px-5 py-3 text-left font-semibold">Orders</th>
+                <th className="px-5 py-3 text-left font-semibold">Revenue</th>
+                <th className="px-5 py-3 text-left font-semibold">Manager</th>
+                <th className="px-5 py-3 text-left font-semibold">Status</th>
+                {isChainAdmin && <th className="px-5 py-3 text-left font-semibold">Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -360,6 +360,8 @@ const Pharmacies = () => {
             </tbody>
           </table>
         )}
+          </div>
+        </div>
       </div>
 
       {/* Delete confirm dialog */}
@@ -394,7 +396,7 @@ const Pharmacies = () => {
         readOnly={false}
         title={mapTarget?.branch.branchName ?? "Pick Location"}
       />
-    </div>
+    </section>
   );
 };
 

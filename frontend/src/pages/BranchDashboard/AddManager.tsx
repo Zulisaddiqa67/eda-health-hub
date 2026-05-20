@@ -94,15 +94,15 @@ const AddManager = () => {
   }
 
   return (
-    <div className="pt-4 pb-8 animate-in fade-in duration-500">
-      <form onSubmit={handleSubmit} className="max-w-[860px] bg-white border border-border rounded-2xl shadow-sm overflow-hidden">
-        <div className="px-8 py-6 border-b border-border">
-          <h1 className="text-[32px] leading-none font-bold text-foreground mb-2">{isEditMode ? "Edit Manager" : "Add New Manager"}</h1>
-          <p className="text-sm text-muted-foreground">{isEditMode ? "Update manager details" : "Enter manager details to add to inventory"}</p>
+    <div className="w-full space-y-4 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
+      <form onSubmit={handleSubmit} className="max-w-[860px] bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+        <div className="px-6 py-6 border-b border-border">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{isEditMode ? "Edit Manager" : "Add New Manager"}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{isEditMode ? "Update manager details" : "Enter manager details to add to inventory"}</p>
         </div>
 
-        <div className="px-8 py-6">
-          <p className="text-[11px] font-bold tracking-wide text-muted-foreground uppercase mb-5">Manager Info</p>
+        <div className="px-6 py-6">
+          <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase mb-5">Manager Info</p>
 
           <div className="space-y-5">
             <div>
