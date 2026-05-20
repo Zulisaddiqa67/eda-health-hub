@@ -99,3 +99,15 @@ CREATE TABLE user_branches (
 -- Create indexes for better query performance
 CREATE INDEX idx_user_branches_user_id ON user_branches(user_id);
 CREATE INDEX idx_user_branches_branch_id ON user_branches(branch_id);
+
+
+
+
+ALTER TABLE products
+MODIFY COLUMN product_type VARCHAR(50);
+
+
+ALTER TABLE branches_stock_price
+ADD COLUMN min_stock INT DEFAULT 0,
+ADD COLUMN status ENUM('ACTIVE','INACTIVE') NOT NULL DEFAULT 'ACTIVE',
+ADD COLUMN is_deleted BOOLEAN NOT NULL DEFAULT FALSE;

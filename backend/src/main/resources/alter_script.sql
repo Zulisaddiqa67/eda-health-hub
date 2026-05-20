@@ -1,8 +1,3 @@
-ALTER TABLE products
-MODIFY COLUMN product_type VARCHAR(50);
 
-
-ALTER TABLE branches_stock_price
-ADD COLUMN min_stock INT DEFAULT 0,
-ADD COLUMN status ENUM('ACTIVE','INACTIVE') NOT NULL DEFAULT 'ACTIVE',
-ADD COLUMN is_deleted BOOLEAN NOT NULL DEFAULT FALSE;
+alter table products
+add column parent_id varchar(36);

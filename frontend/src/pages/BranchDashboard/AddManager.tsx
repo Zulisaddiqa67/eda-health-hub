@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import apiFetch from "@/api/apiClient";
 import { useAuth } from "@/context/AuthContext";
 import { Loader2 } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
 
 const AddManager = () => {
   const navigate = useNavigate();
@@ -76,6 +77,11 @@ const AddManager = () => {
         const data = await response.json().catch(() => ({}));
         throw new Error(data?.message || `Failed to ${isEditMode ? "update" : "add"} manager. Please try again.`);
       }
+
+      toast({
+        variant: "success",
+        description: isEditMode ? "User has been updated successfully" : "User has been added successfully",
+      });
 
       navigate("/branch-dashboard/users");
     } catch (err: any) {

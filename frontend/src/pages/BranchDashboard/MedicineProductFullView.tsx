@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import apiFetch from "@/api/apiClient";
+import { toast } from "@/hooks/use-toast";
 
 type Category = { categoryId: string; categoryName: string; categoryType?: string };
 type ProductMatch = {
@@ -563,6 +564,12 @@ const MedicineProductFullView = () => {
         alert(err.message || "Save failed.");
         return;
       }
+
+      toast({
+        variant: "success",
+        description: isEditMode ? "Product has been updated successfully" : "Product has been added successfully",
+      });
+
       navigate("/branch-dashboard/inventory");
     } catch {
       alert("Network error. Please try again.");

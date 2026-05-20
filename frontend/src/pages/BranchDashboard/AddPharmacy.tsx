@@ -18,6 +18,7 @@ import apiFetch from "@/api/apiClient";
 import { useAuth } from "@/context/AuthContext";
 import MapPickerModal from "@/components/BranchDashboard/MapPickerModal";
 import { Country, State, City } from "country-state-city";
+import { toast } from "@/hooks/use-toast";
 
 interface Manager {
   id: string;
@@ -225,6 +226,11 @@ const AddPharmacy = () => {
         const d = await res.json().catch(() => ({}));
         throw new Error(d?.message || "Failed to save pharmacy.");
       }
+
+      toast({
+        variant: "success",
+        description: isEditMode ? "Pharmacy has been updated successfully" : "Pharmacy has been added successfully",
+      });
 
       navigate("/branch-dashboard/pharmacies");
     } catch (e: any) {
