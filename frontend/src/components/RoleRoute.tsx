@@ -9,20 +9,29 @@ interface RoleRouteProps {
 const RoleRoute: React.FC<RoleRouteProps> = ({ allowedRoles }) => {
   const { user, isAuthenticated } = useAuth();
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />;
   }
 
-  if (!user || !allowedRoles.includes(user.role)) {
+  const normalizedRole = user.role?.replace("ROLE_", "") || "";
+
+  if (!normalizedRole) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("tokenExpiry");
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!allowedRoles.includes(normalizedRole) && !allowedRoles.includes(user.role)) {
     // Smart redirect based on actual user role
     // This prevents users from getting "stuck" on unauthorized screens if they visit the root URL `/`
-    if (user?.role?.includes("BRANCH")) {
+    if (normalizedRole.includes("BRANCH") || normalizedRole === "CHAIN_ADMIN") {
       return <Navigate to="/branch-dashboard" replace />;
     }
-    if (user?.role === "DOCTOR") {
+    if (normalizedRole === "DOCTOR") {
       return <Navigate to="/doctor/dashboard" replace />;
     }
-    if (user?.role === "CLIENT") {
+    if (normalizedRole === "CLIENT" || normalizedRole === "USER") {
       return <Navigate to="/" replace />;
     }
     

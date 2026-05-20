@@ -12,6 +12,7 @@ cd /app/backend
 # We use --host to ensure it's accessible outside the container
 echo "⚛️ Starting React Frontend (Vite Dev Mode)..."
 cd /app/frontend
+npm install
 npm run dev -- --host 0.0.0.0 --port 3000 &
 
 # Keep the script running

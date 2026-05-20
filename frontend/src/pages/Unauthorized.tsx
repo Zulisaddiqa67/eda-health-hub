@@ -1,9 +1,23 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ShieldAlert, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/AuthContext";
 
 const Unauthorized = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const handleReturnHome = () => {
+    if (user?.role?.includes("BRANCH") || user?.role === "CHAIN_ADMIN") {
+      navigate("/branch-dashboard", { replace: true });
+    } else if (user?.role === "DOCTOR") {
+      navigate("/doctor/dashboard", { replace: true });
+    } else {
+      navigate("/", { replace: true });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#0a0c14] flex items-center justify-center p-8 font-body">
       <div className="max-w-md w-full glass-dark rounded-[2.5rem] p-10 text-center border-white/5 shadow-2xl relative overflow-hidden">
@@ -23,13 +37,11 @@ const Unauthorized = () => {
 
         <div className="space-y-4">
           <Button 
-            asChild
+            onClick={handleReturnHome}
             className="w-full h-14 bg-white/5 hover:bg-white/10 text-white rounded-2xl text-xs font-black uppercase tracking-widest border border-white/10 transition-all gap-3"
           >
-            <Link to="/">
-              <ArrowLeft size={18} />
-              Return Home
-            </Link>
+            <ArrowLeft size={18} />
+            Return Home
           </Button>
 
           <Link 

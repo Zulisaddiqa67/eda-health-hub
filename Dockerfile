@@ -4,6 +4,8 @@ WORKDIR /app/backend
 # Copy only Maven files first to cache dependencies
 COPY backend/pom.xml backend/mvnw ./
 COPY backend/.mvn .mvn
+# Fix Windows line endings and permissions before running
+RUN sed -i 's/\r$//' ./mvnw && chmod +x ./mvnw
 # Download dependencies - this layer is cached unless pom.xml changes
 RUN ./mvnw dependency:go-offline -B
 # Now copy source and build

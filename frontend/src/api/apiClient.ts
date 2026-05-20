@@ -50,7 +50,15 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
   for (const base of candidates) {
     const url = `${base}${path}`;
     try {
-      return await fetch(url, requestInit);
+      const response = await fetch(url, requestInit);
+      if (response.status === 401) {
+        // Token is invalid/expired
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        localStorage.removeItem("tokenExpiry");
+        window.location.href = "/login";
+      }
+      return response;
     } catch (error) {
       // Retry next base URL only for network-level failures.
       lastNetworkError = error;
