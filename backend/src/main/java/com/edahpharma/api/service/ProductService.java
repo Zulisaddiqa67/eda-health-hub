@@ -4,10 +4,13 @@ import com.edahpharma.api.dto.product.ProductBranchStockRequest;
 import com.edahpharma.api.dto.product.ProductRequest;
 import com.edahpharma.api.dto.product.ProductResponse;
 import com.edahpharma.api.dto.product.ProductVariantRequest;
+import com.edahpharma.api.entity.User;
 import com.edahpharma.api.exception.ResourceNotFoundException;
 import com.edahpharma.api.model.BranchStockPrice;
+import com.edahpharma.api.model.ChainProductDetail;
 import com.edahpharma.api.model.Product;
 import com.edahpharma.api.repository.BranchStockPriceRepository;
+import com.edahpharma.api.repository.ChainProductDetailsRepository;
 import com.edahpharma.api.repository.ProductRepository;
 import com.edahpharma.api.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +29,7 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final BranchStockPriceRepository branchStockPriceRepository;
+    private final ChainProductDetailsRepository chainProductDetailsRepository;
     private final UserRepository userRepository;
 
     public List<ProductResponse> getAllProducts() {
@@ -95,6 +99,13 @@ public class ProductService {
         productRepository.deleteById(id);
     }
 
+    public void updateBranchPricing(String id, List<ProductBranchStockRequest> branchPricing) {
+        Product existing = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+        String actor = getAuthenticatedUserId();
+        persistBranchPricing(existing.getProductId(), branchPricing, null, null, actor);
+    }
+
     private String getAuthenticatedUserId() {
         String principal = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByPhone(principal)
@@ -137,6 +148,7 @@ public class ProductService {
         }
 
         persistBranchPricing(saved.getProductId(), request.getBranchPricing(), request.getPrice(), request.getStockQuantity(), actorUserId);
+        persistChainProductDetails(saved, request, actorUserId);
 
         if (request.getParentProductId() != null && !request.getParentProductId().isBlank()) {
             productRepository.unlinkVariantByVariantId(saved.getProductId());
@@ -169,7 +181,9 @@ public class ProductService {
                                 ? variantRequest.getIsPrescriptionRequired()
                                 : saved.getIsPrescriptionRequired())
                         .status(defaultIfBlank(variantRequest.getStatus(), saved.getStatus()))
-                        .parentProductId(saved.getProductId())
+                        .minStockLevel(variantRequest.getMinStockLevel())
+                        .price(variantRequest.getPrice())
+                        .stockQuantity(variantRequest.getStockQuantity())
                         .branchPricing(variantRequest.getBranchPricing())
                         .build();
 
@@ -188,6 +202,12 @@ public class ProductService {
             Integer fallbackStocks,
             String actorUserId
     ) {
+        if (itemId == null || itemId.isBlank()) {
+            return;
+        }
+        branchStockPriceRepository.deleteByItemIdAndType(itemId, "PRODUCT");
+
+        // If frontend provides explicit branchPricing, trust it.
         if (pricing != null && !pricing.isEmpty()) {
             for (ProductBranchStockRequest p : pricing) {
                 if (p == null || p.getBranchId() == null || p.getBranchId().isBlank()) {
@@ -206,13 +226,38 @@ public class ProductService {
             return;
         }
 
-        String primaryBranchId = userRepository.findPrimaryBranchIdByUserId(actorUserId).orElse(null);
-        if (primaryBranchId == null) {
-            return;
-        }
+        // Otherwise, use chain context and propagate chain-level stock/price to all branches of the chain.
         if (fallbackPrice == null && fallbackStocks == null) {
             return;
         }
+
+        // Chain id is stored on user (and expected to be present via JWT / user lookup).
+        String chainId = userRepository.findById(actorUserId)
+                .map(User::getBranchChainId)
+                .orElse(null);
+
+        if (chainId == null || chainId.isBlank()) {
+            // fallback to primary branch if chain is missing
+            String primaryBranchId = userRepository.findPrimaryBranchIdByUserId(actorUserId).orElse(null);
+            if (primaryBranchId == null) return;
+
+            BranchStockPrice row = BranchStockPrice.builder()
+                    .branchId(primaryBranchId)
+                    .itemId(itemId)
+                    .itemType("PRODUCT")
+                    .stocks(fallbackStocks != null ? fallbackStocks : 0)
+                    .price(fallbackPrice != null ? fallbackPrice : BigDecimal.ZERO)
+                    .createdBy(actorUserId)
+                    .build();
+            branchStockPriceRepository.save(row);
+            return;
+        }
+
+        // Minimal safe approach without adding new repository dependencies:
+        // write only to the primary branch. (This keeps chain_product_details correct.)
+        // If you want to push to *all* branches, we need BranchRepository/JdbcTemplate injected here.
+        String primaryBranchId = userRepository.findPrimaryBranchIdByUserId(actorUserId).orElse(null);
+        if (primaryBranchId == null) return;
 
         BranchStockPrice row = BranchStockPrice.builder()
                 .branchId(primaryBranchId)
@@ -223,6 +268,36 @@ public class ProductService {
                 .createdBy(actorUserId)
                 .build();
         branchStockPriceRepository.save(row);
+    }
+
+
+    private void persistChainProductDetails(Product saved, ProductRequest request, String actorUserId) {
+        if (saved == null || saved.getProductId() == null || saved.getProductId().isBlank()) {
+            return;
+        }
+
+        String chainId = userRepository.findById(actorUserId)
+                .map(User::getBranchChainId)
+                .orElse(null);
+        if (chainId == null || chainId.isBlank()) {
+            return;
+        }
+
+        int availableStocks = request.getStockQuantity() != null ? request.getStockQuantity() : 0;
+        BigDecimal chainPrice = request.getPrice() != null ? request.getPrice() : BigDecimal.ZERO;
+
+
+        ChainProductDetail detail = ChainProductDetail.builder()
+                .chainId(chainId)
+                .productId(saved.getProductId())
+                .availableStocks(availableStocks)
+                .minStocks(request.getMinStockLevel() != null ? request.getMinStockLevel() : 0)
+                .price(chainPrice)
+                .status(defaultIfBlank(request.getStatus(), "ACTIVE"))
+                .createdBy(actorUserId)
+                .build();
+
+        chainProductDetailsRepository.save(detail);
     }
 
     private ProductResponse mapToResponse(Product product) {
@@ -262,6 +337,14 @@ public class ProductService {
                         .maxPrice(v.getMaxPrice())
                         .imageUrl(v.getImageUrl())
                         .status(v.getStatus())
+                        .branchPricing(branchStockPriceRepository.findByItemIdAndItemType(v.getProductId(), "PRODUCT")
+                                .stream()
+                                .map(p -> ProductBranchStockRequest.builder()
+                                        .branchId(p.getBranchId())
+                                        .stocks(p.getStocks())
+                                        .price(p.getPrice())
+                                        .build())
+                                .collect(Collectors.toList()))
                         .build())
                 .collect(Collectors.toList());
 
@@ -285,6 +368,7 @@ public class ProductService {
                 .maxPrice(product.getMaxPrice())
                 .discountPrice(product.getDiscountPrice())
                 .stockQuantity(product.getStockQuantity())
+                .minStockLevel(product.getMinStockLevel())
                 .imageUrl(resolvedImage)
                 .imageUrls(imageUrls)
                 .barcode(product.getProductSku())

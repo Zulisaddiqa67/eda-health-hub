@@ -45,5 +45,9 @@ The application relies on a `.env` file (and Docker environment variables during
 
 ## Changelog
 
+### May 21, 2026
+- **Auth Updates:** Added `chainId` (from `branchChainId`) to `UserResponse` across all authentication and user endpoints (`AuthenticationService`, `UserController`) so the frontend has the manager's chain context.
+- **Product Variants Update:** Added `price` and `stockQuantity` directly to `ProductVariantRequest`. Updated `ProductService` to map these fields when saving variant children. This guarantees that variant pricing and stock are saved to `chain_product_details` even when no specific branches are selected during product publish.
+
 ### May 5, 2026
 - No backend changes in this session. All updates were frontend-only (logo integration across layout components).

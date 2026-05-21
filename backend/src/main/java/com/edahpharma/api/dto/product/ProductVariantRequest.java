@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Data
@@ -24,6 +25,9 @@ public class ProductVariantRequest {
     private String dosageForm;
     private String packSize;
     private String description;
+    private Integer minStockLevel;
+    private BigDecimal price;
+    private Integer stockQuantity;
     private String imageUrl;
     private String fileId;
     private Boolean isPrescriptionRequired;

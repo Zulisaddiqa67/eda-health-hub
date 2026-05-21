@@ -13,6 +13,7 @@ export default defineConfig(({ mode }) => ({
     },
     proxy: {
       '/api': {
+        // Vite runs inside the dev container; backend listens on 8080 inside the container.
         target: 'http://localhost:8080',
         changeOrigin: true,
       },

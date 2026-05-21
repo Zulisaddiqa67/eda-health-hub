@@ -32,6 +32,7 @@ public class ProductResponse {
     private BigDecimal maxPrice;
     private BigDecimal discountPrice;
     private Integer stockQuantity;
+    private Integer minStockLevel;
     private String imageUrl;
     private java.util.List<String> imageUrls;
     private String barcode;
@@ -59,5 +60,6 @@ public class ProductResponse {
         private BigDecimal maxPrice;
         private String imageUrl;
         private String status;
+        private java.util.List<ProductBranchStockRequest> branchPricing;
     }
 }

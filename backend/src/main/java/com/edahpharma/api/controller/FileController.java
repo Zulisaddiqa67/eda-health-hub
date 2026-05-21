@@ -86,4 +86,25 @@ public class FileController {
             return ResponseEntity.notFound().build();
         }
     }
+
+    // Public proxy endpoint for product images and other resources that should be visible
+    // across accounts without requiring authentication. This serves the physical file
+    // referenced by fileId but is intentionally exposed under a public URL space.
+    @GetMapping("/public-proxy/{fileId}")
+    public ResponseEntity<Resource> servePublicProxyFile(@PathVariable String fileId) throws IOException {
+        FileRecord record = fileService.getFileRecord(fileId);
+        if (record == null) return ResponseEntity.notFound().build();
+
+        Path path = Paths.get(record.getFilePath());
+        Resource resource = new UrlResource(path.toUri());
+
+        if (resource.exists()) {
+            return ResponseEntity.ok()
+                    .contentType(MediaType.parseMediaType(record.getFileType()))
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + record.getOriginalName() + "\"")
+                    .body(resource);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
 }

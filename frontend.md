@@ -114,6 +114,13 @@ This document provides a comprehensive overview of the frontend architecture, co
 
 ## Changelog
 
+### May 21, 2026 — API Integration Updates
+
+#### API Payload Changes
+- **Auth Context (`chainId`):** The `UserResponse` returned upon login/registration now includes a `chainId` field. This can be used on the frontend to maintain context of the chain the user belongs to.
+- **Product Variant Pricing:** The API now accepts `price` and `stockQuantity` directly at the root of the variant objects in the product creation payload (e.g. `request.variants[0].price`). 
+  - *Context:* Previously, variant prices and stock were only saved if they were passed inside the `branchPricing` array (which happens when branches are explicitly selected in the UI). Now, passing them at the variant root ensures default prices/stocks are saved globally/chain-wide into `chain_product_details` even when branches aren't selected.
+
 ### May 5, 2026 — Logo Integration
 
 #### Assets Added (`frontend/public/`)

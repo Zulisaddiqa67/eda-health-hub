@@ -124,9 +124,9 @@ const MedicineProductFullView = () => {
   const { token } = useAuth();
 
   const isEditMode = !!id && id !== "new";
-  const requestedType = "";//(searchParams.get("type") as "MEDICINE" | "PRODUCT") || "MEDICINE";
+  const requestedType = "";
   const isMedicine = false;
-  const apiBase = isMedicine ? "/api/v1/medicines" : "/api/v1/products";
+  const apiBase = "/api/v1/products";
 
   const [form, setForm] = useState<Record<string, any>>(isMedicine ? MEDICINE_DEFAULTS : PRODUCT_DEFAULTS);
   const [loading, setLoading] = useState(isEditMode);
@@ -173,6 +173,7 @@ const MedicineProductFullView = () => {
                 price: v.minPrice != null ? String(v.minPrice) : "",
                 stockQuantity: v.stockQuantity != null ? String(v.stockQuantity) : "",
                 imageUrl: v.imageUrl || "",
+                branchAssignments: v.branchPricing || [],
               }))
             );
           }
@@ -456,9 +457,10 @@ const MedicineProductFullView = () => {
     setAssignmentDraft({});
   };
 
-  const saveAssignmentModal = () => {
+  const saveAssignmentModal = async () => {
     if (assignmentModalVariantIndex == null) return;
     const isBaseProduct = assignmentModalVariantIndex === -1;
+    const variant = !isBaseProduct ? variants[assignmentModalVariantIndex] : null;
     const selectedAssignments: VariantBranchAssignment[] = availableBranches
       .filter((branch) => assignmentDraft[branch.branchId]?.selected)
       .map((branch) => ({
@@ -470,8 +472,36 @@ const MedicineProductFullView = () => {
         price: assignmentDraft[branch.branchId]?.price || "",
       }));
 
+    const persistBranchPricing = async (itemId?: string) => {
+      if (!itemId || itemId === "new") return;
+      try {
+        const body = selectedAssignments.map((a) => ({
+          branchId: a.branchId,
+          stocks: Number(a.stocks) || 0,
+          price: Number(a.price) || 0,
+        }));
+
+        const res = await apiFetch(`/api/v1/products/${itemId}/branch-pricing`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          toast.error(err.message || "Failed to save branch assignments.");
+        }
+      } catch (error) {
+        toast.error("Unable to save branch assignments. Please try again.");
+      }
+    };
+
     if (isBaseProduct) {
       setProductBranchAssignments(selectedAssignments);
+      await persistBranchPricing(id && id !== "new" ? id : undefined);
       closeAssignmentModal();
       return;
     }
@@ -481,6 +511,7 @@ const MedicineProductFullView = () => {
         ? { ...row, branchAssignments: selectedAssignments }
         : row
     )));
+    await persistBranchPricing(variant?.productId);
     closeAssignmentModal();
   };
 
@@ -533,6 +564,7 @@ const MedicineProductFullView = () => {
             packSize: form.packSize || "",
             price: Number(form.price) || 0,
             stockQuantity: Number(form.stockQuantity) || 0,
+            minStockLevel: Number(form.minStockLevel) || 0,
             fileId: form.fileId || null,
             branchPricing: productBranchAssignments.length > 0
               ? productBranchAssignments.map((a) => ({
@@ -540,15 +572,7 @@ const MedicineProductFullView = () => {
                   stocks: Number(a.stocks) || 0,
                   price: Number(a.price) || 0,
                 }))
-              : currentBranchId
-                ? [
-                    {
-                      branchId: currentBranchId,
-                      stocks: Number(form.stockQuantity) || 0,
-                      price: Number(form.price) || 0,
-                    },
-                  ]
-                : [],
+              : [],
             variants: variantsEnabled
               ? variants
                   .filter(v => v.productName.trim().length > 0)
@@ -569,21 +593,15 @@ const MedicineProductFullView = () => {
                     fileId: null,
                     isPrescriptionRequired: !!form.isPrescriptionRequired,
                     status: form.status || "ACTIVE",
+                    price: Number(v.price) || 0,
+                    stockQuantity: Number(v.stockQuantity) || 0,
                     branchPricing: (v.branchAssignments && v.branchAssignments.length > 0)
                       ? v.branchAssignments.map((a) => ({
                           branchId: a.branchId,
                           stocks: Number(a.stocks) || 0,
                           price: Number(a.price) || 0,
                         }))
-                      : currentBranchId
-                        ? [
-                            {
-                              branchId: currentBranchId,
-                              stocks: Number(v.stockQuantity) || 0,
-                              price: Number(v.price) || 0,
-                            },
-                          ]
-                        : [],
+                      : [],
                   }))
               : []
           };
@@ -729,28 +747,17 @@ const MedicineProductFullView = () => {
   const assignmentVariantTotal = assignmentIsBaseProduct
     ? (Number(form.stockQuantity) || 0)
     : (Number(assignmentVariant?.stockQuantity) || 0);
-  const assignmentRemaining = Math.max(0, assignmentVariantTotal - assignmentTotalAssigned);
+  const assignmentRemaining = assignmentVariantTotal - assignmentTotalAssigned;
+  const assignmentOverAllocated = assignmentRemaining < 0;
   const filteredAssignmentBranches = availableBranches.filter((branch) => {
     const q = assignmentSearch.trim().toLowerCase();
     if (!q) return true;
     const hay = `${branch.branchName} ${branch.city || ""} ${branch.address || ""}`.toLowerCase();
     return hay.includes(q);
   });
-  const selectedPrimaryCategoryName = (categoryPath[0]?.categories || [])
-    .find((cat) => cat.categoryId === categoryPath[0]?.selectedId)
-    ?.categoryName
-    ?.trim()
-    .toLowerCase() || "";
-
-  const selectedSubCategoryName = (categoryPath[1]?.categories || [])
-    .find((cat) => cat.categoryId === categoryPath[1]?.selectedId)
-    ?.categoryName
-    ?.trim()
-    .toLowerCase() || "";
-
-  const isMedicineTabletOrCapsule =
-    selectedPrimaryCategoryName.includes("medicine") &&
-    (selectedSubCategoryName === "tablets" || selectedSubCategoryName === "capsules");
+  const showPackSizeBasedOnDosageForm = ["TABLET", "TABLETS", "CAPSULE", "CAPSULES", "INJECTION"].includes(
+    String(form.dosageForm || "").trim().toUpperCase()
+  );
 
   if (!isMedicine) {
     return (
@@ -866,35 +873,22 @@ const MedicineProductFullView = () => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {!isMedicineTabletOrCapsule && (
-                    <Field label="Dosage Form">
-                      <div className="relative">
-                        <select
-                          name="dosageForm"
-                          value={form.dosageForm || ""}
-                          onChange={(e) => set("dosageForm", e.target.value)}
-                          className={cn(inputCls, "appearance-none pr-8 cursor-pointer")}
-                        >
-                          <option value="">Select dosage type</option>
-                          {PRODUCT_DOSAGE_TYPES.map((type) => (
-                            <option key={type} value={type}>{type}</option>
-                          ))}
-                        </select>
-                        <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" />
-                      </div>
-                    </Field>
-                  )}
-                  {isMedicineTabletOrCapsule && (
-                    <Field label="Pack Size">
-                      <input
-                        name="packSize"
-                        value={form.packSize || ""}
-                        onChange={handleChange}
-                        className={inputCls}
-                        placeholder="e.g. 10 tablets"
-                      />
-                    </Field>
-                  )}
+                  <Field label="Dosage Form">
+                    <div className="relative">
+                      <select
+                        name="dosageForm"
+                        value={form.dosageForm || ""}
+                        onChange={(e) => set("dosageForm", e.target.value)}
+                        className={cn(inputCls, "appearance-none pr-8 cursor-pointer")}
+                      >
+                        <option value="">Select dosage type</option>
+                        {PRODUCT_DOSAGE_TYPES.map((type) => (
+                          <option key={type} value={type}>{type}</option>
+                        ))}
+                      </select>
+                      <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" />
+                    </div>
+                  </Field>
                   <Field label="Prescription Required">
                     <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 h-10 bg-background">
                       <div>
@@ -919,6 +913,20 @@ const MedicineProductFullView = () => {
                       </button>
                     </div>
                   </Field>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {showPackSizeBasedOnDosageForm && (
+                    <Field label="Pack Size">
+                      <input
+                        name="packSize"
+                        value={form.packSize || ""}
+                        onChange={handleChange}
+                        className={inputCls}
+                        placeholder="e.g. 10 tablets"
+                      />
+                    </Field>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1191,8 +1199,8 @@ const MedicineProductFullView = () => {
                         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                       />
                       {currentImage ? (
-                        <div className="w-full md:w-[270px] h-28 overflow-hidden rounded-xl border border-border bg-background">
-                          <img src={currentImage} alt="Selected product" className="h-full w-full object-cover" />
+                        <div className="w-full md:w-[270px] h-28 overflow-hidden rounded-xl border border-border bg-background flex items-center justify-center">
+                          <img src={currentImage} alt="Selected product" className="max-h-full max-w-full object-contain" />
                         </div>
                       ) : (
                         <div className="w-full md:w-[270px] h-28 bg-background border border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 text-center px-4 hover:border-primary/40 hover:bg-primary/5 transition-all">
@@ -1288,7 +1296,6 @@ const MedicineProductFullView = () => {
             </div>
 
             <div className="flex items-center gap-3">
-              <Button variant="outline" className="h-11 flex-1 rounded-xl text-sm font-semibold">Save as Draft</Button>
               <Button onClick={handleSave} disabled={saving} className="h-11 flex-1 rounded-xl text-sm font-semibold bg-primary text-white">
                 {saving ? "Saving..." : "Publish Product"}
               </Button>
@@ -1330,7 +1337,10 @@ const MedicineProductFullView = () => {
                   </div>
                   <div className="rounded-lg border border-border bg-muted/20 px-3 py-2.5">
                     <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Remaining</p>
-                    <p className="text-2xl font-semibold leading-none mt-1">{assignmentRemaining}</p>
+                    <p className={cn(
+                      "text-2xl font-semibold leading-none mt-1",
+                      assignmentOverAllocated ? "text-destructive" : "text-foreground"
+                    )}>{assignmentRemaining}</p>
                   </div>
                 </div>
 
@@ -1465,7 +1475,19 @@ const MedicineProductFullView = () => {
                     <p className="text-xs text-muted-foreground">{selectedDraftBranchIds.length} branches selected • {assignmentTotalAssigned} units assigned</p>
                     <div className="flex items-center gap-2">
                       <Button type="button" variant="outline" onClick={closeAssignmentModal}>Cancel</Button>
-                      <Button type="button" onClick={saveAssignmentModal} className="bg-primary text-primary-foreground">Save Assignments</Button>
+                      <Button
+                        type="button"
+                        onClick={saveAssignmentModal}
+                        disabled={assignmentOverAllocated}
+                        className={cn(
+                          "h-fit rounded-lg px-4 py-2 text-sm font-semibold transition-all",
+                          assignmentOverAllocated
+                            ? "bg-muted/80 text-muted-foreground cursor-not-allowed"
+                            : "bg-primary text-primary-foreground hover:bg-primary/90"
+                        )}
+                      >
+                        Save Assignments
+                      </Button>
                     </div>
                   </div>
                 </div>

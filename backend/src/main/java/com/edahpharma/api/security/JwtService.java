@@ -34,6 +34,8 @@ public class JwtService {
     }
 
     public String generateToken(UserDetails userDetails) {
+        // NOTE: this is kept for backward compatibility.
+        // For chainId support, use generateToken(extraClaims, userDetails) and pass chainId in extraClaims.
         return generateToken(new HashMap<>(), userDetails);
     }
 
@@ -43,6 +45,9 @@ public class JwtService {
                 .map(GrantedAuthority::getAuthority)
                 .orElse("CLIENT");
         extraClaims.put("role", role);
+
+        // If upstream code provided chainId in extraClaims, keep it.
+        // Otherwise leave it absent.
         return Jwts.builder()
                 .claims(extraClaims)
                 .subject(userDetails.getUsername())
@@ -51,6 +56,8 @@ public class JwtService {
                 .signWith(getSignInKey())
                 .compact();
     }
+
+
 
     public boolean isTokenValid(String token, UserDetails userDetails) {
         final String username = extractUsername(token);

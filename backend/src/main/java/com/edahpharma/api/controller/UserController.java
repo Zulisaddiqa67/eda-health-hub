@@ -43,6 +43,7 @@ public class UserController {
                 .phone(user.getPhone())
                 .role(user.getRole())
                 .status(user.getStatus())
+                .chainId(user.getBranchChainId())
                 .pharmacyName(pharmacyName)
                 .build();
     }

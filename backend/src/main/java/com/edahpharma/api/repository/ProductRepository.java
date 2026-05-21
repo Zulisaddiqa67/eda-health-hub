@@ -41,6 +41,7 @@ public class ProductRepository {
             .minPrice(rs.getBigDecimal("min_price"))
             .maxPrice(rs.getBigDecimal("max_price"))
             .price(rs.getBigDecimal("min_price"))
+            .minStockLevel(rs.getInt("min_stocks"))
             .build();
 
     private static final String BASE_SELECT = """
@@ -64,9 +65,10 @@ public class ProductRepository {
                    p.created_at,
                    p.updated_at,
                    p.created_by,
-                   COALESCE(inv.total_stock, 0) AS stock_quantity,
-                   inv.min_price,
-                   inv.max_price
+                   COALESCE(chain_inv.total_stock, inv.total_stock, 0) AS stock_quantity,
+                   COALESCE(chain_inv.min_price, inv.min_price) AS min_price,
+                   COALESCE(chain_inv.max_price, inv.max_price) AS max_price,
+                   COALESCE(chain_inv.min_stocks, 0) AS min_stocks
             FROM products p
             LEFT JOIN categories c ON c.category_id = p.category_id
             LEFT JOIN (
@@ -78,6 +80,15 @@ public class ProductRepository {
                 WHERE item_type = 'PRODUCT'
                 GROUP BY item_id
             ) inv ON inv.item_id = p.product_id
+            LEFT JOIN (
+                SELECT product_id,
+                       SUM(available_stocks) AS total_stock,
+                       MIN(price) AS min_price,
+                       MAX(price) AS max_price,
+                       MIN(min_stocks) AS min_stocks
+                FROM chain_product_details
+                GROUP BY product_id
+            ) chain_inv ON chain_inv.product_id = p.product_id
             """;
 
     public List<Product> findAll() {
@@ -118,9 +129,10 @@ public class ProductRepository {
                        p.created_at,
                        p.updated_at,
                        p.created_by,
-                       COALESCE(inv.total_stock, 0) AS stock_quantity,
-                       inv.min_price,
-                       inv.max_price
+                       COALESCE(chain_inv.total_stock, inv.total_stock, 0) AS stock_quantity,
+                       COALESCE(chain_inv.min_price, inv.min_price) AS min_price,
+                       COALESCE(chain_inv.max_price, inv.max_price) AS max_price,
+                       COALESCE(chain_inv.min_stocks, 0) AS min_stocks
                 FROM products p
                 LEFT JOIN categories c ON c.category_id = p.category_id
                 LEFT JOIN (
@@ -132,6 +144,15 @@ public class ProductRepository {
                     WHERE item_type = 'PRODUCT'
                     GROUP BY item_id
                 ) inv ON inv.item_id = p.product_id
+                LEFT JOIN (
+                    SELECT product_id,
+                           SUM(available_stocks) AS total_stock,
+                           MIN(price) AS min_price,
+                           MAX(price) AS max_price,
+                           MIN(min_stocks) AS min_stocks
+                    FROM chain_product_details
+                    GROUP BY product_id
+                ) chain_inv ON chain_inv.product_id = p.product_id
                 WHERE LOWER(p.product_name) LIKE CONCAT('%', ?, '%')
                    OR LOWER(COALESCE(p.product_sku, '')) LIKE CONCAT('%', ?, '%')
                    OR LOWER(COALESCE(p.active_salt, '')) LIKE CONCAT('%', ?, '%')
@@ -234,7 +255,7 @@ public class ProductRepository {
         String sql = """
                 SELECT CASE
                            WHEN f.is_public = 1 THEN CONCAT('/api/files/public/', f.file_name)
-                           ELSE CONCAT('/api/files/private/', f.file_id)
+                           ELSE CONCAT('/api/files/public-proxy/', f.file_id)
                        END AS image_url
                 FROM product_images pi
                 JOIN files f ON f.file_id = pi.file_id
@@ -248,7 +269,7 @@ public class ProductRepository {
         String sql = """
                 SELECT CASE
                            WHEN f.is_public = 1 THEN CONCAT('/api/files/public/', f.file_name)
-                           ELSE CONCAT('/api/files/private/', f.file_id)
+                           ELSE CONCAT('/api/files/public-proxy/', f.file_id)
                        END AS image_url
                 FROM files f
                 WHERE f.file_id = ?

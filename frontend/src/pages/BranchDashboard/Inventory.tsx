@@ -25,11 +25,14 @@ type InventoryItem = {
   sku?: string;
   price?: number;
   discountPrice?: number;
+  minPrice?: number;
+  maxPrice?: number;
   stockQuantity?: number;
   isPrescriptionRequired?: boolean;
   prescriptionRequired?: boolean;
   status?: string | boolean;
   imageUrl?: string;
+  variants?: any[];
   variantCount?: number;
   pharmacyCount?: number;
   branchCount?: number;
@@ -73,7 +76,30 @@ const InventoryManager = () => {
           const productId = p?.productId || p?.id;
           let branchPricing: any[] = [];
 
-          if (productId) {
+          // If this product has variants, branch pricing may be stored per-variant.
+          // Fetch branch-pricing for each variant and combine results. Otherwise
+          // fall back to product-level branch-pricing.
+          if (Array.isArray(p?.variants) && p.variants.length > 0) {
+            try {
+              const pricingPerVariant = await Promise.all(
+                p.variants.map(async (v: any) => {
+                  const vid = v?.productId || v?.id;
+                  if (!vid) return [];
+                  try {
+                    const res = await apiFetch(`/api/v1/products/${vid}/branch-pricing`, {
+                      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+                    });
+                    return res.ok ? await res.json() : [];
+                  } catch {
+                    return [];
+                  }
+                })
+              );
+              branchPricing = pricingPerVariant.flat();
+            } catch {
+              branchPricing = [];
+            }
+          } else if (productId) {
             try {
               const pricingRes = await apiFetch(`/api/v1/products/${productId}/branch-pricing`, {
                 headers: token ? { Authorization: `Bearer ${token}` } : undefined,
@@ -88,13 +114,31 @@ const InventoryManager = () => {
             ? new Set(branchPricing.map((row: any) => row?.branchId).filter(Boolean)).size
             : 0;
 
-          return {
-            ...p,
-            branchPricing,
-            branchCount: uniqueBranchCount,
-            variantCount: Array.isArray(p?.variants) ? p.variants.length : 0,
-            itemType: "PRODUCT" as const,
-          };
+            const variantPrices: number[] = Array.isArray(p?.variants)
+              ? p.variants
+                  .map((v: any) => {
+                    const vprice = v?.price ?? v?.minPrice ?? v?.maxPrice ?? null;
+                    return vprice == null ? NaN : Number(vprice);
+                  })
+                  .filter((n: number) => !isNaN(n))
+              : [];
+
+            const computedMin = variantPrices.length
+              ? Math.min(...variantPrices)
+              : (typeof p?.price === "number" ? p.price : (p?.minPrice ?? 0));
+            const computedMax = variantPrices.length
+              ? Math.max(...variantPrices)
+              : (typeof p?.price === "number" ? p.price : (p?.maxPrice ?? computedMin));
+
+            return {
+              ...p,
+              branchPricing,
+              branchCount: uniqueBranchCount,
+              variantCount: Array.isArray(p?.variants) ? p.variants.length : 0,
+              minPrice: computedMin,
+              maxPrice: computedMax,
+              itemType: "PRODUCT" as const,
+            };
         })
       );
 
@@ -127,11 +171,47 @@ const InventoryManager = () => {
   const displayRx       = (item: InventoryItem) => item.prescriptionRequired || item.isPrescriptionRequired;
   const displaySku      = (item: InventoryItem) => item.sku || (item as any).productSku || "—";
   const displayCategory = (item: InventoryItem) => item.categoryName || item.category || "—";
-  const displayStock    = (item: InventoryItem) => item.stockQuantity ?? 0;
+  const displayImageUrl = (item: InventoryItem) => {
+    if (item.imageUrl) return item.imageUrl;
+    if (Array.isArray(item.variants)) {
+      const variant = item.variants.find((v: any) => v?.imageUrl || (Array.isArray(v?.imageUrls) && v.imageUrls.length > 0));
+      if (variant) return variant.imageUrl || variant.imageUrls?.[0] || "";
+    }
+    return "";
+  };
+  const displayStock    = (item: InventoryItem) => {
+    if (Array.isArray((item as any).variants) && (item as any).variants.length > 0) {
+      return (item as any).variants.reduce((sum: number, v: any) => {
+        const quantity = Number(v?.stockQuantity ?? 0);
+        return sum + (isNaN(quantity) ? 0 : quantity);
+      }, 0);
+    }
+    return item.stockQuantity ?? 0;
+  };
   const displayPharmacyCount = (item: InventoryItem) => {
     if (typeof item.pharmacyCount === "number") return item.pharmacyCount;
     if (typeof item.branchCount === "number") return item.branchCount;
-    if (Array.isArray(item.branchPricing)) return item.branchPricing.length;
+
+    // If branchPricing exists at product level, count unique branchIds
+    if (Array.isArray(item.branchPricing)) {
+      const ids = new Set((item.branchPricing as any[]).map(r => r?.branchId).filter(Boolean));
+      return ids.size;
+    }
+
+    // Check variants for branchAssignments/branchPricing entries
+    if (Array.isArray((item as any).variants)) {
+      const collected = new Set<string>();
+      (item as any).variants.forEach((v: any) => {
+        if (Array.isArray(v.branchAssignments)) {
+          v.branchAssignments.forEach((b: any) => { if (b?.branchId) collected.add(String(b.branchId)); });
+        }
+        if (Array.isArray(v.branchPricing)) {
+          v.branchPricing.forEach((b: any) => { if (b?.branchId) collected.add(String(b.branchId)); });
+        }
+      });
+      if (collected.size > 0) return collected.size;
+    }
+
     return 0;
   };
 
@@ -149,14 +229,17 @@ const InventoryManager = () => {
     const trimmed = url.trim();
     if (!trimmed) return "";
     if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    // If the returned path is already absolute on this origin, use it directly
+    if (trimmed.startsWith("/")) return trimmed;
 
     const baseFromEnv = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
     if (baseFromEnv) {
       return `${baseFromEnv}${trimmed.startsWith("/") ? trimmed : `/${trimmed}`}`;
     }
 
+    // Fallback to current host (preserve port if present)
     if (typeof window !== "undefined") {
-      const prefix = `${window.location.protocol}//${window.location.hostname}:8081`;
+      const prefix = `${window.location.protocol}//${window.location.host}`;
       return `${prefix}${trimmed.startsWith("/") ? trimmed : `/${trimmed}`}`;
     }
 
@@ -164,10 +247,19 @@ const InventoryManager = () => {
   };
 
   const displayPrice = (item: InventoryItem) => {
-    const base = item.price ?? 0;
-    const disc = (item as any).discountPrice ?? 0;
-    if (disc > 0 && disc < base) return `$${disc.toFixed(2)} - ${base.toFixed(2)}`;
-    return `$${base.toFixed(2)} - ${(base + 10).toFixed(2)}`;
+    const minPrice = typeof item.minPrice === "number" ? item.minPrice : item.price ?? 0;
+    const maxPrice = typeof item.maxPrice === "number" ? item.maxPrice : item.price ?? 0;
+    const discount = item.discountPrice ?? 0;
+
+    if (discount > 0 && discount < minPrice) {
+      return `$${discount.toFixed(2)} - $${maxPrice.toFixed(2)}`;
+    }
+
+    if (minPrice === maxPrice) {
+      return `$${minPrice.toFixed(2)}`;
+    }
+
+    return `$${minPrice.toFixed(2)} - $${maxPrice.toFixed(2)}`;
   };
 
   const lowStockItems = items.filter(i => displayStock(i) > 0 && displayStock(i) < LOW_STOCK_THRESHOLD);
@@ -393,7 +485,7 @@ const InventoryManager = () => {
                   Price Range <SortIcon col="price" />
                 </th>
                 <th className="px-4 py-3.5 font-semibold text-xs text-muted-foreground uppercase tracking-wide cursor-pointer select-none" onClick={() => handleSort("stock")}>
-                  Min Stock <SortIcon col="stock" />
+                  Total Inventory <SortIcon col="stock" />
                 </th>
                 <th className="px-4 py-3.5 font-semibold text-xs text-muted-foreground uppercase tracking-wide">Pharmacy</th>
                 <th className="px-4 py-3.5 font-semibold text-xs text-muted-foreground uppercase tracking-wide">Variants</th>
@@ -429,9 +521,9 @@ const InventoryManager = () => {
                     <tr key={id + idx} className="hover:bg-muted/10 transition-colors">
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-3">
-                          {item.imageUrl ? (
+                          {displayImageUrl(item) ? (
                             <img
-                              src={resolveImageUrl(item.imageUrl)}
+                              src={resolveImageUrl(displayImageUrl(item))}
                               alt={displayName(item)}
                               className="w-9 h-9 rounded-lg object-cover shrink-0 border border-border"
                             />
@@ -441,15 +533,15 @@ const InventoryManager = () => {
                             </div>
                           )}
                           <div>
-                            <p className="font-semibold text-foreground leading-tight truncate max-w-[220px]">{displayName(item)}</p>
+                            <p className="font-medium text-foreground leading-tight truncate max-w-[220px]">{displayName(item)}</p>
                             {displayRx(item) && (
-                              <p className="text-[11px] text-primary font-medium mt-0.5">Requires Prescription</p>
+                              <p className="text-xs text-primary font-medium mt-0.5">Requires Prescription</p>
                             )}
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-4 text-sm text-foreground truncate">{displayCategory(item)}</td>
-                      <td className="px-4 py-4 text-xs text-muted-foreground font-mono truncate">{displaySku(item)}</td>
+                      <td className="px-4 py-4 text-sm text-muted-foreground truncate">{displaySku(item)}</td>
                       <td className="px-4 py-4 text-sm font-medium text-foreground">{displayPrice(item)}</td>
                       <td className="px-4 py-4">
                         <span className={cn("text-sm font-semibold inline-flex items-center gap-1.5", isLow ? "text-orange-500" : "text-foreground")}>

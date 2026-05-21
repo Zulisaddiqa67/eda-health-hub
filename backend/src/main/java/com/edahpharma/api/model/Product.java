@@ -41,6 +41,7 @@ public class Product {
     private BigDecimal minPrice;
     private BigDecimal maxPrice;
     private Integer stockQuantity;
+    private Integer minStockLevel;
 
     // Variant metadata
     private String parentProductId;

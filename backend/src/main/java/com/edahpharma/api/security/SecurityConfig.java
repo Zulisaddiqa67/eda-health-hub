@@ -43,6 +43,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/api/v1/public/**").permitAll()
                         .requestMatchers("/api/files/public/**").permitAll()
+                        .requestMatchers("/api/files/public-proxy/**").permitAll()
 
                         // Schedule Rules
                         .requestMatchers("/api/v1/schedules/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN", "DOCTOR")

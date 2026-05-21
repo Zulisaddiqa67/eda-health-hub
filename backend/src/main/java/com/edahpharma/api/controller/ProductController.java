@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestMethod;
 
 import java.util.List;
 
@@ -73,6 +74,12 @@ public class ProductController {
     @PutMapping("/{id}")
     public ResponseEntity<ProductResponse> updateProduct(@PathVariable String id, @RequestBody ProductRequest request) {
         return ResponseEntity.ok(productService.updateProduct(id, request));
+    }
+
+    @RequestMapping(value = "/{id}/branch-pricing", method = {RequestMethod.PUT, RequestMethod.POST})
+    public ResponseEntity<Void> updateBranchPricing(@PathVariable String id, @RequestBody java.util.List<ProductBranchStockRequest> branchPricing) {
+        productService.updateBranchPricing(id, branchPricing);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")

@@ -28,6 +28,7 @@ public class ProductRequest {
     private String fileId;
     private BigDecimal price;
     private Integer stockQuantity;
+    private Integer minStockLevel;
     private Boolean isPrescriptionRequired;
     private String status;
     private String parentProductId;

@@ -52,11 +52,17 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
     try {
       const response = await fetch(url, requestInit);
       if (response.status === 401) {
-        // Token is invalid/expired
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-        localStorage.removeItem("tokenExpiry");
-        window.location.href = "/login";
+        // Only redirect if user was already authenticated (token exists)
+        // This prevents redirecting on failed login attempts
+        const hasToken = localStorage.getItem("token");
+        if (hasToken) {
+          // Token is invalid/expired - user was logged in
+          localStorage.removeItem("token");
+          localStorage.removeItem("user");
+          localStorage.removeItem("tokenExpiry");
+          window.location.href = "/login";
+        }
+        // If no token exists, it's a failed login attempt - let the component handle the error
       }
       return response;
     } catch (error) {
