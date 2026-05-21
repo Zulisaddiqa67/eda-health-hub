@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import apiFetch from "@/api/apiClient";
 import { useAuth } from "@/context/AuthContext";
 import { Loader2 } from "lucide-react";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "react-toastify";
+import PhoneInput from "react-phone-number-input";
+import { isValidPhoneNumber } from "react-phone-number-input";
 
 const AddManager = () => {
   const navigate = useNavigate();
@@ -57,6 +59,13 @@ const AddManager = () => {
     e.preventDefault();
     setLoading(true);
     setError(null);
+
+    if (mobile && !isValidPhoneNumber(mobile)) {
+      setError("Please enter a valid mobile number.");
+      setLoading(false);
+      return;
+    }
+
     try {
       const endpoint = isEditMode ? `/api/v1/users/managers/${managerId}` : "/api/v1/users/managers";
       const method = isEditMode ? "PUT" : "POST";
@@ -78,10 +87,9 @@ const AddManager = () => {
         throw new Error(data?.message || `Failed to ${isEditMode ? "update" : "add"} manager. Please try again.`);
       }
 
-      toast({
-        variant: "success",
-        description: isEditMode ? "User has been updated successfully" : "User has been added successfully",
-      });
+      toast.success(
+        isEditMode ? "User has been updated successfully" : "User has been added successfully"
+      );
 
       navigate("/branch-dashboard/users");
     } catch (err: any) {
@@ -100,7 +108,7 @@ const AddManager = () => {
   }
 
   return (
-    <div className="w-full space-y-4 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
+    <div className="w-full pt-6 space-y-4 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
       <form onSubmit={handleSubmit} className="max-w-[860px] bg-card border border-border rounded-xl shadow-sm overflow-hidden">
         <div className="px-6 py-6 border-b border-border">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">{isEditMode ? "Edit Manager" : "Add New Manager"}</h1>
@@ -126,15 +134,15 @@ const AddManager = () => {
 
             <div>
               <label className="block text-[13px] font-semibold text-foreground mb-2" htmlFor="mobile">Mobile Number *</label>
-          <input
-            id="mobile"
-            type="tel"
-            className="w-full h-11 px-4 border border-border rounded-xl bg-background/60 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50"
-            placeholder="+123 345676631"
-            value={mobile}
-            onChange={e => setMobile(e.target.value)}
-            required
-          />
+              <PhoneInput
+                id="mobile"
+                international
+                defaultCountry="CM"
+                placeholder="Enter your mobile number"
+                value={mobile || undefined}
+                onChange={(value) => setMobile(value || "")}
+                required
+              />
             </div>
 
             <div>

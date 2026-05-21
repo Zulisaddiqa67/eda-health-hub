@@ -8,12 +8,12 @@ import { Loader2 } from "lucide-react";
 import apiFetch from "@/api/apiClient";
 import PhoneInput from "react-phone-number-input";
 import { isValidPhoneNumber } from "react-phone-number-input";
+import { toast } from "react-toastify";
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
   const [mobileNumber, setMobileNumber] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,7 +22,6 @@ const ForgotPassword = () => {
       return;
     }
     setLoading(true);
-    setError("");
     try {
       const res = await apiFetch("/api/v1/auth/forgot-password/send-otp", {
         method: "POST",
@@ -36,7 +35,7 @@ const ForgotPassword = () => {
         state: { phone: mobileNumber, letterPrefix: data.letterPrefix },
       });
     } catch (err: any) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -57,11 +56,6 @@ const ForgotPassword = () => {
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            {error && (
-              <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-md font-medium">
-                {error}
-              </div>
-            )}
             <div className="space-y-2">
               <Label htmlFor="mobile" className="font-semibold text-sm">Mobile Number</Label>
               <PhoneInput

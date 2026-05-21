@@ -18,7 +18,7 @@ import apiFetch from "@/api/apiClient";
 import { useAuth } from "@/context/AuthContext";
 import MapPickerModal from "@/components/BranchDashboard/MapPickerModal";
 import { Country, State, City } from "country-state-city";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "react-toastify";
 
 interface Manager {
   id: string;
@@ -227,10 +227,9 @@ const AddPharmacy = () => {
         throw new Error(d?.message || "Failed to save pharmacy.");
       }
 
-      toast({
-        variant: "success",
-        description: isEditMode ? "Pharmacy has been updated successfully" : "Pharmacy has been added successfully",
-      });
+      toast.success(
+        isEditMode ? "Pharmacy has been updated successfully" : "Pharmacy has been added successfully"
+      );
 
       navigate("/branch-dashboard/pharmacies");
     } catch (e: any) {
@@ -249,7 +248,7 @@ const AddPharmacy = () => {
   }
 
   return (
-    <div className="w-full space-y-4 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
+    <div className="w-full pt-6 space-y-4 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
         <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
           <div className="px-6 py-6 border-b border-border">

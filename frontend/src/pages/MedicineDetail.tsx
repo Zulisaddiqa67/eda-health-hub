@@ -19,7 +19,7 @@ import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/context/CartContext";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { mockMedicines, mockBranches, Medicine } from "@/lib/mockData";
 import { cn } from "@/lib/utils";
 
@@ -55,10 +55,7 @@ const MedicineDetail = () => {
       format: m.category,
       requiresPrescription: m.isPrescriptionRequired
     });
-    toast.success(`${m.name} added to cart`, {
-      icon: <ShoppingCart size={16} className="text-primary" />,
-      description: "Item successfully added to your secure checkout."
-    });
+    toast.success(`${m.name} added to cart. Item successfully added to your secure checkout.`);
   };
 
   const similarMedicines = mockMedicines

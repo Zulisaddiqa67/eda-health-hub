@@ -6,7 +6,7 @@ import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/context/AuthContext";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { useCart } from "@/context/CartContext";
 import { Branch, Medicine, mockBranches, mockMedicines } from "@/lib/mockData";
 import { cn } from "@/lib/utils";
@@ -33,7 +33,7 @@ const BranchCard = ({ p, isExpanded, onToggleExpand, selectedMedicineIds, addToC
       format: medicine.category,
       requiresPrescription: medicine.isPrescriptionRequired
     });
-    toast.success(`${medicine.name} added to cart`, { description: `Fulfilled by ${p.name}` });
+    toast.success(`${medicine.name} added to cart. Fulfilled by ${p.name}`);
   };
 
   const handleAddAll = (e: React.MouseEvent) => {

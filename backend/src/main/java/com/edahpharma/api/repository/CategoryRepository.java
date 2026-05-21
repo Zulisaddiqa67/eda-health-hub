@@ -68,6 +68,10 @@ public class CategoryRepository {
     }
 
     public List<Category> findTopLevelByType(String type) {
+        if (type == null || type.isEmpty()) {
+            String sql = "SELECT * FROM categories WHERE parent_id IS NULL AND is_active = 1 AND approval_status = 'APPROVED'";
+            return jdbcTemplate.query(sql, rowMapper);
+        }
         if ("PRODUCT".equalsIgnoreCase(type)) {
             String sql = "SELECT * FROM categories WHERE (category_type IS NULL OR UPPER(category_type) <> 'MEDICINE') AND parent_id IS NULL AND is_active = 1 AND approval_status = 'APPROVED'";
             return jdbcTemplate.query(sql, rowMapper);

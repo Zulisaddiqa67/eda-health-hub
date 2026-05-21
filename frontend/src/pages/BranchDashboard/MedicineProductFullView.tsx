@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import apiFetch from "@/api/apiClient";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "react-toastify";
 
 type Category = { categoryId: string; categoryName: string; categoryType?: string };
 type ProductMatch = {
@@ -124,8 +124,8 @@ const MedicineProductFullView = () => {
   const { token } = useAuth();
 
   const isEditMode = !!id && id !== "new";
-  const requestedType = (searchParams.get("type") as "MEDICINE" | "PRODUCT") || "MEDICINE";
-  const isMedicine = requestedType === "MEDICINE";
+  const requestedType = "";//(searchParams.get("type") as "MEDICINE" | "PRODUCT") || "MEDICINE";
+  const isMedicine = false;
   const apiBase = isMedicine ? "/api/v1/medicines" : "/api/v1/products";
 
   const [form, setForm] = useState<Record<string, any>>(isMedicine ? MEDICINE_DEFAULTS : PRODUCT_DEFAULTS);
@@ -600,10 +600,9 @@ const MedicineProductFullView = () => {
         return;
       }
 
-      toast({
-        variant: "success",
-        description: isEditMode ? "Product has been updated successfully" : "Product has been added successfully",
-      });
+      toast.success(
+        isEditMode ? "Product has been updated successfully" : "Product has been added successfully"
+      );
 
       navigate("/branch-dashboard/inventory");
     } catch {
@@ -755,7 +754,7 @@ const MedicineProductFullView = () => {
 
   if (!isMedicine) {
     return (
-      <div className="w-full space-y-4 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
+      <div className="w-full pt-6 space-y-4 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
         <div className="flex items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">{isEditMode ? (form.productName || "Edit Product") : "Add New Product"}</h1>
@@ -831,30 +830,6 @@ const MedicineProductFullView = () => {
                       </div>
                     </Field>
                   </div>
-                  <Field label="Category">
-                    <div className="space-y-2">
-                      {categoryPath.map((level, levelIndex) => (
-                        <div key={`cat-level-${level.level}`} className="relative">
-                          <select
-                            value={level.selectedId || ""}
-                            onChange={(e) => handleCategoryChange(levelIndex, e.target.value)}
-                            className={cn(inputCls, "appearance-none pr-8 cursor-pointer")}
-                          >
-                            <option value="">
-                              {levelIndex === 0 ? "Select category" : "Select sub-category"}
-                            </option>
-                            {level.categories.map((cat) => (
-                              <option key={cat.categoryId} value={cat.categoryId}>{cat.categoryName}</option>
-                            ))}
-                          </select>
-                          <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" />
-                        </div>
-                      ))}
-                    </div>
-                  </Field>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Field label="SKU/Code">
                     <div className="relative">
                       <Hash size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -867,28 +842,6 @@ const MedicineProductFullView = () => {
                       />
                     </div>
                   </Field>
-                  <div className="flex items-center justify-between gap-3 pt-6 md:pt-0 rounded-lg border border-border px-3 h-10 bg-background">
-                    <div>
-                      <p className="text-xs font-medium text-foreground">Prescription required</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const cur = form.prescriptionRequired || form.isPrescriptionRequired;
-                        set("prescriptionRequired", !cur);
-                        set("isPrescriptionRequired", !cur);
-                      }}
-                      className={cn(
-                        "relative w-10 h-5 rounded-full transition-colors duration-200 focus:outline-none",
-                        (form.prescriptionRequired || form.isPrescriptionRequired) ? "bg-primary" : "bg-muted"
-                      )}
-                    >
-                      <div className={cn(
-                        "absolute top-1 left-1 w-3 h-3 bg-white rounded-full shadow transition-transform duration-200",
-                        (form.prescriptionRequired || form.isPrescriptionRequired) ? "translate-x-5" : "translate-x-0"
-                      )} />
-                    </button>
-                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -910,6 +863,9 @@ const MedicineProductFullView = () => {
                       placeholder="e.g. 500mg"
                     />
                   </Field>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {!isMedicineTabletOrCapsule && (
                     <Field label="Dosage Form">
                       <div className="relative">
@@ -939,6 +895,54 @@ const MedicineProductFullView = () => {
                       />
                     </Field>
                   )}
+                  <Field label="Prescription Required">
+                    <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 h-10 bg-background">
+                      <div>
+                        <p className="text-xs font-medium text-foreground">Prescription required</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const cur = form.prescriptionRequired || form.isPrescriptionRequired;
+                          set("prescriptionRequired", !cur);
+                          set("isPrescriptionRequired", !cur);
+                        }}
+                        className={cn(
+                          "relative w-10 h-5 rounded-full transition-colors duration-200 focus:outline-none",
+                          (form.prescriptionRequired || form.isPrescriptionRequired) ? "bg-primary" : "bg-muted"
+                        )}
+                      >
+                        <div className={cn(
+                          "absolute top-1 left-1 w-3 h-3 bg-white rounded-full shadow transition-transform duration-200",
+                          (form.prescriptionRequired || form.isPrescriptionRequired) ? "translate-x-5" : "translate-x-0"
+                        )} />
+                      </button>
+                    </div>
+                  </Field>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Field label="Category">
+                    <div className="space-y-2">
+                      {categoryPath.map((level, levelIndex) => (
+                        <div key={`cat-level-${level.level}`} className="relative">
+                          <select
+                            value={level.selectedId || ""}
+                            onChange={(e) => handleCategoryChange(levelIndex, e.target.value)}
+                            className={cn(inputCls, "appearance-none pr-8 cursor-pointer")}
+                          >
+                            <option value="">
+                              {levelIndex === 0 ? "Select category" : "Select sub-category"}
+                            </option>
+                            {level.categories.map((cat) => (
+                              <option key={cat.categoryId} value={cat.categoryId}>{cat.categoryName}</option>
+                            ))}
+                          </select>
+                          <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" />
+                        </div>
+                      ))}
+                    </div>
+                  </Field>
                 </div>
 
                 <Field label="Description" col={2}>
@@ -1474,7 +1478,7 @@ const MedicineProductFullView = () => {
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-4 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
+    <div className="max-w-5xl mx-auto pt-6 space-y-4 md:space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
 
       {/* ── Header ── */}
       <div className="flex items-center justify-between gap-4 sticky top-16 md:top-20 z-30 bg-background/90 backdrop-blur-md py-2 -mx-2 px-2 border-b border-border">

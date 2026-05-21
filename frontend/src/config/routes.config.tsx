@@ -44,6 +44,7 @@ import BranchUsers from "../pages/BranchDashboard/Users.tsx";
 import BranchPharmacies from "../pages/BranchDashboard/Pharmacies";
 import BranchRefunds from "../pages/BranchDashboard/Refunds";
 import BranchFraudDetection from "../pages/BranchDashboard/FraudDetection";
+import BranchSupport from "../pages/BranchDashboard/Support";
 import AddManager from "../pages/BranchDashboard/AddManager";
 import AddPharmacy from "../pages/BranchDashboard/AddPharmacy";
 
@@ -232,8 +233,8 @@ export const APP_ROUTES: AppRoute[] = [
         sidebar: { label: "Analytics", icon: TrendingUp, dashboardRole: "branch", group: "secondary", order: 8 }
       },
       { 
-        path: "support", 
-        element: <BranchOverview />,
+        path: "support",
+        element: <BranchSupport />,
         sidebar: { label: "Support", icon: HelpCircle, dashboardRole: "branch", group: "secondary", order: 9 }
       },
       { 

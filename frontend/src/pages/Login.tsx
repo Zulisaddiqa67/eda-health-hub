@@ -10,6 +10,7 @@ import { useAuth } from "@/context/AuthContext";
 import apiFetch from "@/api/apiClient";
 import { Loader2 } from "lucide-react";
 import PhoneInput from "react-phone-number-input";
+import { toast } from "react-toastify";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -19,12 +20,10 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setError("");
 
     try {
       const response = await apiFetch("/api/v1/auth/login", {
@@ -48,7 +47,7 @@ const Login = () => {
         navigate("/");
       }
     } catch (err: any) {
-      setError(err.message);
+      toast.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -68,11 +67,6 @@ const Login = () => {
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {error && (
-            <div className="p-3 bg-destructive/10 text-destructive text-sm rounded-md font-medium">
-              {error}
-            </div>
-          )}
           <div className="space-y-2">
             <Label htmlFor="mobile" className="font-semibold text-sm">Mobile Number</Label>
             <PhoneInput

@@ -86,7 +86,7 @@ public class AuthenticationService {
 
                 Optional<User> existingUser = userRepository.findByPhone(phone);
                 if (existingUser.isPresent() && !canCompleteInvitedBranchAdminSignup(existingUser.get())) {
-                        throw new IllegalArgumentException("This account is not eligible for signup. Please contact support.");
+                        throw new IllegalArgumentException("Phone number is already registered. Please login.");
                 }
 
                 String prefix = otpService.sendOtp(phone);
@@ -109,7 +109,7 @@ public class AuthenticationService {
                 User user = userRepository.findByPhone(phone).orElse(null);
                 if (user != null) {
                         if (!canCompleteInvitedBranchAdminSignup(user)) {
-                                throw new IllegalArgumentException("This account is not eligible for signup. Please contact support.");
+                                throw new IllegalArgumentException("Phone number is already registered. Please login.");
                         }
 
                         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
