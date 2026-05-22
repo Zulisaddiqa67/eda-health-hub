@@ -33,6 +33,11 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
 
   const headers = new Headers(options.headers || {});
   const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+  const token = localStorage.getItem("token");
+
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
 
   // Let the browser set multipart boundary for FormData bodies.
   if (!isFormData && !headers.has("Content-Type")) {

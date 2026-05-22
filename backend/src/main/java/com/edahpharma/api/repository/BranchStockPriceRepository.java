@@ -19,6 +19,7 @@ public class BranchStockPriceRepository {
     private boolean hasItemIdColumn;
     private boolean hasItemTypeColumn;
     private boolean hasMedicineIdColumn;
+        private String minStockColumnName;
 
     private final RowMapper<BranchStockPrice> rowMapper = (rs, rowNum) -> BranchStockPrice.builder()
             .branchId(rs.getString("branch_id"))
@@ -26,6 +27,7 @@ public class BranchStockPriceRepository {
             .itemType(hasItemTypeColumn ? rs.getString("item_type") : "MEDICINE")
             .stocks(rs.getInt("stocks"))
             .price(rs.getBigDecimal("price"))
+            .minStock(minStockColumnName == null || rs.getObject(minStockColumnName) == null ? null : rs.getInt(minStockColumnName))
             .createdBy(rs.getString("created_by"))
             .createdAt(rs.getTimestamp("created_at") != null ? rs.getTimestamp("created_at").toLocalDateTime() : null)
             .updatedAt(rs.getTimestamp("updated_at") != null ? rs.getTimestamp("updated_at").toLocalDateTime() : null)
@@ -36,6 +38,11 @@ public class BranchStockPriceRepository {
         hasItemIdColumn = hasColumn("item_id");
         hasItemTypeColumn = hasColumn("item_type");
         hasMedicineIdColumn = hasColumn("medicine_id");
+        if (hasColumn("min_stock")) {
+            minStockColumnName = "min_stock";
+        } else if (hasColumn("min_stocks")) {
+            minStockColumnName = "min_stocks";
+        }
 
         // Legacy schema uses medicine_id only. Add new columns and backfill for product support.
         if (!hasItemIdColumn) {
@@ -50,6 +57,11 @@ public class BranchStockPriceRepository {
             jdbcTemplate.execute("ALTER TABLE branches_stock_price ADD COLUMN item_type VARCHAR(20) NULL DEFAULT 'MEDICINE'");
             hasItemTypeColumn = true;
             jdbcTemplate.execute("UPDATE branches_stock_price SET item_type = 'MEDICINE' WHERE item_type IS NULL OR item_type = ''");
+        }
+
+        if (minStockColumnName == null) {
+            jdbcTemplate.execute("ALTER TABLE branches_stock_price ADD COLUMN min_stock INT DEFAULT 0");
+            minStockColumnName = "min_stock";
         }
     }
 
@@ -109,13 +121,13 @@ public class BranchStockPriceRepository {
                 stock.getBranchId(), stock.getItemId(), stock.getItemType());
 
             if (count != null && count > 0) {
-            String sql = "UPDATE branches_stock_price SET stocks = ?, price = ?, updated_at = CURRENT_TIMESTAMP WHERE branch_id = ? AND item_id = ? AND item_type = ?";
-            jdbcTemplate.update(sql, stock.getStocks(), stock.getPrice(),
+            String sql = "UPDATE branches_stock_price SET stocks = ?, price = ?, " + minStockColumnName + " = ?, updated_at = CURRENT_TIMESTAMP WHERE branch_id = ? AND item_id = ? AND item_type = ?";
+            jdbcTemplate.update(sql, stock.getStocks(), stock.getPrice(), stock.getMinStock() != null ? stock.getMinStock() : 0,
                 stock.getBranchId(), stock.getItemId(), stock.getItemType());
             } else {
-            String sql = "INSERT INTO branches_stock_price (branch_id, item_id, item_type, stocks, price, created_by) VALUES (?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO branches_stock_price (branch_id, item_id, item_type, stocks, price, " + minStockColumnName + ", created_by) VALUES (?, ?, ?, ?, ?, ?, ?)";
             jdbcTemplate.update(sql, stock.getBranchId(), stock.getItemId(), stock.getItemType(),
-                stock.getStocks(), stock.getPrice(), stock.getCreatedBy());
+                stock.getStocks(), stock.getPrice(), stock.getMinStock() != null ? stock.getMinStock() : 0, stock.getCreatedBy());
             }
             return;
         }
@@ -126,11 +138,11 @@ public class BranchStockPriceRepository {
                 stock.getBranchId(), stock.getItemId());
 
         if (count != null && count > 0) {
-            String sql = "UPDATE branches_stock_price SET stocks = ?, price = ?, updated_at = CURRENT_TIMESTAMP WHERE branch_id = ? AND medicine_id = ?";
-            jdbcTemplate.update(sql, stock.getStocks(), stock.getPrice(), stock.getBranchId(), stock.getItemId());
+            String sql = "UPDATE branches_stock_price SET stocks = ?, price = ?, " + minStockColumnName + " = ?, updated_at = CURRENT_TIMESTAMP WHERE branch_id = ? AND medicine_id = ?";
+            jdbcTemplate.update(sql, stock.getStocks(), stock.getPrice(), stock.getMinStock() != null ? stock.getMinStock() : 0, stock.getBranchId(), stock.getItemId());
         } else {
-            String sql = "INSERT INTO branches_stock_price (branch_id, medicine_id, stocks, price, created_by) VALUES (?, ?, ?, ?, ?)";
-            jdbcTemplate.update(sql, stock.getBranchId(), stock.getItemId(), stock.getStocks(), stock.getPrice(), stock.getCreatedBy());
+            String sql = "INSERT INTO branches_stock_price (branch_id, medicine_id, stocks, price, " + minStockColumnName + ", created_by) VALUES (?, ?, ?, ?, ?, ?)";
+            jdbcTemplate.update(sql, stock.getBranchId(), stock.getItemId(), stock.getStocks(), stock.getPrice(), stock.getMinStock() != null ? stock.getMinStock() : 0, stock.getCreatedBy());
         }
     }
 

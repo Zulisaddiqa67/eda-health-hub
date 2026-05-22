@@ -18,6 +18,7 @@ public class BranchStockPrice {
     private String itemType; // MEDICINE or PRODUCT
     private Integer stocks;
     private BigDecimal price;
+    private Integer minStock;
     private String createdBy;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

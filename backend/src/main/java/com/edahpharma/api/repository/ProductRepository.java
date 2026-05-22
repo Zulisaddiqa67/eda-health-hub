@@ -91,14 +91,64 @@ public class ProductRepository {
             ) chain_inv ON chain_inv.product_id = p.product_id
             """;
 
+            private static final String CHAIN_SELECT = """
+                 SELECT p.product_id,
+                     p.product_name,
+                     p.product_sku,
+                     p.product_type,
+                     p.category_id,
+                     c.category_name,
+                     p.brand_name,
+                     p.manufacturer,
+                     p.active_salt,
+                     p.salt_strength,
+                     p.dosage_form,
+                     p.pack_size,
+                     p.description,
+                     p.image_url,
+                     p.file_id,
+                     p.is_prescription_required,
+                     p.status,
+                     p.created_at,
+                     p.updated_at,
+                     p.created_by,
+                     COALESCE(chain_inv.total_stock, 0) AS stock_quantity,
+                     chain_inv.min_price AS min_price,
+                     chain_inv.max_price AS max_price,
+                     COALESCE(chain_inv.min_stocks, 0) AS min_stocks
+                 FROM products p
+                 LEFT JOIN categories c ON c.category_id = p.category_id
+                 JOIN (
+                  SELECT product_id,
+                      SUM(available_stocks) AS total_stock,
+                      MIN(price) AS min_price,
+                      MAX(price) AS max_price,
+                      MIN(min_stocks) AS min_stocks
+                  FROM chain_product_details
+                  WHERE chain_id = ?
+                  GROUP BY product_id
+                 ) chain_inv ON chain_inv.product_id = p.product_id
+                 """;
+
     public List<Product> findAll() {
         String sql = BASE_SELECT + " ORDER BY p.updated_at DESC";
         return jdbcTemplate.query(sql, rowMapper);
     }
 
+    public List<Product> findAllByChainId(String chainId) {
+        String sql = CHAIN_SELECT + " ORDER BY p.updated_at DESC";
+        return jdbcTemplate.query(sql, rowMapper, chainId);
+    }
+
     public Optional<Product> findById(String id) {
         String sql = BASE_SELECT + " WHERE p.product_id = ?";
         List<Product> list = jdbcTemplate.query(sql, rowMapper, id);
+        return list.stream().findFirst();
+    }
+
+    public Optional<Product> findByIdAndChainId(String id, String chainId) {
+        String sql = CHAIN_SELECT + " WHERE p.product_id = ?";
+        List<Product> list = jdbcTemplate.query(sql, rowMapper, chainId, id);
         return list.stream().findFirst();
     }
 
@@ -169,6 +219,67 @@ public class ProductRepository {
                 """;
 
         return jdbcTemplate.query(sql, rowMapper, q, q, q, q, q, q, q, limit);
+    }
+
+    public List<Product> searchByKeywordAndChainId(String keyword, int limit, String chainId) {
+        String q = keyword == null ? "" : keyword.trim().toLowerCase();
+        if (q.length() < 3) {
+            return List.of();
+        }
+
+        String sql = """
+                SELECT p.product_id,
+                       p.product_name,
+                       p.product_sku,
+                       p.product_type,
+                       p.category_id,
+                       c.category_name,
+                       p.brand_name,
+                       p.manufacturer,
+                       p.active_salt,
+                       p.salt_strength,
+                       p.dosage_form,
+                       p.pack_size,
+                       p.description,
+                       p.image_url,
+                       p.file_id,
+                       p.is_prescription_required,
+                       p.status,
+                       p.created_at,
+                       p.updated_at,
+                       p.created_by,
+                       COALESCE(chain_inv.total_stock, 0) AS stock_quantity,
+                       chain_inv.min_price AS min_price,
+                       chain_inv.max_price AS max_price,
+                       COALESCE(chain_inv.min_stocks, 0) AS min_stocks
+                FROM products p
+                LEFT JOIN categories c ON c.category_id = p.category_id
+                JOIN (
+                    SELECT product_id,
+                           SUM(available_stocks) AS total_stock,
+                           MIN(price) AS min_price,
+                           MAX(price) AS max_price,
+                           MIN(min_stocks) AS min_stocks
+                    FROM chain_product_details
+                    WHERE chain_id = ?
+                    GROUP BY product_id
+                ) chain_inv ON chain_inv.product_id = p.product_id
+                WHERE LOWER(p.product_name) LIKE CONCAT('%', ?, '%')
+                   OR LOWER(COALESCE(p.product_sku, '')) LIKE CONCAT('%', ?, '%')
+                   OR LOWER(COALESCE(p.active_salt, '')) LIKE CONCAT('%', ?, '%')
+                ORDER BY
+                    CASE
+                        WHEN LOWER(p.product_name) = ? THEN 100
+                        WHEN LOWER(p.product_name) LIKE CONCAT(?, '%') THEN 90
+                        WHEN LOWER(COALESCE(p.product_sku, '')) LIKE CONCAT(?, '%') THEN 80
+                        WHEN LOWER(COALESCE(p.active_salt, '')) LIKE CONCAT(?, '%') THEN 70
+                        ELSE 50
+                    END DESC,
+                    p.product_name ASC
+                LIMIT ?
+                """;
+
+        return jdbcTemplate.query(sql, rowMapper, chainId, q, q, q, q, q, q, q, limit);
     }
 
     private String toNullIfEmpty(String str) {

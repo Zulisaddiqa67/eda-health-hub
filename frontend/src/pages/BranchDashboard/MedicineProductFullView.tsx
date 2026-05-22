@@ -121,12 +121,14 @@ const MedicineProductFullView = () => {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
 
   const isEditMode = !!id && id !== "new";
   const requestedType = "";
   const isMedicine = false;
   const apiBase = "/api/v1/products";
+  const canManageBranchAssignments = user?.role === "CHAIN_ADMIN" || user?.role === "SUPER_ADMIN";
+  const isBranchManager = user?.role === "BRANCH_ADMIN" || user?.role === "BRANCH_STAFF";
 
   const [form, setForm] = useState<Record<string, any>>(isMedicine ? MEDICINE_DEFAULTS : PRODUCT_DEFAULTS);
   const [loading, setLoading] = useState(isEditMode);
@@ -390,6 +392,10 @@ const MedicineProductFullView = () => {
   };
 
   const openAssignmentModal = async (variantIndex: number | null) => {
+    if (!canManageBranchAssignments) {
+      return;
+    }
+
     const isBaseProduct = variantIndex == null;
     const variant = !isBaseProduct ? variants[variantIndex] : null;
     if (!isBaseProduct && !variant) return;
@@ -566,13 +572,17 @@ const MedicineProductFullView = () => {
             stockQuantity: Number(form.stockQuantity) || 0,
             minStockLevel: Number(form.minStockLevel) || 0,
             fileId: form.fileId || null,
-            branchPricing: productBranchAssignments.length > 0
-              ? productBranchAssignments.map((a) => ({
-                  branchId: a.branchId,
-                  stocks: Number(a.stocks) || 0,
-                  price: Number(a.price) || 0,
-                }))
-              : [],
+            ...(canManageBranchAssignments
+              ? {
+                  branchPricing: productBranchAssignments.length > 0
+                    ? productBranchAssignments.map((a) => ({
+                        branchId: a.branchId,
+                        stocks: Number(a.stocks) || 0,
+                        price: Number(a.price) || 0,
+                      }))
+                    : [],
+                }
+              : {}),
             variants: variantsEnabled
               ? variants
                   .filter(v => v.productName.trim().length > 0)
@@ -595,13 +605,17 @@ const MedicineProductFullView = () => {
                     status: form.status || "ACTIVE",
                     price: Number(v.price) || 0,
                     stockQuantity: Number(v.stockQuantity) || 0,
-                    branchPricing: (v.branchAssignments && v.branchAssignments.length > 0)
-                      ? v.branchAssignments.map((a) => ({
-                          branchId: a.branchId,
-                          stocks: Number(a.stocks) || 0,
-                          price: Number(a.price) || 0,
-                        }))
-                      : [],
+                    ...(canManageBranchAssignments
+                      ? {
+                          branchPricing: (v.branchAssignments && v.branchAssignments.length > 0)
+                            ? v.branchAssignments.map((a) => ({
+                                branchId: a.branchId,
+                                stocks: Number(a.stocks) || 0,
+                                price: Number(a.price) || 0,
+                              }))
+                            : [],
+                        }
+                      : {}),
                   }))
               : []
           };
@@ -1053,7 +1067,8 @@ const MedicineProductFullView = () => {
                                 type="number"
                                 value={v.stockQuantity}
                                 onChange={(e) => setVariants(prev => prev.map((x, i) => i === idx ? { ...x, stockQuantity: e.target.value } : x))}
-                                className={cn(inputCls, "h-10 rounded-xl")}
+                                disabled={isBranchManager}
+                                className={cn(inputCls, "h-10 rounded-xl", isBranchManager && "opacity-60 cursor-not-allowed")}
                                 placeholder="200"
                               />
                             </td>
@@ -1102,9 +1117,12 @@ const MedicineProductFullView = () => {
                               <button
                                 type="button"
                                 onClick={() => { void openAssignmentModal(idx); }}
+                                disabled={!canManageBranchAssignments}
+                                title={canManageBranchAssignments ? undefined : "Branch assignment is managed by chain admin"}
                                 className={cn(
                                   "h-10 px-3 rounded-xl border text-left inline-flex items-center gap-1.5 min-w-[184px]",
-                                  assignedCount > 0 ? "border-primary/60 bg-primary/5" : "border-border bg-background hover:bg-muted/30"
+                                  assignedCount > 0 ? "border-primary/60 bg-primary/5" : "border-border bg-background",
+                                  canManageBranchAssignments ? "hover:bg-muted/30" : "opacity-60 cursor-not-allowed"
                                 )}
                               >
                                 <MapPin size={12} className="text-primary" />
@@ -1172,7 +1190,9 @@ const MedicineProductFullView = () => {
                     </Field>
                     <Field label="Stock Quantity">
                       <input type="number" name="stockQuantity" value={form.stockQuantity} onChange={handleChange}
-                        className={inputCls} placeholder="200" min="0" />
+                        disabled={isBranchManager}
+                        className={cn(inputCls, isBranchManager && "opacity-60 cursor-not-allowed")}
+                        placeholder="200" min="0" />
                     </Field>
                     <Field label="Min Stock Level">
                       <input type="number" name="minStockLevel" value={form.minStockLevel || ""} onChange={handleChange}
@@ -1182,9 +1202,19 @@ const MedicineProductFullView = () => {
                       <button
                         type="button"
                         onClick={() => { void openAssignmentModal(null); }}
-                        className={cn(inputCls, "flex items-center justify-between text-muted-foreground cursor-pointer")}
+                        disabled={!canManageBranchAssignments}
+                        title={canManageBranchAssignments ? undefined : "Branch assignment is managed by chain admin"}
+                        className={cn(
+                          inputCls,
+                          "flex items-center justify-between text-muted-foreground",
+                          canManageBranchAssignments ? "cursor-pointer" : "cursor-not-allowed opacity-60"
+                        )}
                       >
-                        <span>{`${productBranchAssignments.length} branches assigned`}</span>
+                        <span>
+                          {canManageBranchAssignments
+                            ? `${productBranchAssignments.length} branches assigned`
+                            : `${productBranchAssignments.length} branches assigned (view only)`}
+                        </span>
                         <Building2 size={12} className="text-primary" />
                       </button>
                     </Field>

@@ -51,6 +51,26 @@ public class BranchController {
         return userRepository.save(user);
     }
 
+    private String resolveAssignedBranchId(User user) {
+        if (user == null) {
+            return null;
+        }
+        if (user.getBranchId() != null && !user.getBranchId().isBlank()) {
+            return user.getBranchId();
+        }
+        return userRepository.findPrimaryBranchIdByUserId(user.getId()).orElse(null);
+    }
+
+    private ResponseEntity<Branch> getAssignedBranchResponse(User user) {
+        String branchId = resolveAssignedBranchId(user);
+        if (branchId == null || branchId.isBlank()) {
+            return ResponseEntity.notFound().build();
+        }
+        return branchRepository.findById(branchId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     // ──────────────────────────────────────────
     //  Legacy endpoints kept at /api/v1/branch/*
     //  (used by Settings page)
@@ -71,10 +91,9 @@ public class BranchController {
     @GetMapping("/api/v1/branch/my")
     public ResponseEntity<Branch> getMyBranch() {
         User user = getAuthenticatedUser();
-        if (user.getBranchId() != null) {
-            return branchRepository.findById(user.getBranchId())
-                    .map(ResponseEntity::ok)
-                    .orElse(ResponseEntity.notFound().build());
+        ResponseEntity<Branch> assignedBranch = getAssignedBranchResponse(user);
+        if (assignedBranch.getStatusCode().is2xxSuccessful()) {
+            return assignedBranch;
         }
         Branch found = branchRepository.findAll().stream()
                 .filter(p -> (user.getEmail() != null && user.getEmail().equals(p.getEmail()))
@@ -102,6 +121,26 @@ public class BranchController {
     @GetMapping("/api/v1/branches")
     public ResponseEntity<List<BranchWithManager>> listChainBranches() {
         User user = ensureChainForCurrentUser(getAuthenticatedUser());
+
+        if (user.getRole() == Role.BRANCH_ADMIN || user.getRole() == Role.BRANCH_STAFF) {
+            String branchId = resolveAssignedBranchId(user);
+            if (branchId == null || branchId.isBlank()) {
+                return ResponseEntity.ok(List.of());
+            }
+
+            return branchRepository.findById(branchId)
+                    .map(branch -> {
+                        BranchWithManager branchWithManager = branchRepository.findByChainIdWithManager(
+                                        branch.getBranchChainId() != null ? branch.getBranchChainId() : "")
+                                .stream()
+                                .filter(bm -> branchId.equals(bm.getBranch().getBranchId()))
+                                .findFirst()
+                                .orElse(new BranchWithManager(branch, user.getId(), user.getFullName(), user.getPhone()));
+                        return ResponseEntity.ok(List.of(branchWithManager));
+                    })
+                    .orElse(ResponseEntity.ok(List.of()));
+        }
+
         String chainId = user.getBranchChainId();
         if (chainId == null) {
             return ResponseEntity.ok(List.of());

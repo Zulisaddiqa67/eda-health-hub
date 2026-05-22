@@ -5,15 +5,19 @@ import com.edahpharma.api.dto.product.ProductRequest;
 import com.edahpharma.api.dto.product.ProductResponse;
 import com.edahpharma.api.dto.product.ProductVariantRequest;
 import com.edahpharma.api.entity.User;
+import com.edahpharma.api.entity.enums.Role;
 import com.edahpharma.api.exception.ResourceNotFoundException;
+import com.edahpharma.api.model.Branch;
 import com.edahpharma.api.model.BranchStockPrice;
 import com.edahpharma.api.model.ChainProductDetail;
 import com.edahpharma.api.model.Product;
+import com.edahpharma.api.repository.BranchRepository;
 import com.edahpharma.api.repository.BranchStockPriceRepository;
 import com.edahpharma.api.repository.ChainProductDetailsRepository;
 import com.edahpharma.api.repository.ProductRepository;
 import com.edahpharma.api.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -28,25 +32,26 @@ import java.util.stream.Collectors;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final BranchRepository branchRepository;
     private final BranchStockPriceRepository branchStockPriceRepository;
     private final ChainProductDetailsRepository chainProductDetailsRepository;
     private final UserRepository userRepository;
 
     public List<ProductResponse> getAllProducts() {
-        return productRepository.findAll().stream()
+        return listProductsForCurrentUser().stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
 
     public ProductResponse getProductById(String id) {
-        Product product = productRepository.findById(id)
+        Product product = findProductByIdForCurrentUser(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
         return mapToResponse(product);
     }
 
     public List<ProductResponse> searchProducts(String query, int limit) {
         int safeLimit = Math.max(1, Math.min(limit, 50));
-        return productRepository.searchByKeyword(query, safeLimit).stream()
+        return searchProductsForCurrentUser(query, safeLimit).stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
@@ -54,7 +59,7 @@ public class ProductService {
     public List<ProductResponse> fetchProducts(String query, int limit) {
         int safeLimit = Math.max(1, Math.min(limit, 100));
         if (query == null || query.trim().isEmpty()) {
-            return productRepository.findAll().stream()
+            return listProductsForCurrentUser().stream()
                     .limit(safeLimit)
                     .map(this::mapToResponse)
                     .collect(Collectors.toList());
@@ -102,15 +107,182 @@ public class ProductService {
     public void updateBranchPricing(String id, List<ProductBranchStockRequest> branchPricing) {
         Product existing = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+        User currentUser = findAuthenticatedUser().orElse(null);
+        if (!canManageBranchAssignments(currentUser)) {
+            return;
+        }
         String actor = getAuthenticatedUserId();
         persistBranchPricing(existing.getProductId(), branchPricing, null, null, actor);
     }
 
     private String getAuthenticatedUserId() {
-        String principal = SecurityContextHolder.getContext().getAuthentication().getName();
-        return userRepository.findByPhone(principal)
+        String principal = getAuthenticatedPrincipal();
+        return findAuthenticatedUser()
                 .map(u -> u.getId())
                 .orElse(principal);
+    }
+
+    private String getAuthenticatedPrincipal() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            return null;
+        }
+        return authentication.getName();
+    }
+
+    private Optional<User> findAuthenticatedUser() {
+        String principal = getAuthenticatedPrincipal();
+        if (principal == null || principal.isBlank() || "anonymousUser".equalsIgnoreCase(principal)) {
+            return Optional.empty();
+        }
+
+        Optional<User> byPhone = userRepository.findByPhone(principal);
+        if (byPhone.isPresent()) {
+            return byPhone;
+        }
+        return userRepository.findByEmail(principal);
+    }
+
+    private boolean shouldScopeByChain(User user) {
+        return user != null && (user.getRole() == Role.CHAIN_ADMIN || user.getRole() == Role.BRANCH_ADMIN);
+    }
+
+    private boolean canManageBranchAssignments(User user) {
+        return user != null && (user.getRole() == Role.CHAIN_ADMIN || user.getRole() == Role.SUPER_ADMIN );
+    }
+
+    private boolean shouldUseBranchLevelProductSettings(User user) {
+        return user != null && (user.getRole() == Role.BRANCH_ADMIN || user.getRole() == Role.BRANCH_STAFF);
+    }
+
+    private List<Product> listProductsForCurrentUser() {
+        Optional<User> userOpt = findAuthenticatedUser();
+        if (userOpt.isPresent() && shouldScopeByChain(userOpt.get())) {
+            String chainId = resolveChainIdForUser(userOpt.get());
+            if (chainId != null && !chainId.isBlank()) {
+                return productRepository.findAllByChainId(chainId);
+            }
+            return List.of();
+        }
+        return productRepository.findAll();
+    }
+
+    private List<Product> searchProductsForCurrentUser(String query, int limit) {
+        Optional<User> userOpt = findAuthenticatedUser();
+        if (userOpt.isPresent() && shouldScopeByChain(userOpt.get())) {
+            String chainId = resolveChainIdForUser(userOpt.get());
+            if (chainId != null && !chainId.isBlank()) {
+                return productRepository.searchByKeywordAndChainId(query, limit, chainId);
+            }
+            return List.of();
+        }
+        return productRepository.searchByKeyword(query, limit);
+    }
+
+    private Optional<Product> findProductByIdForCurrentUser(String id) {
+        Optional<User> userOpt = findAuthenticatedUser();
+        if (userOpt.isPresent() && shouldScopeByChain(userOpt.get())) {
+            String chainId = resolveChainIdForUser(userOpt.get());
+            if (chainId != null && !chainId.isBlank()) {
+                return productRepository.findByIdAndChainId(id, chainId);
+            }
+            return Optional.empty();
+        }
+        return productRepository.findById(id);
+    }
+
+    private String resolveChainIdForUser(User user) {
+        if (user == null) {
+            return null;
+        }
+
+        if (user.getBranchChainId() != null && !user.getBranchChainId().isBlank()) {
+            return user.getBranchChainId();
+        }
+
+        String assignedBranchId = user.getBranchId();
+        if (assignedBranchId == null || assignedBranchId.isBlank()) {
+            assignedBranchId = userRepository.findPrimaryBranchIdByUserId(user.getId()).orElse(null);
+        }
+        if (assignedBranchId == null || assignedBranchId.isBlank()) {
+            return null;
+        }
+
+        return branchRepository.findById(assignedBranchId)
+                .map(Branch::getBranchChainId)
+                .filter(chainId -> chainId != null && !chainId.isBlank())
+                .orElse(null);
+    }
+
+    private String resolveAssignedBranchId(User user) {
+        if (user == null) {
+            return null;
+        }
+        if (user.getBranchId() != null && !user.getBranchId().isBlank()) {
+            return user.getBranchId();
+        }
+        return userRepository.findPrimaryBranchIdByUserId(user.getId()).orElse(null);
+    }
+
+    private Product applyBranchLevelOverrides(Product product) {
+        User currentUser = findAuthenticatedUser().orElse(null);
+        if (product == null || !shouldUseBranchLevelProductSettings(currentUser)) {
+            return product;
+        }
+
+        String branchId = resolveAssignedBranchId(currentUser);
+        if (branchId == null || branchId.isBlank()) {
+            return product;
+        }
+
+        return branchStockPriceRepository.findByBranchAndItem(branchId, product.getProductId(), "PRODUCT")
+                .map(branchStock -> {
+                    product.setStockQuantity(branchStock.getStocks());
+                    if (branchStock.getPrice() != null) {
+                        product.setPrice(branchStock.getPrice());
+                        product.setMinPrice(branchStock.getPrice());
+                        product.setMaxPrice(branchStock.getPrice());
+                    }
+                    if (branchStock.getMinStock() != null) {
+                        product.setMinStockLevel(branchStock.getMinStock());
+                    }
+                    return product;
+                })
+                .orElse(product);
+    }
+
+    private void persistManagerBranchProductSettings(Product saved, ProductRequest request, User currentUser, String actorUserId) {
+        if (saved == null || saved.getProductId() == null || saved.getProductId().isBlank() || currentUser == null) {
+            return;
+        }
+
+        String branchId = resolveAssignedBranchId(currentUser);
+        if (branchId == null || branchId.isBlank()) {
+            return;
+        }
+
+        BranchStockPrice existingRow = branchStockPriceRepository
+                .findByBranchAndItem(branchId, saved.getProductId(), "PRODUCT")
+                .orElse(null);
+
+        if (request.getPrice() == null && request.getMinStockLevel() == null && existingRow == null) {
+            return;
+        }
+
+        BranchStockPrice row = BranchStockPrice.builder()
+                .branchId(branchId)
+                .itemId(saved.getProductId())
+                .itemType("PRODUCT")
+                .stocks(existingRow != null && existingRow.getStocks() != null ? existingRow.getStocks() : 0)
+                .price(request.getPrice() != null
+                        ? request.getPrice()
+                        : (existingRow != null && existingRow.getPrice() != null ? existingRow.getPrice() : BigDecimal.ZERO))
+                .minStock(request.getMinStockLevel() != null
+                        ? request.getMinStockLevel()
+                        : (existingRow != null ? existingRow.getMinStock() : 0))
+                .createdBy(actorUserId)
+                .build();
+        branchStockPriceRepository.save(row);
     }
 
     private Product upsertProduct(Product existing, ProductRequest request, String actorUserId) {
@@ -147,8 +319,16 @@ public class ProductService {
             productRepository.saveProductImage(saved.getProductId(), saved.getFileId());
         }
 
-        persistBranchPricing(saved.getProductId(), request.getBranchPricing(), request.getPrice(), request.getStockQuantity(), actorUserId);
-        persistChainProductDetails(saved, request, actorUserId);
+        User currentUser = findAuthenticatedUser().orElse(null);
+        if (shouldUseBranchLevelProductSettings(currentUser)) {
+            persistManagerBranchProductSettings(saved, request, currentUser, actorUserId);
+        } else {
+            List<ProductBranchStockRequest> branchPricing = canManageBranchAssignments(currentUser)
+                ? request.getBranchPricing()
+                : null;
+            persistBranchPricing(saved.getProductId(), branchPricing, request.getPrice(), request.getStockQuantity(), actorUserId);
+            persistChainProductDetails(saved, request, actorUserId);
+        }
 
         if (request.getParentProductId() != null && !request.getParentProductId().isBlank()) {
             productRepository.unlinkVariantByVariantId(saved.getProductId());
@@ -301,6 +481,7 @@ public class ProductService {
     }
 
     private ProductResponse mapToResponse(Product product) {
+        product = applyBranchLevelOverrides(product);
         String parentProductId = productRepository.findParentProductId(product.getProductId()).orElse(null);
         String parentProductName = null;
         if (parentProductId != null) {
