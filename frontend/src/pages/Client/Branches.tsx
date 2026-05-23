@@ -187,13 +187,21 @@ const BranchCard = ({ p, isExpanded, onToggleExpand, selectedMedicineIds, addToC
 
 const MedicineCard = ({ medicine, addToCart }: { medicine: Medicine, addToCart: (m: any) => void }) => {
   const navigate = useNavigate();
+  const { cartItems, updateQuantity, removeFromCart } = useCart();
+  const cartItem = cartItems.find(ci => ci.id === medicine.id && ci.branchId === medicine.branchId);
+  const qty = cartItem?.quantity || 0;
+  const outOfStock = (medicine.stockQuantity ?? 0) <= 0;
+  const isBestSeller = (medicine.reviews ?? 0) >= 1000;
+  const originalPrice = medicine.discount ? Math.round(medicine.price * 1.2) : null;
+
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (outOfStock) return;
     addToCart({
       id: medicine.id,
       name: medicine.name,
       price: medicine.price,
-      branchId: medicine.branchId,
+      branchId: medicine.branchId!,
       branchName: medicine.branchName || "Unknown Branch",
       distance: "N/A",
       quantity: 1,
@@ -203,70 +211,111 @@ const MedicineCard = ({ medicine, addToCart }: { medicine: Medicine, addToCart: 
     toast.success(`${medicine.name} added to cart`);
   };
 
+  const handleStep = (e: React.MouseEvent, delta: number) => {
+    e.stopPropagation();
+    if (!cartItem) return;
+    if (qty + delta <= 0) {
+      removeFromCart(medicine.id, medicine.branchId!);
+    } else {
+      updateQuantity(medicine.id, medicine.branchId!, delta);
+    }
+  };
+
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, scale: 0.95 }}
+      initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
       onClick={() => navigate(`/medicine/${medicine.id}`)}
-      className="group bg-card rounded-2xl border border-border overflow-hidden hover:shadow-lg transition-all cursor-pointer flex flex-col h-full relative"
+      className={cn(
+        "group bg-card rounded-2xl border border-border overflow-hidden hover:shadow-lg transition-all cursor-pointer flex flex-col h-full relative",
+        outOfStock && "opacity-70"
+      )}
     >
-      {/* Image & Badges */}
-      <div className="relative aspect-square overflow-hidden bg-muted group-hover:bg-muted/50 transition-colors">
+      {/* Top corner badges */}
+      <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
+        {isBestSeller && !outOfStock && (
+          <Badge className="bg-primary/95 backdrop-blur-md text-white border-none text-[9px] font-bold px-2 py-0.5 rounded-md shadow-md uppercase tracking-wider">Best seller</Badge>
+        )}
+        {medicine.isPrescriptionRequired && (
+          <Badge className="bg-red-500/95 backdrop-blur-md text-white border-none text-[9px] font-bold px-2 py-0.5 rounded-md shadow-md uppercase tracking-wider">Rx Required</Badge>
+        )}
+        {outOfStock && (
+          <Badge className="bg-muted-foreground/90 text-white border-none text-[9px] font-bold px-2 py-0.5 rounded-md shadow-md uppercase tracking-wider">Out of stock</Badge>
+        )}
+      </div>
+
+      {/* Heart wishlist */}
+      <button
+        onClick={(e) => { e.stopPropagation(); }}
+        className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-sm hover:bg-white transition"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-muted-foreground hover:text-red-500 transition-colors">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+        </svg>
+      </button>
+
+      {/* Image */}
+      <div className="relative aspect-square overflow-hidden bg-muted/40">
         <img
           src={medicine.image}
           alt={medicine.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+          className="w-full h-full object-contain p-4 group-hover:scale-105 transition-transform duration-700"
         />
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-          {medicine.isPrescriptionRequired && (
-            <Badge className="bg-amber-500/90 backdrop-blur-md text-white border-none text-[9px] font-bold px-2 py-0.5 rounded-lg shadow-md uppercase tracking-widest">Rx Required</Badge>
-          )}
-          {medicine.discount && (
-            <Badge className="bg-red-500 text-white border-none text-[9px] font-bold px-2 py-0.5 rounded-lg shadow-md uppercase tracking-widest">{medicine.discount}</Badge>
-          )}
-        </div>
       </div>
 
       {/* Details */}
-      <div className="p-4 flex flex-col flex-1">
-        <h3 className="text-[15px] font-bold text-foreground line-clamp-1 leading-tight mb-2 group-hover:text-primary transition-colors">
-          {medicine.name}
-        </h3>
-
-        <div className="flex items-center gap-1.5 mb-3">
-          <div className="flex items-center gap-0.5">
-            {[...Array(5)].map((_, i) => (
-              <Star
-                key={i}
-                size={11}
-                className={i < Math.floor(medicine.rating || 0) ? "fill-amber-500 text-amber-500" : "text-muted-foreground/30"}
-              />
-            ))}
-          </div>
-          <span className="text-[11px] text-muted-foreground font-bold">({medicine.rating})</span>
+      <div className="p-3.5 flex flex-col flex-1 gap-1.5">
+        <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-semibold">
+          <Clock size={10} className="text-primary" />
+          <span>Get in 40 Mins</span>
         </div>
 
-        <div className="mt-auto pt-3 flex items-end justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-xl font-bold text-primary leading-none mb-1.5">
-              {medicine.price.toLocaleString()} <span className="text-[10px] uppercase font-bold text-muted-foreground">FCFA</span>
-            </p>
-            <div className="flex items-center gap-1.5 opacity-60">
-                <Building2 size={10} className="shrink-0" />
-                <p className="text-[10px] text-muted-foreground font-bold truncate">
-                {medicine.branchName}
-                </p>
+        <h3 className="text-[14px] font-bold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+          {medicine.name}
+        </h3>
+        <p className="text-[11px] text-muted-foreground font-medium -mt-0.5">24 tablets</p>
+
+        <div className="flex items-center gap-1 mt-0.5">
+          <Star size={11} className="fill-amber-500 text-amber-500" />
+          <span className="text-[11px] font-bold text-foreground">{medicine.rating}</span>
+          <span className="text-[10px] text-muted-foreground font-medium">({medicine.reviews?.toLocaleString() ?? 0})</span>
+        </div>
+
+        <div className="mt-2 pt-2 flex items-end justify-between gap-2">
+          <div className="min-w-0 leading-tight">
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <p className="text-[15px] font-bold text-primary leading-none">
+                {medicine.price.toLocaleString()}<span className="text-[9px] uppercase font-bold ml-0.5">FCFA</span>
+              </p>
+              {originalPrice && (
+                <span className="text-[10px] text-muted-foreground font-medium line-through">{originalPrice.toLocaleString()}</span>
+              )}
             </div>
+            {medicine.discount && (
+              <span className="text-[10px] font-bold text-red-500 uppercase tracking-wide">{medicine.discount}</span>
+            )}
           </div>
-          
-          <Button
-            onClick={handleAddToCart}
-            className="h-10 px-4 rounded-xl bg-primary text-white flex items-center justify-center gap-2 shadow-card hover:shadow-lg active:scale-95 transition-all text-[11px] font-bold uppercase tracking-widest"
-          >
-            <Plus size={16} />
-            ADD
-          </Button>
+
+          {qty > 0 ? (
+            <div className="flex items-center bg-primary text-white rounded-lg h-9 shadow-card">
+              <button onClick={(e) => handleStep(e, -1)} className="w-8 h-full flex items-center justify-center active:scale-90 transition">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12h14"/></svg>
+              </button>
+              <span className="px-1 text-[12px] font-bold tabular-nums">{qty}</span>
+              <button onClick={(e) => handleStep(e, 1)} className="w-8 h-full flex items-center justify-center active:scale-90 transition">
+                <Plus size={14} strokeWidth={3} />
+              </button>
+            </div>
+          ) : (
+            <Button
+              onClick={handleAddToCart}
+              disabled={outOfStock}
+              className="h-9 w-9 p-0 rounded-lg bg-primary text-white flex items-center justify-center shadow-card hover:shadow-lg active:scale-95 transition-all disabled:opacity-40"
+            >
+              <Plus size={18} strokeWidth={3} />
+            </Button>
+          )}
         </div>
       </div>
     </motion.div>
