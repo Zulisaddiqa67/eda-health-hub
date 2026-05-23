@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "description": "Monorepo to run frontend and backend",
   "scripts": {
-    "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
-    "frontend": "npm run dev --prefix frontend",
+    "dev": "cd frontend && bun run dev --host 0.0.0.0",
+    "frontend": "cd frontend && bun run dev --host 0.0.0.0",
     "backend": "mvnw.cmd -pl backend spring-boot:run",
-    "build": "npm run build --prefix frontend",
-    "build:dev": "npm run build:dev --prefix frontend"
+    "build": "cd frontend && bun run build",
+    "build:dev": "cd frontend && bun run build:dev"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
