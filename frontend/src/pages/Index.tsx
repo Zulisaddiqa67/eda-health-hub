@@ -1,42 +1,25 @@
-import { MapPin, Building2, Pill, Stethoscope, Clock, Star, AlertTriangle, Shield, ArrowRight, TrendingUp, Package, Loader2, Camera, Image as ImageIcon, Bot } from "lucide-react";
+import { MapPin, Heart, Bell, Search, Mic, Thermometer, Droplet, Pill, Upload, Stethoscope, PhoneCall, Star, Clock, Truck, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
-import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import AppLayout from "@/components/AppLayout";
-import { useAuth } from "@/context/AuthContext";
-import RightSidebar from "@/components/RightSidebar";
 
-interface Branch {
-  id: number;
-  email: string;
-  name?: string;
-  address?: string;
-  distance?: string;
-  rating?: number;
-  isOpen?: boolean;
-  hours?: string;
-  phone?: string;
-  reviews?: number;
-  isOnDuty?: boolean;
-  specialties?: string[];
-  stockIds?: number[];
-}
-
-const mockBranches: Branch[] = [
-  { id: 1, email: "sante@pharma.ci", phone: "+225 0102030405", name: "Health Branch", address: "Commercial Street, Plateau", distance: "1.2 km", rating: 4.8, reviews: 124, isOpen: true, isOnDuty: true, hours: "24/7", specialties: ["Prescription", "General"], stockIds: [1, 2, 3, 5, 6, 8, 10, 11, 14] },
-  { id: 2, email: "etoile@pharma.ci", phone: "+225 0506070809", name: "Star Branch", address: "Boulevard VGE, Marcory", distance: "2.5 km", rating: 4.6, reviews: 89, isOpen: true, isOnDuty: false, hours: "08:00 - 22:00", specialties: ["General"], stockIds: [1, 3, 4, 6, 7, 10, 12] },
-  { id: 3, email: "lagune@pharma.ci", phone: "+225 0708091011", name: "Lagoon Branch", address: "Avenue Chardy, Plateau", distance: "3.1 km", rating: 4.9, reviews: 312, isOpen: false, isOnDuty: false, hours: "08:00 - 20:00", specialties: ["Prescription"], stockIds: [2, 4, 9, 13, 14, 15] },
-  { id: 4, email: "sud@pharma.ci", phone: "+225 0122334455", name: "South Branch", address: "Zone 4, Marcory", distance: "4.0 km", rating: 4.3, reviews: 56, isOpen: true, isOnDuty: true, hours: "24/7", specialties: ["General"], stockIds: [1, 5, 8, 10, 11] },
-  { id: 5, email: "nord@pharma.ci", phone: "+225 0555667788", name: "North Branch", address: "Cocody Centre", distance: "5.5 km", rating: 4.7, reviews: 201, isOpen: true, isOnDuty: false, hours: "08:00 - 23:00", specialties: ["Prescription", "General"], stockIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15] },
-  { id: 6, email: "central@pharma.ci", phone: "+225 0133445566", name: "Central Care Branch", address: "Treichville Market Area", distance: "2.1 km", rating: 4.5, reviews: 145, isOpen: true, isOnDuty: true, hours: "24/7", specialties: ["General", "First Aid"], stockIds: [1, 5, 6, 10, 11, 13, 15] },
-  { id: 7, email: "medlife@pharma.ci", phone: "+225 0744556677", name: "MedLife Branch", address: "Riviera Palmeraie", distance: "6.8 km", rating: 4.8, reviews: 320, isOpen: true, isOnDuty: false, hours: "07:30 - 21:00", specialties: ["Specialist", "Prescription"], stockIds: [2, 4, 7, 9, 12, 14] },
-  { id: 8, email: "family@pharma.ci", phone: "+225 0566778899", name: "Family Pharma", address: "Yopougon, Bel Air", distance: "8.5 km", rating: 4.4, reviews: 88, isOpen: false, isOnDuty: false, hours: "08:00 - 20:00", specialties: ["General"], stockIds: [1, 3, 5, 6, 8, 11] },
+const categories = [
+  { icon: Thermometer, label: "Fever & Pain", color: "bg-orange-50 text-orange-500" },
+  { icon: Droplet, label: "Diabetes", color: "bg-blue-50 text-blue-500" },
+  { icon: Heart, label: "Heart Care", color: "bg-pink-50 text-pink-500" },
+  { icon: Pill, label: "Vitamins", color: "bg-green-50 text-green-600" },
 ];
 
-const actionCards = [
-  { icon: Building2, title: "Find Branch", subtitle: "Locate nearby branches", color: "bg-primary text-primary-foreground", path: "/branches" },
-  { icon: Pill, title: "Order Medicine", subtitle: "Get delivered in 30 min", color: "bg-accent text-accent-foreground", path: "/branches" },
-  { icon: Stethoscope, title: "Talk to Doctor", subtitle: "Verified professionals", color: "bg-secondary text-secondary-foreground", path: "/consult" },
+const quickActions = [
+  { icon: Upload, label: "Upload Prescription", color: "bg-orange-50 text-orange-500" },
+  { icon: Stethoscope, label: "Consult Pharmacist", color: "bg-blue-50 text-blue-500" },
+  { icon: PhoneCall, label: "Emergency Contact", color: "bg-red-50 text-red-500" },
+];
+
+const pharmacies = [
+  { name: "HealthPlus Pharmacy", distance: "1.2 km", rating: 4.8, time: "30 min", open: true },
+  { name: "CareFirst Medical", distance: "2.5 km", rating: 4.6, time: "45 min", open: true },
+  { name: "MediQuick Store", distance: "3.1 km", rating: 4.9, time: "50 min", open: false },
 ];
 
 const fadeUp = {
@@ -45,146 +28,139 @@ const fadeUp = {
 };
 
 const Index = () => {
-  const { user, token } = useAuth();
   const navigate = useNavigate();
 
-  let searchRadius = 5;
-  let availableBranches = mockBranches.filter(p => parseFloat(p.distance || "0") <= searchRadius);
-  if (availableBranches.length === 0) {
-    searchRadius = 10;
-    availableBranches = mockBranches.filter(p => parseFloat(p.distance || "0") <= searchRadius);
-  }
-  if (availableBranches.length === 0) {
-    searchRadius = 15;
-    availableBranches = mockBranches.filter(p => parseFloat(p.distance || "0") <= searchRadius);
-  }
-  const branches = availableBranches.slice(0, 4);
-  const isLoadingBranches = false;
-
-
-
   return (
-    <AppLayout title={`Welcome back, ${user?.email?.split('@')[0] || 'User'} 👋`} subtitle="How can we help you today?">
-      <div className="w-full grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-        
-        {/* Left Column: Main Content */}
-        <div className="lg:col-span-2 xl:col-span-3 space-y-8">
-
-
-          {/* Action Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {actionCards.map((card, i) => (
-              <motion.button
-                key={card.title}
-                custom={i + 4}
-                initial="hidden"
-                animate="visible"
-                variants={fadeUp}
-                onClick={() => navigate(card.path)}
-                className={`${card.color} rounded-2xl p-6 flex items-center gap-4 shadow-card hover:shadow-elevated transition-all active:scale-[0.98] transform text-left`}
-              >
-                <div className="w-14 h-14 rounded-2xl bg-background/20 flex items-center justify-center shrink-0">
-                  <card.icon size={26} />
-                </div>
-                <div className="flex-1">
-                  <p className="text-base font-semibold">{card.title}</p>
-                  <p className="text-sm opacity-80 mt-0.5">{card.subtitle}</p>
-                </div>
-                <ArrowRight size={20} className="opacity-60" />
-              </motion.button>
-            ))}
+    <AppLayout title="Home" subtitle="What do you need?">
+      <div className="max-w-3xl mx-auto space-y-6">
+        {/* Green Hero with delivery + search */}
+        <motion.section
+          custom={0}
+          initial="hidden"
+          animate="visible"
+          variants={fadeUp}
+          className="relative bg-primary text-primary-foreground rounded-3xl p-6 shadow-elevated overflow-hidden"
+        >
+          <div className="flex items-center justify-between mb-5">
+            <button className="flex items-center gap-1.5 text-sm font-medium opacity-95">
+              <MapPin size={16} />
+              <span>Deliver: Home – Riyadh, Olaya 1001</span>
+              <ChevronRight size={14} />
+            </button>
+            <div className="flex items-center gap-2">
+              <button className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25 transition-colors">
+                <Heart size={16} />
+              </button>
+              <button className="relative w-9 h-9 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/25 transition-colors">
+                <Bell size={16} />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-destructive" />
+              </button>
+            </div>
           </div>
 
-          {/* Prescription Upload Area */}
-          <motion.div custom={5} initial="hidden" animate="visible" variants={fadeUp} className="bg-card rounded-2xl p-4 shadow-card border border-border">
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <h2 className="font-display text-base font-semibold">Upload Prescription</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">Quickly upload your prescription to get started.</p>
-              </div>
-              <Pill size={20} className="text-primary hidden sm:block" />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors shadow-sm">
-                <ImageIcon size={18} />
-                Select from Gallery
-              </button>
-              <button className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors shadow-sm">
-                <Camera size={18} />
-                Take a Photo
-              </button>
-            </div>
-          </motion.div>
+          <h1 className="font-display text-2xl font-bold mb-3">What do you need?</h1>
 
-
-
-          {/* AI Consult Online */}
-          <motion.div custom={6} initial="hidden" animate="visible" variants={fadeUp} className="bg-card rounded-2xl p-6 shadow-card border border-border flex flex-col md:flex-row items-center gap-6">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
-              <Bot size={28} className="text-primary" />
-            </div>
-            <div className="flex-1 text-center md:text-left">
-              <h2 className="font-display text-lg font-bold">AI Symptom Checker & Triage</h2>
-              <p className="text-sm text-muted-foreground mt-1 max-w-md">
-                Not sure what you need? Chat with our AI to assess your symptoms, and get instantly matched with the right specialist.
-              </p>
-            </div>
-            <button onClick={() => navigate("/consult")} className="w-full md:w-auto px-6 py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:bg-primary/90 flex items-center justify-center gap-2 transition-colors whitespace-nowrap shadow-md">
-              Start Free Check
-              <ArrowRight size={18} />
+          <div className="relative">
+            <Search size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <input
+              placeholder="Search medicine, brand, or category..."
+              className="w-full h-12 ps-11 pe-12 rounded-full bg-white text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-white/40"
+            />
+            <button className="absolute end-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-primary hover:bg-muted transition-colors">
+              <Mic size={16} />
             </button>
-          </motion.div>
+          </div>
+        </motion.section>
 
-          {/* Recommended Branches */}
-          <motion.section custom={7} initial="hidden" animate="visible" variants={fadeUp}>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display text-base font-semibold">Recommended Branches</h2>
-              <button onClick={() => navigate("/branches")} className="text-xs text-primary font-semibold">View all</button>
-            </div>
-            
-            <div className="flex md:grid md:grid-cols-2 gap-4 overflow-x-auto snap-x snap-mandatory pb-4 -mx-4 px-4 md:px-0 md:mx-0 md:overflow-visible no-scrollbar">
-              {isLoadingBranches ? (
-                <div className="flex justify-center p-12 min-w-full">
-                  <Loader2 className="animate-spin text-primary" />
+        {/* Categories */}
+        <motion.section custom={1} initial="hidden" animate="visible" variants={fadeUp}>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-display text-base font-semibold">Categories</h2>
+            <button className="text-xs text-primary font-semibold px-3 py-1.5 rounded-full bg-primary/10">View All</button>
+          </div>
+          <div className="grid grid-cols-4 gap-3">
+            {categories.map((c) => (
+              <button key={c.label} className="flex flex-col items-center gap-2 group">
+                <div className={`w-14 h-14 rounded-full ${c.color} flex items-center justify-center group-hover:scale-105 transition-transform`}>
+                  <c.icon size={24} />
                 </div>
-              ) : branches.map((p) => (
-                <div key={p.id} onClick={() => navigate("/branches")} className="bg-card rounded-2xl p-5 shadow-card border border-border flex items-center gap-4 hover:shadow-elevated transition-shadow cursor-pointer min-w-[85vw] shrink-0 snap-center md:min-w-0 md:w-auto">
-                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                    <Building2 size={20} className="text-primary" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-semibold truncate">{p.name || p.email}</p>
-                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${p.isOpen ? "bg-success/15 text-success" : "bg-destructive/10 text-destructive"}`}>
-                        {p.isOpen ? "Open" : "Closed"}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-0.5">{p.address}</p>
-                    <div className="flex items-center gap-4 mt-1.5">
-                      <div className="flex items-center gap-1">
-                        <Clock size={12} className="text-muted-foreground" />
-                        <span className="text-[11px] text-muted-foreground">{p.hours}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Star size={12} className="text-warning fill-warning" />
-                        <span className="text-[11px] font-medium">{p.rating?.toFixed(1)}</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <span className="text-sm text-primary font-semibold">{p.distance}</span>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">away</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.section>
-        </div>
+                <span className="text-[11px] font-medium text-center text-foreground/80 leading-tight">{c.label}</span>
+              </button>
+            ))}
+          </div>
+        </motion.section>
 
-        {/* Right Column: Side Info */}
-        <div className="lg:col-span-1 hidden lg:block">
-          <RightSidebar />
-        </div>
+        {/* Active Order */}
+        <motion.section custom={2} initial="hidden" animate="visible" variants={fadeUp}>
+          <div className="bg-card rounded-2xl p-4 shadow-card border border-border flex items-center justify-between">
+            <div>
+              <p className="font-semibold text-sm">Active Order # 234728</p>
+              <p className="text-xs text-muted-foreground mt-1">Out for Delivery</p>
+              <p className="text-[11px] text-muted-foreground">Arrives in 15-20 mins</p>
+            </div>
+            <button onClick={() => navigate("/orders")} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
+              Track
+            </button>
+          </div>
+        </motion.section>
+
+        {/* Quick Actions */}
+        <motion.section custom={3} initial="hidden" animate="visible" variants={fadeUp}>
+          <h2 className="font-display text-base font-semibold mb-3">Quick Actions</h2>
+          <div className="grid grid-cols-3 gap-3">
+            {quickActions.map((a) => (
+              <button key={a.label} className="flex flex-col items-center gap-2 p-3 rounded-2xl hover:bg-muted/50 transition-colors">
+                <div className={`w-16 h-16 rounded-full ${a.color} flex items-center justify-center`}>
+                  <a.icon size={26} />
+                </div>
+                <span className="text-[11px] font-semibold text-center leading-tight">{a.label}</span>
+              </button>
+            ))}
+          </div>
+        </motion.section>
+
+        {/* Nearby Pharmacies */}
+        <motion.section custom={4} initial="hidden" animate="visible" variants={fadeUp}>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-display text-base font-semibold">Nearby Pharmacies</h2>
+            <button onClick={() => navigate("/branches")} className="text-xs text-primary font-semibold">View All</button>
+          </div>
+          <div className="space-y-3">
+            {pharmacies.map((p) => (
+              <div key={p.name} onClick={() => navigate("/branches")} className="bg-card rounded-2xl p-4 shadow-card border border-border flex items-center gap-3 hover:shadow-elevated transition-shadow cursor-pointer">
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <MapPin size={18} className="text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold text-sm truncate">{p.name}</p>
+                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${p.open ? "bg-success/15 text-success" : "bg-destructive/10 text-destructive"}`}>
+                      {p.open ? "Open" : "Closed"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 mt-1 text-[11px] text-muted-foreground">
+                    <span className="flex items-center gap-1"><MapPin size={11} />{p.distance}</span>
+                    <span className="flex items-center gap-1"><Star size={11} className="text-warning fill-warning" />{p.rating}</span>
+                    <span className="flex items-center gap-1"><Clock size={11} />{p.time}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </motion.section>
+
+        {/* Express Delivery banner */}
+        <motion.section custom={5} initial="hidden" animate="visible" variants={fadeUp}>
+          <div className="rounded-2xl p-5 bg-gradient-to-r from-blue-50 to-cyan-50 border border-blue-100 flex items-center gap-4">
+            <div className="w-14 h-14 rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm">
+              <Truck size={26} className="text-blue-500" />
+            </div>
+            <div className="flex-1">
+              <p className="font-display font-bold text-sm text-blue-900">Express Delivery (2 hrs)</p>
+              <p className="text-xs text-blue-700/80 mt-0.5">On orders over SAR 200</p>
+            </div>
+          </div>
+        </motion.section>
       </div>
     </AppLayout>
   );
