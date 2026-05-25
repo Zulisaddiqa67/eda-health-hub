@@ -1,0 +1,292 @@
+import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useCart } from "@/context/CartContext";
+import { toast } from "react-toastify";
+import { PRODUCTS } from "./CategoryProducts";
+import {
+  BackArrowIcon,
+  ShareIcon,
+  HeartIcon,
+  StarIcon,
+  WarningCircleIcon,
+  CartIcon
+} from "../../components/Icons";
+
+const G = "#00B887";
+
+export interface Product {
+  id: number;
+  name: string;
+  fullName: string;
+  variant: string;
+  brand: string;
+  rating: number;
+  reviews: number;
+  price: number;
+  originalPrice: number | null;
+  discount: number | null;
+  badge: string | null;
+  badgeColor: string | null;
+  inStock: boolean;
+  rxRequired: boolean;
+  Image: () => JSX.Element;
+  description: string;
+  ingredients: string[];
+  warnings: string;
+}
+
+interface Props {
+  product: Product;
+  onBack: () => void;
+  onNavigate: (cat: string) => void;
+}
+
+export default function ProductDetail({ product: initialProduct, onBack, onNavigate }: Partial<Props>) {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [qty, setQty] = useState(1);
+  const { addToCart } = useCart();
+  const [favorited, setFavorited] = useState(false);
+  const [activeTab, setActiveTab] = useState<"Description" | "Usage" | "Reviews">("Description");
+
+  const product = initialProduct ?? PRODUCTS.find(p => p.id === Number(id));
+  const handleBack = onBack ?? (() => navigate(-1));
+
+  if (!product) {
+    return null;
+  }
+
+  const handleAddToCart = () => {
+    for (let i = 0; i < qty; i++) {
+      addToCart({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        branchId: 1, // Default branch for mobile product view
+        branchName: product.brand,
+        distance: "1.2 km",
+        quantity: 1,
+        format: product.variant,
+        requiresPrescription: product.rxRequired,
+      });
+    }
+    toast.success(`${qty} × ${product.name} added to cart`);
+    navigate("/cart");
+  };
+
+  return (
+    <div className="relative flex flex-col bg-white" style={{ height: "844px", fontFamily: "'Inter', system-ui, sans-serif" }}>
+
+      {/* STATUS BAR */}
+      <div className="flex justify-between items-center px-7 pt-4 pb-1 text-black text-[12px] font-semibold bg-white">
+        <span>9:41</span>
+        <div className="flex items-center gap-1.5">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="#111">
+            <rect x="0" y="8" width="3" height="4" rx="0.5" />
+            <rect x="4.5" y="5" width="3" height="7" rx="0.5" />
+            <rect x="9" y="2" width="3" height="10" rx="0.5" />
+            <rect x="13.5" y="0" width="3" height="12" rx="0.5" />
+          </svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
+            <path d="M8 9.5l1.5 2.5h-3L8 9.5z" fill="#111" />
+            <path d="M4.5 7A5 5 0 0 1 11.5 7" stroke="#111" strokeWidth="1.4" strokeLinecap="round" />
+            <path d="M2 4.5A8 8 0 0 1 14 4.5" stroke="#111" strokeWidth="1.4" strokeLinecap="round" />
+          </svg>
+          <svg width="26" height="13" viewBox="0 0 26 13" fill="none">
+            <rect x="0.5" y="0.5" width="22" height="12" rx="3.5" stroke="#111" strokeOpacity="0.4" />
+            <rect x="2" y="2" width="18" height="9" rx="2" fill="#111" />
+            <path d="M24 4.5v4a2 2 0 0 0 0-4z" fill="#111" fillOpacity="0.4" />
+          </svg>
+        </div>
+      </div>
+
+      {/* HEADER */}
+      <div className="flex items-center justify-between px-4 py-3">
+        <button onClick={handleBack}>
+          <BackArrowIcon />
+        </button>
+        <span className="text-[16px] font-bold text-gray-900">{product.name}</span>
+        <div className="flex items-center gap-3">
+          <button>
+            <ShareIcon />
+          </button>
+          <button onClick={() => setFavorited(!favorited)}>
+            <HeartIcon filled={favorited} />
+          </button>
+        </div>
+      </div>
+
+      {/* SCROLLABLE CONTENT */}
+      <div className="flex-1 overflow-y-auto no-scrollbar" style={{ paddingBottom: 100 }}>
+
+        {/* Product image card */}
+        <div className="mx-4 rounded-2xl bg-gray-50 flex flex-col items-center py-6" style={{ boxShadow: "0 2px 12px rgba(0,0,0,0.06)" }}>
+          <div style={{ transform: "scale(1.4)", transformOrigin: "center" }}>
+            <product.Image />
+          </div>
+          {/* Pagination dots */}
+          <div className="flex gap-1.5 mt-8">
+            <div className="w-4 h-1.5 rounded-full" style={{ background: G }} />
+            <div className="w-1.5 h-1.5 rounded-full bg-gray-300" />
+            <div className="w-1.5 h-1.5 rounded-full bg-gray-300" />
+          </div>
+        </div>
+
+        {/* Product info */}
+        <div className="px-5 pt-4">
+          {/* Name + badge */}
+          <div className="flex items-start justify-between gap-2 mb-1">
+            <h2 className="text-[20px] font-bold text-gray-900 leading-tight flex-1">{product.fullName}</h2>
+            {product.badge && (
+              <span className="text-[10px] font-bold px-2 py-1 rounded-md text-white flex-shrink-0 mt-0.5"
+                style={{ background: product.badgeColor! }}>
+                {product.badge}
+              </span>
+            )}
+          </div>
+          <p className="text-[13px] text-gray-400 mb-0.5">{product.variant}</p>
+          <p className="text-[13px] text-gray-400 mb-3">{product.brand}</p>
+
+          {/* Stars */}
+          <div className="flex items-center gap-1.5 mb-3">
+            {[1,2,3,4,5].map((s) => (
+              <StarIcon key={s} filled={s <= Math.round(product.rating)} />
+            ))}
+            <span className="text-[13px] font-semibold text-gray-700">{product.rating}</span>
+            <span className="text-[13px] text-gray-400">({product.reviews} reviews)</span>
+          </div>
+
+          {/* Price row */}
+          <div className="flex items-center gap-3 mb-3">
+            <span className="text-[24px] font-bold" style={{ color: G }}>SAR {product.price.toFixed(2)}</span>
+            {product.originalPrice && (
+              <span className="text-[14px] text-gray-400 line-through">SAR {product.originalPrice.toFixed(2)}</span>
+            )}
+            {product.discount && (
+              <span className="text-[12px] font-bold px-2 py-0.5 rounded-full text-white" style={{ background: G }}>
+                {product.discount}% Off
+              </span>
+            )}
+          </div>
+
+          {/* Stock status */}
+          <div className="flex items-center gap-1.5 mb-4">
+            <div className="w-2 h-2 rounded-full" style={{ background: G }} />
+            <span className="text-[13px] text-gray-600">In Stock · Ships within{" "}
+              <span className="font-bold" style={{ color: G }}>40 mins</span>
+            </span>
+          </div>
+
+          {/* Prescription banner */}
+          {product.rxRequired && (
+            <div className="rounded-xl px-4 py-3 mb-4 flex gap-3 items-start"
+              style={{ background: "#FFF7ED", border: "1px solid #FED7AA" }}>
+              <WarningCircleIcon />
+              <div>
+                <p className="text-[13px] font-semibold text-orange-700 mb-0.5">Prescription Required</p>
+                <p className="text-[12px] text-orange-500 mb-1.5">You'll need to upload a valid prescription before checkout</p>
+                <button className="text-[12px] font-bold" style={{ color: "#F97316" }}>
+                  Upload prescription now
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Tabs */}
+          <div className="flex border-b border-gray-100 mb-4">
+            {(["Description", "Usage", "Reviews"] as const).map((tab) => (
+              <button
+                key={tab}
+                className="flex-1 pb-2.5 text-[14px] font-semibold"
+                style={{
+                  color: activeTab === tab ? G : "#9CA3AF",
+                  borderBottom: activeTab === tab ? `2px solid ${G}` : "2px solid transparent",
+                  marginBottom: -1,
+                }}
+                onClick={() => setActiveTab(tab)}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+
+          {/* Tab content */}
+          {activeTab === "Description" && (
+            <div className="space-y-3">
+              <div>
+                <p className="text-[14px] font-bold text-gray-900 mb-1">Description</p>
+                <p className="text-[13px] text-gray-500 leading-relaxed">{product.description}</p>
+              </div>
+              <div>
+                <p className="text-[14px] font-bold text-gray-900 mb-2">Active Ingredients</p>
+                {product.ingredients.map((ing) => (
+                  <p key={ing} className="text-[13px] text-gray-500 leading-relaxed">• {ing}</p>
+                ))}
+              </div>
+              <div>
+                <p className="text-[14px] font-bold text-gray-900 mb-1">Warnings</p>
+                <p className="text-[13px] text-gray-500 leading-relaxed">{product.warnings}</p>
+              </div>
+            </div>
+          )}
+          {activeTab === "Usage" && (
+            <div>
+              <p className="text-[14px] font-bold text-gray-900 mb-2">How to Use</p>
+              <p className="text-[13px] text-gray-500 leading-relaxed">
+                Take 1–2 tablets every 4–6 hours as needed. Do not exceed 8 tablets in 24 hours. Swallow whole with water. Do not crush or chew.
+              </p>
+            </div>
+          )}
+          {activeTab === "Reviews" && (
+            <div className="space-y-4">
+              {[
+                { name: "Ahmed K.", rating: 5, text: "Very effective, worked within 30 minutes." },
+                { name: "Sara M.", rating: 4, text: "Good product but slightly pricey." },
+              ].map((r) => (
+                <div key={r.name} className="border-b border-gray-100 pb-3">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-[13px] font-semibold text-gray-800">{r.name}</span>
+                    <div className="flex gap-0.5">
+                      {[1,2,3,4,5].map((s) => (
+                        <StarIcon key={s} filled={s <= r.rating} />
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-[12px] text-gray-500">{r.text}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* FIXED BOTTOM — qty + add to cart */}
+      <div className="absolute bottom-0 left-0 right-0 bg-white px-4 pt-3 pb-8"
+        style={{ boxShadow: "0 -4px 20px rgba(0,0,0,0.08)", zIndex: 40 }}>
+        <div className="flex items-center gap-3">
+          {/* Qty control */}
+          <div className="flex items-center gap-3 border border-gray-200 rounded-xl px-3 py-2">
+            <button onClick={() => setQty(Math.max(1, qty - 1))}
+              className="text-gray-600 font-bold text-[18px] w-6 h-6 flex items-center justify-center">
+              −
+            </button>
+            <span className="text-[16px] font-bold text-gray-900 min-w-[20px] text-center">{qty}</span>
+            <button onClick={() => setQty(qty + 1)}
+              className="font-bold text-[18px] w-6 h-6 flex items-center justify-center" style={{ color: G }}>
+              +
+            </button>
+          </div>
+          {/* Add to cart */}
+          <button
+            onClick={handleAddToCart}
+            className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl text-white text-[15px] font-bold"
+            style={{ background: G, boxShadow: `0 4px 16px ${G}50` }}
+          >
+            <CartIcon />
+            Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

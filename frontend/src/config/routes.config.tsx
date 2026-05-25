@@ -8,6 +8,9 @@ import {
 } from "lucide-react";
 
 // Top-level Pages
+import CHome from "../pages/Client/Home.tsx";
+import Products from "../pages/Client/CategoryProducts.tsx";
+import ProductDetails from "../pages/Client/ProductDetail.tsx";
 import Index from "../pages/Client/Index.tsx";
 import Branches from "../pages/Client/Branches.tsx";
 import Orders from "../pages/Client/Orders.tsx";
@@ -15,6 +18,8 @@ import Consult from "../pages/Client/Consult.tsx";
 import Profile from "../pages/Client/Profile.tsx";
 import MedicineDetail from "../pages/Client/MedicineDetail.tsx";
 import OrderConfirmation from "../pages/Client/OrderConfirmation.tsx";
+import Cart from "../pages/Client/Cart.tsx";
+import PaymentMethod from "../pages/Client/PaymentMethod.tsx";
 
 // Auth & Public
 import Login from "../pages/Login";
@@ -102,52 +107,76 @@ export const APP_ROUTES: AppRoute[] = [
   // =====================
   { 
     path: "/", 
-    element: <Index />, 
-    isPublic: true,
-    //allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+    element: <CHome />, 
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
     sidebar: { label: "Home", icon: Home, dashboardRole: "client", order: 1 }
   },
   { 
     path: "/branches", 
     element: <Branches />, 
-    isPublic: true,
-    // allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
     sidebar: { label: "Branches", icon: Building2, dashboardRole: "client", order: 2 }
   },
   { 
     path: "/orders", 
     element: <Orders />,
-    isPublic: true, 
-    // allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
     sidebar: { label: "Orders", icon: Package, dashboardRole: "client", order: 3 }
   },
   { 
     path: "/consult", 
     element: <Consult />, 
-    isPublic: true,
-    // allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
     sidebar: { label: "Consult", icon: Stethoscope, dashboardRole: "client", order: 4 }
   },
   { 
     path: "/profile", 
     element: <Profile />,
-    isPublic: true, 
-    // allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
     sidebar: { label: "Profile", icon: User, dashboardRole: "client", order: 5 }
+  },
+  { 
+    path: "/cart",
+    element: <Cart />,
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+  },
+  { 
+    path: "/payment-method",
+    element: <PaymentMethod />,
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+  },
+  {
+    path: "/products/:category",
+    element: <Products />,
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
   },
   { 
     path: "/medicine/:id",
     element: <MedicineDetail />,
-    isPublic: true
-    // allowedRoles: ["CLIENT", "SUPER_ADMIN"] 
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+  },
+  { 
+    path: "/product/:id",
+    element: <ProductDetails />,
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
   },
   { 
     path: "/order-success",
     element: <OrderConfirmation />,
-    isPublic: true
-    //allowedRoles: ["CLIENT", "SUPER_ADMIN"] 
-    
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
   },
+
 
   // =====================
   // DOCTOR PORTAL

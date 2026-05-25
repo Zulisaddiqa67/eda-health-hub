@@ -25,7 +25,8 @@ Thumbs.db
 # --- Docker ---
 .docker/
 docker-compose.override.yml
-# Do NOT ignore docker-compose.yml or Dockerfile!
+docker-compose.yml
+# Do NOT ignore Dockerfile!
 
 # --- Node / Frontend ---
 node_modules/

@@ -1,6 +1,9 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { User, MapPin, CreditCard, FileText, Bell, Shield, ChevronRight, Pencil, Plus, LogOut, Heart, Clock, Star } from "lucide-react";
 import { motion } from "framer-motion";
 import AppLayout from "@/components/AppLayout";
+import BottomNav from "../../components/BottomNav";
 
 const addresses = [
   { label: "Home", address: "Cocody Angré, Star 8, Abidjan", isDefault: true },
@@ -33,9 +36,14 @@ const fadeUp = {
 };
 
 const Profile = () => {
+  const navigate = useNavigate();
+  const [navTab] = useState("profile");
+
   return (
-    <AppLayout title="Profile" subtitle="Manage your account and preferences">
-      <div className="w-full">
+    <div className="relative flex flex-col bg-white" style={{ height: "844px", fontFamily: "'Inter', system-ui, sans-serif" }}>
+      <div className="flex-1 overflow-y-auto no-scrollbar pb-24">
+        <AppLayout title="Profile" subtitle="Manage your account and preferences">
+          <div className="w-full">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column */}
           <div className="lg:col-span-2 space-y-6">
@@ -174,7 +182,20 @@ const Profile = () => {
           </div>
         </div>
       </div>
-    </AppLayout>
+        </AppLayout>
+      </div>
+
+      <BottomNav 
+        activeTab={navTab} 
+        onChange={(t) => {
+          if (t === "home") return navigate("/");
+          if (t === "cart") return navigate("/cart");
+          if (t === "orders") return navigate("/orders");
+          if (t === "profile") return navigate("/profile");
+        }}
+        bgColor="white"
+      />
+    </div>
   );
 };
 

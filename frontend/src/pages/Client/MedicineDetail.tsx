@@ -66,11 +66,12 @@ const MedicineDetail = () => {
       navigate("/orders");
     } else {
       toast.success(`${quantity} × ${medicine.name} added to cart`);
+      navigate("/cart");
     }
   };
 
   return (
-    <AppLayout title="Detail">
+    <AppLayout title="Detail" hideBottomNav={true} hideHeader={true}>
       <div className="max-w-5xl mx-auto pb-32 animate-in fade-in duration-500">
         {/* Header bar */}
         <div className="flex items-center justify-between mb-6">

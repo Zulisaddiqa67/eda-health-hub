@@ -1,0 +1,340 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import BottomNav from "../../components/BottomNav";
+
+const G = "#00B887"; // primary green
+
+import {
+  ThermometerIcon,
+  GlucoseIcon,
+  HeartCheckIcon,
+  VitaminIcon,
+  UploadIllus,
+  PharmacistIllus,
+  EmergencyIllus,
+  PinIcon,
+  HeaderLocationPinIcon,
+  ChevronDownIcon,
+  OutlineHeartIcon,
+  BellIcon,
+  SearchIcon,
+  MicrophoneIcon,
+  SolidPinIcon,
+  RatingStarIcon,
+  MiniClockIcon,
+  RedPinIcon,
+  ScooterIllus,
+} from "../../components/Icons";
+
+const CATS = [
+  { id: 1, label: "Fever & Pain", bg: "#FDE8E8", Icon: ThermometerIcon },
+  { id: 2, label: "Diabetes",     bg: "#DBEAFE", Icon: GlucoseIcon },
+  { id: 3, label: "Heart Care",   bg: "#FFE4E9", Icon: HeartCheckIcon },
+  { id: 4, label: "Vitamins",     bg: "#FEF9EC", Icon: VitaminIcon },
+];
+
+const ACTIONS = [
+  { label: "Upload\nPrescription", color: "#F59E0B", Illus: UploadIllus, bg: "#FFF8E8" },
+  { label: "Consult\nPharmacist",  color: "#3B82F6", Illus: PharmacistIllus, bg: "#EFF6FF" },
+  { label: "Emergency\nContact",   color: "#EF4444", Illus: EmergencyIllus, bg: "#FFF0F0" },
+];
+
+const PHARMACIES = [
+  { id: 1, name: "HealthPlus Pharmacy", dist: "1.2 km", rating: "4.8", time: "30 min", open: true },
+  { id: 2, name: "CareFirst Medical",   dist: "2.5 km", rating: "4.6", time: "45 min", open: true },
+  { id: 3, name: "MediQuick Store",     dist: "3.1 km", rating: "4.9", time: "50 min", open: false },
+];
+
+/* ═══════════════════════════════════════
+   MAIN COMPONENT
+═══════════════════════════════════════ */
+export default function Home() {
+  const navigate = useNavigate();
+  const [tab, setTab] = useState("home");
+
+  const handleNavigate = (category: string) => {
+    navigate(`/products/${encodeURIComponent(category)}`);
+  };
+
+  return (
+    <div
+      className="relative flex flex-col"
+      style={{ height: "844px", background: "#F7F8FA", fontFamily: "'Inter', system-ui, sans-serif" }}
+    >
+      {/* STATUS BAR */}
+      <div
+        className="flex justify-between items-center px-7 pt-4 pb-1 text-white text-[12px] font-semibold"
+        style={{ background: G }}
+      >
+        <span>9:41</span>
+        <div className="flex items-center gap-1.5">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="white">
+            <rect x="0" y="8" width="3" height="4" rx="0.5" />
+            <rect x="4.5" y="5" width="3" height="7" rx="0.5" />
+            <rect x="9" y="2" width="3" height="10" rx="0.5" />
+            <rect x="13.5" y="0" width="3" height="12" rx="0.5" />
+          </svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
+            <path d="M8 9.5l1.5 2.5h-3L8 9.5z" fill="white" />
+            <path d="M4.5 7A5 5 0 0 1 11.5 7" stroke="white" strokeWidth="1.4" strokeLinecap="round" />
+            <path d="M2 4.5A8 8 0 0 1 14 4.5" stroke="white" strokeWidth="1.4" strokeLinecap="round" />
+          </svg>
+          <svg width="26" height="13" viewBox="0 0 26 13" fill="none">
+            <rect x="0.5" y="0.5" width="22" height="12" rx="3.5" stroke="white" strokeOpacity="0.5" />
+            <rect x="2" y="2" width="18" height="9" rx="2" fill="white" />
+            <path d="M24 4.5v4a2 2 0 0 0 0-4z" fill="white" fillOpacity="0.4" />
+          </svg>
+        </div>
+      </div>
+
+      {/* HEADER — rounded bottom corners, floats above white card */}
+      <div className="px-5 pt-2 pb-10" style={{ background: G, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, position: "relative", zIndex: 10 }}>
+        {/* Location row */}
+        <div className="flex justify-between items-center mb-3">
+          <button className="flex items-center gap-1.5 text-white text-[12.5px]">
+            <HeaderLocationPinIcon />
+            <span className="opacity-80">Deliver: Home -</span>
+            <span className="font-semibold"> Riyadh, Olaya 1001</span>
+            <ChevronDownIcon />
+          </button>
+          <div className="flex gap-2">
+            <button className="w-8 h-8 rounded-full bg-white bg-opacity-20 flex items-center justify-center">
+              <OutlineHeartIcon />
+            </button>
+            <button className="w-8 h-8 rounded-full bg-white bg-opacity-20 flex items-center justify-center relative">
+              <BellIcon />
+              <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-red-400 border border-white" />
+            </button>
+          </div>
+        </div>
+
+        {/* Title */}
+        <h1 className="text-white text-[22px] font-bold mb-3">What do you need?</h1>
+
+        {/* Search bar */}
+        <div
+          className="bg-white rounded-full flex items-center px-4 py-3 gap-3"
+          style={{ boxShadow: "0 4px 20px rgba(0,0,0,0.12)" }}
+        >
+          <SearchIcon />
+          <span className="flex-1 text-[13px] text-gray-400 select-none">Search medicine, brand, or category...</span>
+          {/* Microphone icon in green */}
+          <MicrophoneIcon />
+        </div>
+      </div>
+
+      {/* SCROLLABLE BODY — gray background */}
+      <div className="flex-1 overflow-y-auto" style={{ background: "#F0F4F3", paddingBottom: "80px" }}>
+
+        {/* ══ WHITE FULL-WIDTH CARD — slides behind the green header ══ */}
+        <div
+          style={{
+            background: "white",
+            borderRadius: 28,
+            marginTop: -32,
+            paddingBottom: 24,
+            position: "relative",
+            zIndex: 1,
+          }}
+        >
+          {/* ── CATEGORIES ── */}
+          <div className="px-5 pt-14">
+            <div className="flex justify-between items-center mb-4">
+              <span className="text-[16px] font-bold text-gray-900">Categories</span>
+              <button
+                className="text-[13px] font-semibold px-3 py-1 rounded-full"
+                style={{ color: G, border: `1.5px solid ${G}` }}
+              >
+                View All
+              </button>
+            </div>
+            <div className="flex justify-between">
+              {CATS.map((cat) => (
+                <button key={cat.id} className="flex flex-col items-center gap-2" onClick={() => handleNavigate(cat.label)}>
+                  <div
+                    className="rounded-full flex items-center justify-center"
+                    style={{
+                      width: 68,
+                      height: 68,
+                      background: cat.bg,
+                      boxShadow: "0 4px 16px rgba(0,0,0,0.09)",
+                    }}
+                  >
+                    <cat.Icon />
+                  </div>
+                  <span className="text-[12px] text-gray-600 font-medium text-center leading-tight" style={{ maxWidth: 68 }}>
+                    {cat.label}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* ── ACTIVE ORDER ── */}
+          <div className="px-5 pt-5">
+            <div
+              className="rounded-2xl px-4 py-4 flex items-center justify-between"
+              style={{ background: "#EDF9F4", border: "1.5px solid #A7F3D0" }}
+            >
+              <div>
+                <p className="text-[14px] font-bold text-gray-900 mb-0.5">Active Order # 234728</p>
+                <p className="text-[13px] text-gray-500 font-medium">Out for Delivery</p>
+                <p className="text-[12px] text-gray-400 mt-0.5">Arrives in 15-20 mins</p>
+              </div>
+              <button
+                className="px-6 py-2.5 rounded-xl text-white text-[14px] font-bold"
+                style={{ background: G, boxShadow: `0 4px 14px ${G}50` }}
+              >
+                Track
+              </button>
+            </div>
+          </div>
+
+          {/* ── QUICK ACTIONS ── */}
+          <div className="px-5 pt-6">
+            <span className="text-[16px] font-bold text-gray-900 block mb-4">Quick Actions</span>
+            <div className="flex gap-3">
+              {ACTIONS.map((a) => (
+                <button
+                  key={a.label}
+                  className="flex-1 flex flex-col items-center py-2"
+                >
+                  <div
+                    className="rounded-full flex items-center justify-center mb-2.5"
+                    style={{
+                      width: 72,
+                      height: 72,
+                      background: a.bg,
+                      boxShadow: "0 4px 16px rgba(0,0,0,0.07)",
+                    }}
+                  >
+                    <a.Illus />
+                  </div>
+                  <span
+                    className="text-[11.5px] font-semibold text-center leading-snug whitespace-pre-line"
+                    style={{ color: a.color }}
+                  >
+                    {a.label}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        {/* ══ END WHITE CARD ══ */}
+
+        {/* ── NEARBY PHARMACIES ── */}
+        <div className="px-5 pt-6">
+          <div className="flex justify-between items-center mb-3">
+            <span className="text-[16px] font-bold text-gray-900">Nearby Pharmacies</span>
+            <button
+              className="text-[13px] font-semibold px-3 py-1 rounded-full"
+              style={{ color: G, border: `1.5px solid ${G}` }}
+            >
+              View All
+            </button>
+          </div>
+          <div className="flex flex-col gap-2.5">
+            {PHARMACIES.map((p) => (
+              <div
+                key={p.id}
+                className="bg-white rounded-2xl px-4 py-3 flex items-center gap-3"
+                style={{ boxShadow: "0 2px 10px rgba(0,0,0,0.06)", border: "1px solid #F3F4F6" }}
+              >
+                <div
+                  className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+                  style={{ background: `${G}15` }}
+                >
+                  <PinIcon />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13.5px] font-semibold text-gray-800 truncate">{p.name}</span>
+                    <span
+                      className="text-[11px] font-bold px-2.5 py-0.5 rounded-full flex-shrink-0"
+                      style={{
+                        background: p.open ? "#D1FAE5" : "#FEE2E2",
+                        color: p.open ? "#059669" : "#DC2626",
+                      }}
+                    >
+                      {p.open ? "Open" : "Closed"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 mt-1">
+                    <div className="flex items-center gap-0.5">
+                      <SolidPinIcon />
+                      <span className="text-[11px] text-gray-500">{p.dist}</span>
+                    </div>
+                    <span className="text-gray-300">·</span>
+                    <div className="flex items-center gap-0.5">
+                      <RatingStarIcon />
+                      <span className="text-[11px] font-semibold text-gray-600">{p.rating}</span>
+                    </div>
+                    <span className="text-gray-300">·</span>
+                    <MiniClockIcon />
+                    <span className="text-[11px] text-gray-500">{p.time}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ── EXPRESS DELIVERY ── */}
+        <div className="px-4 pt-4 pb-4">
+          {/* Horizontally scrollable row — Express Delivery + teaser of next card */}
+          <div className="flex gap-3 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
+
+            {/* Express Delivery card — light blue */}
+            <div
+              className="flex-shrink-0 rounded-3xl overflow-hidden flex items-end justify-between relative"
+              style={{ background: "#D6EEF8", width: 300, height: 120, padding: "16px 0 0 16px" }}
+            >
+              {/* text */}
+              <div className="z-10 pb-4">
+                <p className="text-gray-800 font-bold text-[15px] leading-tight">
+                  Express Delivery&nbsp;
+                  <span className="font-bold">(2 hrs)</span>
+                </p>
+                <p className="text-gray-500 text-[12px] mt-0.5">On orders over SAR 200</p>
+              </div>
+
+              {/* scooter + rider illustration */}
+              <div className="absolute right-0 bottom-0">
+                <ScooterIllus />
+              </div>
+
+              {/* red pin */}
+              <div className="absolute bottom-10 right-32 z-20">
+                <RedPinIcon />
+              </div>
+            </div>
+
+            {/* Teaser: "Open" / wallet card (orange, partially visible) */}
+            <div
+              className="flex-shrink-0 rounded-3xl flex flex-col justify-center px-4"
+              style={{ background: "#F97316", width: 130, height: 120 }}
+            >
+              <span className="text-white font-bold text-[15px] mb-1">Open</span>
+              <span className="text-white text-[11px] opacity-80 leading-tight">Create fast orders<br />with your balance</span>
+            </div>
+          </div>
+        </div>
+
+      </div>{/* end scroll */}
+
+      {/* BOTTOM NAV — floating white pill */}
+      <BottomNav 
+        activeTab={tab} 
+        onChange={(t) => {
+          if (t === "cart") return navigate("/cart");
+          if (t === "orders") return navigate("/orders");
+          if (t === "profile") return navigate("/profile");
+          setTab(t);
+        }} 
+        cartBadge={2}
+        bgColor="#F0F4F3"
+      />
+    </div>
+  );
+}
