@@ -21,6 +21,7 @@ import OrderConfirmation from "../pages/Client/OrderConfirmation.tsx";
 import Cart from "../pages/Client/Cart.tsx";
 import PaymentMethod from "../pages/Client/PaymentMethod.tsx";
 import EmergencyContact from "../pages/Client/EmergencyContact.tsx";
+import TrackOrder from "../pages/Client/TrackOrder.tsx";
 
 // Auth & Public
 import Login from "../pages/Login";
@@ -180,6 +181,12 @@ export const APP_ROUTES: AppRoute[] = [
   {
     path: "/emergency-contact",
     element: <EmergencyContact />,
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+  },
+  {
+    path: "/track-order",
+    element: <TrackOrder />,
     isPublic: false,
     allowedRoles: ["CLIENT", "SUPER_ADMIN"],
   },

@@ -182,6 +182,7 @@ export default function Home() {
                 <p className="text-[12px] text-gray-400 mt-0.5">Arrives in 15-20 mins</p>
               </div>
               <button
+                onClick={() => navigate("/track-order")}
                 className="px-6 py-2.5 rounded-xl text-white text-[14px] font-bold"
                 style={{ background: G, boxShadow: `0 4px 14px ${G}50` }}
               >
