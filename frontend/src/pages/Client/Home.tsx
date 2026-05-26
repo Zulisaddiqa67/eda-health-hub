@@ -34,9 +34,9 @@ const CATS = [
 ];
 
 const ACTIONS = [
-  { label: "Upload\nPrescription", color: "#F59E0B", Illus: UploadIllus, bg: "#FFF8E8" },
-  { label: "Consult\nPharmacist",  color: "#3B82F6", Illus: PharmacistIllus, bg: "#EFF6FF" },
-  { label: "Emergency\nContact",   color: "#EF4444", Illus: EmergencyIllus, bg: "#FFF0F0" },
+  { label: "Upload\nPrescription", color: "#F59E0B", Illus: UploadIllus, bg: "#FFF8E8", path: "" },
+  { label: "Consult\nPharmacist",  color: "#3B82F6", Illus: PharmacistIllus, bg: "#EFF6FF", path: "/consult" },
+  { label: "Emergency\nContact",   color: "#EF4444", Illus: EmergencyIllus, bg: "#FFF0F0", path: "/emergency-contact" },
 ];
 
 const PHARMACIES = [
@@ -197,6 +197,7 @@ export default function Home() {
               {ACTIONS.map((a) => (
                 <button
                   key={a.label}
+                  onClick={() => a.path && navigate(a.path)}
                   className="flex-1 flex flex-col items-center py-2"
                 >
                   <div
