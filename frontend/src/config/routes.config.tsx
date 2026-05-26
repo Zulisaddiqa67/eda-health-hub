@@ -20,6 +20,7 @@ import MedicineDetail from "../pages/Client/MedicineDetail.tsx";
 import OrderConfirmation from "../pages/Client/OrderConfirmation.tsx";
 import Cart from "../pages/Client/Cart.tsx";
 import PaymentMethod from "../pages/Client/PaymentMethod.tsx";
+import EmergencyContact from "../pages/Client/EmergencyContact.tsx";
 
 // Auth & Public
 import Login from "../pages/Login";
@@ -173,6 +174,12 @@ export const APP_ROUTES: AppRoute[] = [
   { 
     path: "/order-success",
     element: <OrderConfirmation />,
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+  },
+  {
+    path: "/emergency-contact",
+    element: <EmergencyContact />,
     isPublic: false,
     allowedRoles: ["CLIENT", "SUPER_ADMIN"],
   },
