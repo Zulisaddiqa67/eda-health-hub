@@ -184,6 +184,12 @@ export const APP_ROUTES: AppRoute[] = [
     isPublic: false,
     allowedRoles: ["CLIENT", "SUPER_ADMIN"],
   },
+  {
+    path: "/track-order",
+    element: <TrackOrder />,
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+  },
 
 
   // =====================
