@@ -133,7 +133,7 @@ export default function Cart({ onBack, onCheckout }: Props) {
               </div>
               <div className="flex justify-between">
                 <div className="flex items-center gap-1">
-                  <TinyStarIcon />
+                  <Zap size={12} fill={PURPLE} color={PURPLE} strokeWidth={0} />
                   <span style={{ fontSize: 12, color: "#9CA3AF" }}>Express Delivery</span>
                 </div>
                 <span style={{ fontSize: 12, color: "#6B7280" }}>SAR 16.00</span>
