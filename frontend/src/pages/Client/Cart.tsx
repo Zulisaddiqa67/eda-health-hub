@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Zap } from "lucide-react";
 import BottomNav from "../../components/BottomNav";
 import {
   AmoxilImg,
@@ -13,6 +14,8 @@ import {
   RxWarningIcon,
   ExpressDeliveryIcon
 } from "../../components/Icons";
+
+const PURPLE = "#6366F1";
 
 const G = "#00B887";
 
