@@ -80,9 +80,9 @@ export default function Cart({ onBack, onCheckout }: Props) {
               <BasketIcon />
               <span style={{ color: "white", fontWeight: 700, fontSize: 13 }}>MediPlus Pharmacy (2)</span>
             </div>
-            <div className="flex items-center gap-1 px-3 py-1 rounded-full" style={{ background: "white" }}>
-              <TinyStarIcon />
-              <span style={{ color: G, fontSize: 10, fontWeight: 700 }}>Express Delivery</span>
+            <div className="flex items-center gap-1 px-3 py-1 rounded-full" style={{ background: "#EEF2FF" }}>
+              <Zap size={12} fill={PURPLE} color={PURPLE} strokeWidth={0} />
+              <span style={{ color: PURPLE, fontSize: 10, fontWeight: 700 }}>Express Delivery</span>
             </div>
           </div>
 
