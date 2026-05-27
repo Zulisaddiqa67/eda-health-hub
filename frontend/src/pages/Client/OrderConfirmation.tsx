@@ -94,7 +94,12 @@ const OrderConfirmation = () => {
             <div
               className="px-5 pt-4 pb-3"
               style={{
-                background: o.status === "pending" ? "hsl(35, 100%, 97%)" : "white",
+                background:
+                  o.status === "pending"
+                    ? "hsl(35, 100%, 97%)"
+                    : o.status === "accepted"
+                    ? G_BG
+                    : "white",
               }}
             >
               <div className="flex items-start justify-between">
