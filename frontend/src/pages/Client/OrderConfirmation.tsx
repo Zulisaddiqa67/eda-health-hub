@@ -212,6 +212,23 @@ const OrderConfirmation = () => {
             </div>
           </motion.div>
         ))}
+
+        {/* Footer actions */}
+        <div className="pt-2 space-y-2.5">
+          <button
+            onClick={() => navigate("/")}
+            className="w-full py-3.5 rounded-xl text-white text-[14px] font-bold shadow-sm"
+            style={{ background: G }}
+          >
+            Continue Shopping
+          </button>
+          <button
+            onClick={() => navigate("/")}
+            className="w-full py-3.5 rounded-xl bg-white border border-gray-200 text-[14px] font-bold text-gray-800"
+          >
+            Back to Home
+          </button>
+        </div>
       </div>
     </div>
   );
