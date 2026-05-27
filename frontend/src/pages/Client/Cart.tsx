@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Zap } from "lucide-react";
 import BottomNav from "../../components/BottomNav";
 import {
   AmoxilImg,
@@ -13,6 +14,8 @@ import {
   RxWarningIcon,
   ExpressDeliveryIcon
 } from "../../components/Icons";
+
+const PURPLE = "#6366F1";
 
 const G = "#00B887";
 
@@ -77,9 +80,9 @@ export default function Cart({ onBack, onCheckout }: Props) {
               <BasketIcon />
               <span style={{ color: "white", fontWeight: 700, fontSize: 13 }}>MediPlus Pharmacy (2)</span>
             </div>
-            <div className="flex items-center gap-1 px-3 py-1 rounded-full" style={{ background: "white" }}>
-              <TinyStarIcon />
-              <span style={{ color: G, fontSize: 10, fontWeight: 700 }}>Express Delivery</span>
+            <div className="flex items-center gap-1 px-3 py-1 rounded-full" style={{ background: "#EEF2FF" }}>
+              <Zap size={12} fill={PURPLE} color={PURPLE} strokeWidth={0} />
+              <span style={{ color: PURPLE, fontSize: 10, fontWeight: 700 }}>Express Delivery</span>
             </div>
           </div>
 
@@ -130,7 +133,7 @@ export default function Cart({ onBack, onCheckout }: Props) {
               </div>
               <div className="flex justify-between">
                 <div className="flex items-center gap-1">
-                  <TinyStarIcon />
+                  <Zap size={12} fill={PURPLE} color={PURPLE} strokeWidth={0} />
                   <span style={{ fontSize: 12, color: "#9CA3AF" }}>Express Delivery</span>
                 </div>
                 <span style={{ fontSize: 12, color: "#6B7280" }}>SAR 16.00</span>
