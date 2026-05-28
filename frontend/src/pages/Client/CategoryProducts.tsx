@@ -131,6 +131,13 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
   const [activeFilter, setActiveFilter] = useState(categoryName);
   const [activePharmacy, setActivePharmacy] = useState("MediPlus Pharmacy");
   const [navTab, setNavTab] = useState("home");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    const t = setTimeout(() => setLoading(false), 900);
+    return () => clearTimeout(t);
+  }, [categoryName]);
 
   const handleBack = onBack ?? (() => navigate(-1));
   const handleProductTap = onProductTap ?? ((product: Product) => navigate(`/product/${product.id}`));
