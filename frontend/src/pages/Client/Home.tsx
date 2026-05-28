@@ -112,15 +112,16 @@ export default function Home() {
         <h1 className="text-white text-[22px] font-bold mb-3">What do you need?</h1>
 
         {/* Search bar */}
-        <div
-          className="bg-white rounded-full flex items-center px-4 py-3 gap-3"
+        <button
+          type="button"
+          onClick={() => navigate("/search")}
+          className="w-full bg-white rounded-full flex items-center px-4 py-3 gap-3 text-left"
           style={{ boxShadow: "0 4px 20px rgba(0,0,0,0.12)" }}
         >
           <SearchIcon />
           <span className="flex-1 text-[13px] text-gray-400 select-none">Search medicine, brand, or category...</span>
-          {/* Microphone icon in green */}
           <MicrophoneIcon />
-        </div>
+        </button>
       </div>
 
       {/* SCROLLABLE BODY — gray background */}
