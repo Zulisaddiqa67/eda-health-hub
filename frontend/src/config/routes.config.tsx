@@ -23,6 +23,7 @@ import PaymentMethod from "../pages/Client/PaymentMethod.tsx";
 import EmergencyContact from "../pages/Client/EmergencyContact.tsx";
 import TrackOrder from "../pages/Client/TrackOrder.tsx";
 import Search from "../pages/Client/Search.tsx";
+import Health from "../pages/Client/Health.tsx";
 
 // Auth & Public
 import Login from "../pages/Login";
@@ -194,6 +195,12 @@ export const APP_ROUTES: AppRoute[] = [
   {
     path: "/search",
     element: <Search />,
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+  },
+  {
+    path: "/health",
+    element: <Health />,
     isPublic: false,
     allowedRoles: ["CLIENT", "SUPER_ADMIN"],
   },
