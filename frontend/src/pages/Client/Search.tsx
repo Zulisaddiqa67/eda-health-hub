@@ -35,11 +35,22 @@ export default function Search() {
   // Smart suggestions based on query
   const suggestions = useMemo(() => {
     if (!q.trim()) return [];
-    const seed = ["Amoxil", "Amoxiline", "Amoxicillin 250mg", "Amoxicillin 500mg", "Amoxicillin syrup"];
-    return seed.filter((s) => s.toLowerCase().includes(q.toLowerCase().slice(0, 3)) || true).slice(0, 5);
+    const seed = ["Adol", "Solpadeine", "DrKids", "Tylenol", "Paracetamol", "Panadol", "Amoxil"];
+    const productNames = PRODUCTS.map(p => p.name);
+    const combined = Array.from(new Set([...seed, ...productNames]));
+    return combined.filter((s) => s.toLowerCase().includes(q.toLowerCase())).slice(0, 5);
   }, [q]);
 
-  const isNoResult = q.trim().length > 0 && /^(uber|xyz|zzz)/i.test(q.trim());
+  // Filter products based on search query
+  const filteredProducts = useMemo(() => {
+    const termLower = q.toLowerCase().trim();
+    if (!termLower) return [];
+    return PRODUCTS.filter((product) =>
+      product.name.toLowerCase().includes(termLower) ||
+      product.brand.toLowerCase().includes(termLower) ||
+      product.ingredients.some((ing) => ing.toLowerCase().includes(termLower))
+    );
+  }, [q]);
 
   const onChangeQuery = (val: string) => {
     setQ(val);
@@ -57,8 +68,17 @@ export default function Search() {
     setMode("loading");
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
-      if (/^(uber|xyz|zzz)/i.test(term.trim())) setMode("empty");
-      else setMode("results");
+      const termLower = term.toLowerCase().trim();
+      const hasMatch = PRODUCTS.some((product) =>
+        product.name.toLowerCase().includes(termLower) ||
+        product.brand.toLowerCase().includes(termLower) ||
+        product.ingredients.some((ing) => ing.toLowerCase().includes(termLower))
+      );
+      if (!hasMatch || /^(uber|xyz|zzz)/i.test(term.trim())) {
+        setMode("empty");
+      } else {
+        setMode("results");
+      }
     }, 1100);
   };
 
@@ -185,11 +205,11 @@ export default function Search() {
               ))}
             </div>
             <div className="px-4 pb-2">
-              <span className="text-[13px] text-gray-500 font-medium">{PRODUCTS.length} results found</span>
+              <span className="text-[13px] text-gray-500 font-medium">{filteredProducts.length} results found</span>
             </div>
             <div className="px-3">
               <div className="grid grid-cols-2 gap-3">
-                {PRODUCTS.map((product) => (
+                {filteredProducts.map((product) => (
                   <div
                     key={product.id}
                     onClick={() => navigate(`/product/${product.id}`)}
