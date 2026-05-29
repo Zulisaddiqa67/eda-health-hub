@@ -1,7 +1,49 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import BottomNav from "../../components/BottomNav";
-import { PackageX } from "lucide-react";
+
+function EmptyBoxIcon() {
+  return (
+    <svg width="180" height="160" viewBox="0 0 180 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      {/* shadow */}
+      <ellipse cx="90" cy="148" rx="62" ry="5" fill="#E5E7EB" />
+      {/* pill bottle */}
+      <rect x="74" y="18" width="26" height="10" rx="2" fill="#D1D5DB" stroke="#9CA3AF" strokeWidth="1.5" />
+      <rect x="76" y="28" width="22" height="30" rx="2" fill="#E5E7EB" stroke="#9CA3AF" strokeWidth="1.5" />
+      <rect x="80" y="36" width="14" height="3" rx="1" fill="#9CA3AF" />
+      <rect x="80" y="42" width="14" height="3" rx="1" fill="#9CA3AF" />
+      {/* capsules */}
+      <g transform="rotate(-25 115 35)">
+        <rect x="105" y="28" width="22" height="10" rx="5" fill="#E5E7EB" stroke="#9CA3AF" strokeWidth="1.3" />
+        <rect x="105" y="28" width="11" height="10" rx="5" fill="#D1D5DB" stroke="#9CA3AF" strokeWidth="1.3" />
+      </g>
+      <g transform="rotate(35 120 55)">
+        <rect x="110" y="48" width="22" height="10" rx="5" fill="#E5E7EB" stroke="#9CA3AF" strokeWidth="1.3" />
+        <rect x="110" y="48" width="11" height="10" rx="5" fill="#D1D5DB" stroke="#9CA3AF" strokeWidth="1.3" />
+      </g>
+      <g transform="rotate(15 60 45)">
+        <rect x="50" y="38" width="22" height="10" rx="5" fill="#E5E7EB" stroke="#9CA3AF" strokeWidth="1.3" />
+        <rect x="50" y="38" width="11" height="10" rx="5" fill="#D1D5DB" stroke="#9CA3AF" strokeWidth="1.3" />
+      </g>
+      {/* box back flaps */}
+      <path d="M40 70 L75 58 L90 68 L55 80 Z" fill="#F3F4F6" stroke="#9CA3AF" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M140 70 L105 58 L90 68 L125 80 Z" fill="#F3F4F6" stroke="#9CA3AF" strokeWidth="1.5" strokeLinejoin="round" />
+      {/* box body */}
+      <path d="M40 70 L90 88 L90 138 L40 118 Z" fill="#D1D5DB" stroke="#9CA3AF" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M140 70 L90 88 L90 138 L140 118 Z" fill="#E5E7EB" stroke="#9CA3AF" strokeWidth="1.5" strokeLinejoin="round" />
+      {/* face */}
+      <circle cx="60" cy="98" r="2" fill="#6B7280" />
+      <circle cx="78" cy="105" r="2" fill="#6B7280" />
+      <path d="M64 106 Q69 112 75 110" stroke="#6B7280" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+      {/* cheeks */}
+      <circle cx="56" cy="106" r="2" fill="#FCA5A5" opacity="0.5" />
+      <circle cx="80" cy="113" r="2" fill="#FCA5A5" opacity="0.5" />
+      {/* door */}
+      <path d="M120 100 L120 125 L130 121 L130 96 Z" fill="#D1D5DB" stroke="#9CA3AF" strokeWidth="1.2" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 import {
   BackArrowIcon,
   MiniSearchIcon,
@@ -255,8 +297,8 @@ export default function Search() {
         {/* EMPTY */}
         {mode === "empty" && (
           <div className="flex flex-col items-center justify-center px-6 pt-20 text-center">
-            <div className="w-28 h-28 rounded-full bg-gray-100 flex items-center justify-center mb-5">
-              <PackageX size={56} strokeWidth={1.5} color="#9CA3AF" />
+            <div className="mb-5">
+              <EmptyBoxIcon />
             </div>
             <p className="text-[15px] font-bold text-gray-800 mb-1">No search result found</p>
             <p className="text-[12.5px] text-gray-500 leading-relaxed">
