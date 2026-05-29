@@ -277,8 +277,8 @@ export default function Search() {
         {/* EMPTY */}
         {mode === "empty" && (
           <div className="flex flex-col items-center justify-center px-6 pt-20 text-center">
-            <div className="w-28 h-28 rounded-full bg-gray-100 flex items-center justify-center mb-5">
-              <PackageX size={56} strokeWidth={1.5} color="#9CA3AF" />
+            <div className="mb-5">
+              <EmptyBoxIcon />
             </div>
             <p className="text-[15px] font-bold text-gray-800 mb-1">No search result found</p>
             <p className="text-[12.5px] text-gray-500 leading-relaxed">
