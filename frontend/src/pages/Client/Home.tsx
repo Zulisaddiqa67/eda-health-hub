@@ -333,6 +333,7 @@ export default function Home() {
           if (t === "cart") return navigate("/cart");
           if (t === "orders") return navigate("/orders");
           if (t === "profile") return navigate("/profile");
+          if (t === "health") return navigate("/health");
           setTab(t);
         }} 
         cartBadge={2}
