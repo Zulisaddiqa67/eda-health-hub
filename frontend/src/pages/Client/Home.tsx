@@ -308,7 +308,7 @@ export default function Home() {
               </div>
 
               {/* red pin */}
-              <div className="absolute bottom-10 right-32 z-20">
+              <div className="absolute bottom-3 right-24 z-20">
                 <RedPinIcon />
               </div>
             </div>
