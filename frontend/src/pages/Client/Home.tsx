@@ -151,19 +151,37 @@ export default function Home() {
             </div>
             <div className="flex justify-between">
               {CATS.map((cat) => (
-                <button key={cat.id} className="flex flex-col items-center gap-2" onClick={() => handleNavigate(cat.label)}>
+                <button key={cat.id} className="flex flex-col items-center gap-3" onClick={() => handleNavigate(cat.label)}>
+                  {/* Floating bubble with glossy highlight */}
                   <div
-                    className="rounded-full flex items-center justify-center"
+                    className="relative rounded-full flex items-center justify-center"
                     style={{
-                      width: 68,
-                      height: 68,
+                      width: 72,
+                      height: 72,
                       background: cat.bg,
-                      boxShadow: "0 4px 16px rgba(0,0,0,0.09)",
+                      boxShadow: "0 10px 22px -6px rgba(0,0,0,0.15), 0 4px 8px -2px rgba(0,0,0,0.06), inset 0 -4px 8px rgba(0,0,0,0.04)",
                     }}
                   >
+                    {/* glossy highlight */}
+                    <span
+                      className="absolute rounded-full pointer-events-none"
+                      style={{
+                        top: 6,
+                        left: 10,
+                        width: 22,
+                        height: 12,
+                        background: "rgba(255,255,255,0.55)",
+                        filter: "blur(2px)",
+                        transform: "rotate(-25deg)",
+                      }}
+                    />
                     <cat.Icon />
                   </div>
-                  <span className="text-[12px] text-gray-600 font-medium text-center leading-tight" style={{ maxWidth: 68 }}>
+                  {/* Pill text label */}
+                  <span
+                    className="text-[12px] text-gray-700 font-semibold text-center bg-white px-3 py-1.5 rounded-full whitespace-nowrap"
+                    style={{ boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }}
+                  >
                     {cat.label}
                   </span>
                 </button>
