@@ -151,54 +151,29 @@ export default function Home() {
             </div>
             <div className="flex justify-between">
               {CATS.map((cat) => (
-                <button key={cat.id} className="flex flex-col items-center gap-3" onClick={() => handleNavigate(cat.label)}>
-                  {/* Floating bubble — glossy, dimensional */}
+                <button key={cat.id} className="flex flex-col items-center gap-2.5" onClick={() => handleNavigate(cat.label)}>
+                  {/* Flat light circle */}
                   <div
-                    className="relative rounded-full flex items-center justify-center"
+                    className="rounded-full flex items-center justify-center"
                     style={{
-                      width: 80,
-                      height: 80,
-                      background: `radial-gradient(circle at 32% 28%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.4) 18%, ${cat.bg} 55%, ${cat.bg} 100%)`,
-                      boxShadow: `0 18px 28px -10px rgba(0,0,0,0.22), 0 6px 12px -4px rgba(0,0,0,0.10), inset 0 -6px 14px rgba(0,0,0,0.08), inset 0 4px 10px rgba(255,255,255,0.6)`,
+                      width: 72,
+                      height: 72,
+                      background: cat.bg,
                     }}
                   >
-                    {/* glossy top highlight */}
-                    <span
-                      className="absolute rounded-full pointer-events-none"
-                      style={{
-                        top: 7,
-                        left: 14,
-                        width: 28,
-                        height: 14,
-                        background: "rgba(255,255,255,0.85)",
-                        filter: "blur(3px)",
-                        transform: "rotate(-25deg)",
-                      }}
-                    />
-                    {/* tiny sparkle */}
-                    <span
-                      className="absolute rounded-full pointer-events-none"
-                      style={{
-                        top: 14,
-                        left: 46,
-                        width: 6,
-                        height: 6,
-                        background: "rgba(255,255,255,0.9)",
-                        filter: "blur(0.5px)",
-                      }}
-                    />
                     <cat.Icon />
                   </div>
-                  {/* Pill text label */}
+                  {/* Text label in white rounded pill with subtle border */}
                   <span
-                    className="text-[12px] text-gray-800 font-semibold text-center bg-white px-3.5 py-1.5 rounded-full whitespace-nowrap"
-                    style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04)" }}
+                    className="text-[12px] text-gray-800 font-medium text-center bg-white px-3 py-1 rounded-full whitespace-nowrap"
+                    style={{ border: "1px solid #E5E7EB" }}
                   >
                     {cat.label}
                   </span>
                 </button>
               ))}
             </div>
+
           </div>
 
           {/* ── ACTIVE ORDER ── */}
