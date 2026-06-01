@@ -102,6 +102,16 @@ public class BranchStockPriceRepository {
         }
     }
 
+    public void deleteByBranchAndItem(String branchId, String itemId, String itemType) {
+        if (hasItemTypeColumn) {
+            String sql = "DELETE FROM branches_stock_price WHERE branch_id = ? AND item_id = ? AND item_type = ?";
+            jdbcTemplate.update(sql, branchId, itemId, itemType);
+            return;
+        }
+        String sql = "DELETE FROM branches_stock_price WHERE branch_id = ? AND medicine_id = ?";
+        jdbcTemplate.update(sql, branchId, itemId);
+    }
+
     public Optional<BranchStockPrice> findByBranchAndItem(String branchId, String itemId, String itemType) {
         List<BranchStockPrice> list;
         if (hasItemTypeColumn) {
