@@ -27,11 +27,12 @@ import {
 } from "../../components/Icons";
 
 const CATS = [
-  { id: 1, label: "Fever & Pain", bg: "#FDE8E8", Icon: ThermometerIcon },
-  { id: 2, label: "Diabetes",     bg: "#DBEAFE", Icon: GlucoseIcon },
-  { id: 3, label: "Heart Care",   bg: "#FFE4E9", Icon: HeartCheckIcon },
-  { id: 4, label: "Vitamins",     bg: "#FEF9EC", Icon: VitaminIcon },
+  { id: 1, label: "Fever & Pain", bg: "#FAD9DC", Icon: ThermometerIcon },
+  { id: 2, label: "Diabetes",     bg: "#D6E4FB", Icon: GlucoseIcon },
+  { id: 3, label: "Heart Care",   bg: "#FBD9E0", Icon: HeartCheckIcon },
+  { id: 4, label: "Vitamins",     bg: "#FBF1D6", Icon: VitaminIcon },
 ];
+
 
 const ACTIONS = [
   { label: "Upload\nPrescription", color: "#F59E0B", Illus: UploadIllus, bg: "#FFF8E8", path: "" },
