@@ -150,7 +150,7 @@ const Orders = () => {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
-                onClick={() => navigate("/track-order")}
+                onClick={() => navigate(o.status === "Delivered" ? "/order-completed" : "/track-order")}
                 className="w-full text-left bg-white rounded-2xl p-4 border border-gray-100 hover:border-gray-200 hover:shadow-sm transition-all"
               >
                 <div className="flex items-start justify-between mb-2">
