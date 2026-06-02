@@ -19,7 +19,7 @@ const Register = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isValidPhoneNumber(mobileNumber || "")) {
-      setError("Please enter a valid phone number.");
+      // setError("Please enter a valid phone number.");
       return;
     }
     setLoading(true);

@@ -42,8 +42,13 @@ type InventoryItem = {
 
 const LOW_STOCK_THRESHOLD = 20;
 
+const isBranchRole = (role?: string | null) => {
+  const normalized = String(role || "").toUpperCase();
+  return normalized === "BRANCH_ADMIN" || normalized === "BRANCH_STAFF";
+};
+
 const InventoryManager = () => {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("All");
@@ -296,6 +301,14 @@ const InventoryManager = () => {
     const id = displayId(item);
     const endpoint = item.itemType === "MEDICINE" ? `/api/v1/medicines/${id}` : `/api/v1/products/${id}`;
     if (!window.confirm(`Delete "${displayName(item)}"?`)) return;
+
+    if (item.itemType === "PRODUCT") {
+      const secondPrompt = isBranchRole(user?.role)
+        ? "Confirm again: this will remove this product only from your branch stock."
+        : "Confirm again: this will remove this product from chain product details and branch stock records.";
+      if (!window.confirm(secondPrompt)) return;
+    }
+
     try {
       await apiFetch(endpoint, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
       setItems(prev => prev.filter(i => displayId(i) !== id));

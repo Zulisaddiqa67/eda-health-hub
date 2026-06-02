@@ -103,6 +103,11 @@ const PRODUCT_DOSAGE_TYPES = [
   "Other",
 ];
 
+const isBranchRole = (role?: string | null) => {
+  const normalized = String(role || "").toUpperCase();
+  return normalized === "BRANCH_ADMIN" || normalized === "BRANCH_STAFF";
+};
+
 const SectionCard = ({ title, icon: Icon, children, iconClass = "text-primary", bgClass = "bg-primary/10" }: {
   title: string; icon: any; children: React.ReactNode; iconClass?: string; bgClass?: string;
 }) => (
@@ -154,6 +159,16 @@ const MedicineProductFullView = () => {
     const len = value.trim().length;
     return len >= 3 && len <= 4;
   };
+  const selectedCategoryLooksMedicine = categoryPath.some((level) => {
+    if (!level.selectedId) return false;
+    const selected = level.categories.find((cat) => cat.categoryId === level.selectedId);
+    return String(selected?.categoryName || "").toLowerCase().includes("medicin");
+  });
+  const normalizedProductType = String(form.productType || "").trim().toUpperCase();
+  const isMedicineCategory =
+    normalizedProductType === "MEDICINE" ||
+    normalizedProductType === "MEDICINES" ||
+    selectedCategoryLooksMedicine;
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
     set(name, type === "number" ? (value === "" ? "" : Number(value)) : value);
@@ -403,6 +418,32 @@ const MedicineProductFullView = () => {
     setCategoryPath(truncatedPath);
   };
 
+  useEffect(() => {
+    if (isMedicineCategory) return;
+
+    setForm((prev) => {
+      const hasMedicineFields = !!(prev.activeSalt || prev.saltStrength || prev.dosageForm || prev.packSize);
+      if (!hasMedicineFields) return prev;
+      return {
+        ...prev,
+        activeSalt: "",
+        saltStrength: "",
+        dosageForm: "",
+        packSize: "",
+      };
+    });
+
+    setVariants((prev) => {
+      let changed = false;
+      const next = prev.map((row) => {
+        if (!row.saltStrength && !row.packSize) return row;
+        changed = true;
+        return { ...row, saltStrength: "", packSize: "" };
+      });
+      return changed ? next : prev;
+    });
+  }, [isMedicineCategory]);
+
   const openAssignmentModal = async (variantIndex: number | null) => {
     if (!canManageBranchAssignments) {
       return;
@@ -581,10 +622,10 @@ const MedicineProductFullView = () => {
         : { 
             ...form,
             productSku: form.productSku || form.sku || form.barcode || "",
-            activeSalt: form.activeSalt || "",
-            saltStrength: form.saltStrength || "",
-            dosageForm: form.dosageForm || "",
-            packSize: form.packSize || "",
+          activeSalt: isMedicineCategory ? (form.activeSalt || "") : "",
+          saltStrength: isMedicineCategory ? (form.saltStrength || "") : "",
+          dosageForm: isMedicineCategory ? (form.dosageForm || "") : "",
+          packSize: isMedicineCategory ? (form.packSize || "") : "",
             price: Number(form.price) || 0,
             stockQuantity: Number(form.stockQuantity) || 0,
             minStockLevel: Number(form.minStockLevel) || 0,
@@ -607,14 +648,14 @@ const MedicineProductFullView = () => {
                     productId: v.productId || null,
                     productName: v.productName,
                     productSku: v.productSku,
-                    saltStrength: v.saltStrength,
+                    saltStrength: isMedicineCategory ? (v.saltStrength || form.saltStrength || null) : null,
                     productType: form.productType || "WELLNESS",
                     categoryId: form.categoryId || null,
                     brandName: form.brandName || null,
                     manufacturer: form.manufacturer || null,
-                    activeSalt: form.activeSalt || null,
-                    dosageForm: form.dosageForm || null,
-                    packSize: form.packSize || null,
+                    activeSalt: isMedicineCategory ? (form.activeSalt || null) : null,
+                    dosageForm: isMedicineCategory ? (form.dosageForm || null) : null,
+                    packSize: isMedicineCategory ? (v.packSize || form.packSize || null) : null,
                     description: form.description || null,
                     imageUrl: v.imageUrl || null,
                     fileId: null,
@@ -663,6 +704,12 @@ const MedicineProductFullView = () => {
 
   const handleDelete = async () => {
     if (!window.confirm("Retire this item from the registry?")) return;
+
+    const secondPrompt = isBranchRole(user?.role)
+      ? "Confirm again: this will remove this product only from your branch stock."
+      : "Confirm again: this will remove this product from chain product details and branch stock records.";
+    if (!window.confirm(secondPrompt)) return;
+
     await apiFetch(`${apiBase}/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
     navigate("/branch-dashboard/inventory");
   };
@@ -726,6 +773,53 @@ const MedicineProductFullView = () => {
     }
   };
 
+  useEffect(() => {
+    if (!variantsEnabled) return;
+
+    setVariants((prev) => {
+      if (prev.length === 0) return prev;
+
+      const first = prev[0];
+      const nameFromForm = String(form.productName || "").trim();
+      const strengthFromForm = String(form.saltStrength || "").trim();
+      const packSizeFromForm = String(form.packSize || "").trim();
+      const skuPrefix = String(form.productSku || "").trim();
+
+      let changed = false;
+      let nextFirst = { ...first };
+
+      if (!String(first.productName || "").trim() && nameFromForm) {
+        nextFirst.productName = nameFromForm;
+        changed = true;
+      }
+
+      if (!String(first.saltStrength || "").trim() && strengthFromForm) {
+        nextFirst.saltStrength = strengthFromForm;
+        changed = true;
+      }
+
+      if (!String(first.packSize || "").trim() && packSizeFromForm) {
+        nextFirst.packSize = packSizeFromForm;
+        changed = true;
+      }
+
+      if (!String(first.skuSuffix || "").trim()) {
+        nextFirst.skuSuffix = "-001";
+        changed = true;
+      }
+
+      const effectiveSuffix = String(nextFirst.skuSuffix || "").trim();
+      const expectedSku = `${skuPrefix}${effectiveSuffix}`;
+      if (skuPrefix && (!String(first.productSku || "").trim() || !String(first.productSku || "").startsWith(skuPrefix))) {
+        nextFirst.productSku = expectedSku;
+        changed = true;
+      }
+
+      if (!changed) return prev;
+      return [nextFirst, ...prev.slice(1)];
+    });
+  }, [variantsEnabled, form.productName, form.saltStrength, form.packSize, form.productSku]);
+
   if (loading) return (
     <div className="flex items-center justify-center h-64 gap-3 text-muted-foreground">
       <Activity size={20} className="animate-pulse text-primary" />
@@ -783,53 +877,6 @@ const MedicineProductFullView = () => {
       return [...prev, buildEmptyVariant()];
     });
   };
-
-  useEffect(() => {
-    if (!variantsEnabled) return;
-
-    setVariants((prev) => {
-      if (prev.length === 0) return prev;
-
-      const first = prev[0];
-      const nameFromForm = String(form.productName || "").trim();
-      const strengthFromForm = String(form.saltStrength || "").trim();
-      const packSizeFromForm = String(form.packSize || "").trim();
-      const skuPrefix = String(form.productSku || "").trim();
-
-      let changed = false;
-      let nextFirst = { ...first };
-
-      if (!String(first.productName || "").trim() && nameFromForm) {
-        nextFirst.productName = nameFromForm;
-        changed = true;
-      }
-
-      if (!String(first.saltStrength || "").trim() && strengthFromForm) {
-        nextFirst.saltStrength = strengthFromForm;
-        changed = true;
-      }
-
-      if (!String(first.packSize || "").trim() && packSizeFromForm) {
-        nextFirst.packSize = packSizeFromForm;
-        changed = true;
-      }
-
-      if (!String(first.skuSuffix || "").trim()) {
-        nextFirst.skuSuffix = "-001";
-        changed = true;
-      }
-
-      const effectiveSuffix = String(nextFirst.skuSuffix || "").trim();
-      const expectedSku = `${skuPrefix}${effectiveSuffix}`;
-      if (skuPrefix && (!String(first.productSku || "").trim() || !String(first.productSku || "").startsWith(skuPrefix))) {
-        nextFirst.productSku = expectedSku;
-        changed = true;
-      }
-
-      if (!changed) return prev;
-      return [nextFirst, ...prev.slice(1)];
-    });
-  }, [variantsEnabled, form.productName, form.saltStrength, form.packSize, form.productSku]);
 
   const duplicateVariantRow = (index: number) => {
     setVariants(prev => {
@@ -890,6 +937,30 @@ const MedicineProductFullView = () => {
                 <h3 className="text-base font-semibold text-foreground">Basic Information</h3>
               </div>
               <div className="p-5 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Field label="Category">
+                    <div className="space-y-2">
+                      {categoryPath.map((level, levelIndex) => (
+                        <div key={`cat-level-${level.level}`} className="relative">
+                          <select
+                            value={level.selectedId || ""}
+                            onChange={(e) => handleCategoryChange(levelIndex, e.target.value)}
+                            className={cn(inputCls, "appearance-none pr-8 cursor-pointer")}
+                          >
+                            <option value="">
+                              {levelIndex === 0 ? "Select category" : "Select sub-category"}
+                            </option>
+                            {level.categories.map((cat) => (
+                              <option key={cat.categoryId} value={cat.categoryId}>{cat.categoryName}</option>
+                            ))}
+                          </select>
+                          <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" />
+                        </div>
+                      ))}
+                    </div>
+                  </Field>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="md:col-span-1">
                     <Field label="Product Name">
@@ -959,44 +1030,48 @@ const MedicineProductFullView = () => {
                   </Field>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Field label="Active Salt">
-                    <input
-                      name="activeSalt"
-                      value={form.activeSalt || ""}
-                      onChange={handleChange}
-                      className={inputCls}
-                      placeholder="e.g. Paracetamol"
-                    />
-                  </Field>
-                  <Field label="Salt Strength">
-                    <input
-                      name="saltStrength"
-                      value={form.saltStrength || ""}
-                      onChange={handleChange}
-                      className={inputCls}
-                      placeholder="e.g. 500mg"
-                    />
-                  </Field>
-                </div>
+                {isMedicineCategory && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Field label="Active Salt">
+                      <input
+                        name="activeSalt"
+                        value={form.activeSalt || ""}
+                        onChange={handleChange}
+                        className={inputCls}
+                        placeholder="e.g. Paracetamol"
+                      />
+                    </Field>
+                    <Field label="Salt Strength">
+                      <input
+                        name="saltStrength"
+                        value={form.saltStrength || ""}
+                        onChange={handleChange}
+                        className={inputCls}
+                        placeholder="e.g. 500mg"
+                      />
+                    </Field>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Field label="Dosage Form">
-                    <div className="relative">
-                      <select
-                        name="dosageForm"
-                        value={form.dosageForm || ""}
-                        onChange={(e) => set("dosageForm", e.target.value)}
-                        className={cn(inputCls, "appearance-none pr-8 cursor-pointer")}
-                      >
-                        <option value="">Select dosage type</option>
-                        {PRODUCT_DOSAGE_TYPES.map((type) => (
-                          <option key={type} value={type}>{type}</option>
-                        ))}
-                      </select>
-                      <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" />
-                    </div>
-                  </Field>
+                  {isMedicineCategory && (
+                    <Field label="Dosage Form">
+                      <div className="relative">
+                        <select
+                          name="dosageForm"
+                          value={form.dosageForm || ""}
+                          onChange={(e) => set("dosageForm", e.target.value)}
+                          className={cn(inputCls, "appearance-none pr-8 cursor-pointer")}
+                        >
+                          <option value="">Select dosage type</option>
+                          {PRODUCT_DOSAGE_TYPES.map((type) => (
+                            <option key={type} value={type}>{type}</option>
+                          ))}
+                        </select>
+                        <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" />
+                      </div>
+                    </Field>
+                  )}
                   <Field label="Prescription Required">
                     <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 h-10 bg-background">
                       <div>
@@ -1023,43 +1098,21 @@ const MedicineProductFullView = () => {
                   </Field>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {showPackSizeBasedOnDosageForm && (
-                    <Field label="Pack Size">
-                      <input
-                        name="packSize"
-                        value={form.packSize || ""}
-                        onChange={handleChange}
-                        className={inputCls}
-                        placeholder="e.g. 10 tablets"
-                      />
-                    </Field>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Field label="Category">
-                    <div className="space-y-2">
-                      {categoryPath.map((level, levelIndex) => (
-                        <div key={`cat-level-${level.level}`} className="relative">
-                          <select
-                            value={level.selectedId || ""}
-                            onChange={(e) => handleCategoryChange(levelIndex, e.target.value)}
-                            className={cn(inputCls, "appearance-none pr-8 cursor-pointer")}
-                          >
-                            <option value="">
-                              {levelIndex === 0 ? "Select category" : "Select sub-category"}
-                            </option>
-                            {level.categories.map((cat) => (
-                              <option key={cat.categoryId} value={cat.categoryId}>{cat.categoryName}</option>
-                            ))}
-                          </select>
-                          <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" />
-                        </div>
-                      ))}
-                    </div>
-                  </Field>
-                </div>
+                {isMedicineCategory && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {showPackSizeBasedOnDosageForm && (
+                      <Field label="Pack Size">
+                        <input
+                          name="packSize"
+                          value={form.packSize || ""}
+                          onChange={handleChange}
+                          className={inputCls}
+                          placeholder="e.g. 10 tablets"
+                        />
+                      </Field>
+                    )}
+                  </div>
+                )}
 
                 <Field label="Description" col={2}>
                   <textarea
@@ -1158,24 +1211,28 @@ const MedicineProductFullView = () => {
                               placeholder="e.g. Amoxil 250mg"
                             />
                           </div>
-                          <div>
-                            <label className="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Salt Strength</label>
-                            <input
-                              value={v.saltStrength}
-                              onChange={(e) => setVariants(prev => prev.map((x, i) => i === idx ? { ...x, saltStrength: e.target.value } : x))}
-                              className={cn(inputCls, "h-10 rounded-xl")}
-                              placeholder="e.g. 250mg"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Pack Size</label>
-                            <input
-                              value={v.packSize || ""}
-                              onChange={(e) => setVariants(prev => prev.map((x, i) => i === idx ? { ...x, packSize: e.target.value } : x))}
-                              className={cn(inputCls, "h-10 rounded-xl")}
-                              placeholder="e.g. 10 tablets"
-                            />
-                          </div>
+                          {isMedicineCategory && (
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Salt Strength</label>
+                              <input
+                                value={v.saltStrength}
+                                onChange={(e) => setVariants(prev => prev.map((x, i) => i === idx ? { ...x, saltStrength: e.target.value } : x))}
+                                className={cn(inputCls, "h-10 rounded-xl")}
+                                placeholder="e.g. 250mg"
+                              />
+                            </div>
+                          )}
+                          {isMedicineCategory && (
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Pack Size</label>
+                              <input
+                                value={v.packSize || ""}
+                                onChange={(e) => setVariants(prev => prev.map((x, i) => i === idx ? { ...x, packSize: e.target.value } : x))}
+                                className={cn(inputCls, "h-10 rounded-xl")}
+                                placeholder="e.g. 10 tablets"
+                              />
+                            </div>
+                          )}
                           <div>
                             <label className="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Product SKU</label>
                             <div className="flex h-10 rounded-xl border border-border overflow-hidden focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/5">

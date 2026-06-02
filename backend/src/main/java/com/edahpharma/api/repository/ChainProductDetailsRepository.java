@@ -64,4 +64,18 @@ public class ChainProductDetailsRepository {
                     detail.getCreatedBy());
         }
     }
+
+    public void deleteByChainIdAndProductId(String chainId, String productId) {
+        if (chainId == null || chainId.isBlank() || productId == null || productId.isBlank()) {
+            return;
+        }
+        jdbcTemplate.update("DELETE FROM chain_product_details WHERE chain_id = ? AND product_id = ?", chainId, productId);
+    }
+
+    public void deleteByProductId(String productId) {
+        if (productId == null || productId.isBlank()) {
+            return;
+        }
+        jdbcTemplate.update("DELETE FROM chain_product_details WHERE product_id = ?", productId);
+    }
 }

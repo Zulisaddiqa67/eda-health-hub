@@ -103,10 +103,55 @@ public class ProductService {
     }
 
     public void deleteProduct(String id) {
-        if (productRepository.findById(id).isEmpty()) {
-            throw new ResourceNotFoundException("Product not found with id: " + id);
+        Product existing = findProductByIdForCurrentUser(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+
+        List<String> itemIdsToDelete = new ArrayList<>();
+        itemIdsToDelete.add(existing.getProductId());
+        List<String> variantIds = productRepository.findVariantIdsByParentProductId(existing.getProductId());
+        if (variantIds != null && !variantIds.isEmpty()) {
+            itemIdsToDelete.addAll(variantIds.stream()
+                    .filter(variantId -> variantId != null && !variantId.isBlank())
+                    .collect(Collectors.toList()));
         }
-        productRepository.deleteById(id);
+
+        User currentUser = findAuthenticatedUser().orElse(null);
+        if (currentUser == null) {
+            for (String itemId : itemIdsToDelete) {
+                productRepository.deleteById(itemId);
+            }
+            return;
+        }
+
+        Role role = currentUser.getRole();
+
+        if (role == Role.CHAIN_ADMIN || role == Role.SUPER_ADMIN) {
+            String chainId = resolveChainIdForUser(currentUser);
+            for (String itemId : itemIdsToDelete) {
+                if (chainId != null && !chainId.isBlank()) {
+                    chainProductDetailsRepository.deleteByChainIdAndProductId(chainId, itemId);
+                } else {
+                    chainProductDetailsRepository.deleteByProductId(itemId);
+                }
+            }
+            for (String itemId : itemIdsToDelete) {
+                productRepository.deleteById(itemId);
+            }
+            return;
+        }
+
+        if (role == Role.BRANCH_ADMIN || role == Role.BRANCH_STAFF) {
+            String branchId = resolveAssignedBranchId(currentUser);
+            if (branchId == null || branchId.isBlank()) {
+                return;
+            }
+            for (String itemId : itemIdsToDelete) {
+                branchStockPriceRepository.deleteByBranchAndItem(branchId, itemId, "PRODUCT");
+            }
+            return;
+        }
+
+        throw new IllegalArgumentException("You are not allowed to delete products.");
     }
 
     public void updateBranchPricing(String id, List<ProductBranchStockRequest> branchPricing) {
@@ -269,6 +314,9 @@ public class ProductService {
                     if (branchStock.getMinStock() != null) {
                         product.setMinStockLevel(branchStock.getMinStock());
                     }
+                    if (branchStock.getStatus() != null && !branchStock.getStatus().isBlank()) {
+                        product.setStatus(branchStock.getStatus());
+                    }
                     return product;
                 })
                 .orElse(product);
@@ -288,7 +336,8 @@ public class ProductService {
                 .findByBranchAndItem(branchId, saved.getProductId(), "PRODUCT")
                 .orElse(null);
 
-        if (request.getPrice() == null && request.getMinStockLevel() == null && existingRow == null) {
+        String requestedStatus = defaultIfBlank(request.getStatus(), null);
+        if (request.getPrice() == null && request.getMinStockLevel() == null && requestedStatus == null && existingRow == null) {
             return;
         }
 
@@ -296,6 +345,11 @@ public class ProductService {
                 .branchId(branchId)
                 .itemId(saved.getProductId())
                 .itemType("PRODUCT")
+            .status(requestedStatus != null
+                ? requestedStatus
+                : (existingRow != null && existingRow.getStatus() != null && !existingRow.getStatus().isBlank()
+                    ? existingRow.getStatus()
+                    : defaultIfBlank(saved.getStatus(), "ACTIVE")))
                 .stocks(existingRow != null && existingRow.getStocks() != null ? existingRow.getStocks() : 0)
                 .price(request.getPrice() != null
                         ? request.getPrice()
@@ -310,6 +364,8 @@ public class ProductService {
 
     private Product upsertProduct(Product existing, ProductRequest request, String actorUserId) {
         Product product = existing != null ? existing : Product.builder().build();
+        User currentUser = findAuthenticatedUser().orElse(null);
+        boolean branchLevelActor = shouldUseBranchLevelProductSettings(currentUser);
 
         if (request.getProductId() != null && !request.getProductId().isBlank() && (product.getProductId() == null || product.getProductId().isBlank())) {
             product.setProductId(request.getProductId().trim());
@@ -331,7 +387,11 @@ public class ProductService {
         product.setIsPrescriptionRequired(request.getIsPrescriptionRequired() != null
                 ? request.getIsPrescriptionRequired()
                 : (product.getIsPrescriptionRequired() != null ? product.getIsPrescriptionRequired() : Boolean.FALSE));
-        product.setStatus(defaultIfBlank(request.getStatus(), product.getStatus() != null ? product.getStatus() : "ACTIVE"));
+        if (branchLevelActor) {
+            product.setStatus(defaultIfBlank(product.getStatus(), "ACTIVE"));
+        } else {
+            product.setStatus(defaultIfBlank(request.getStatus(), product.getStatus() != null ? product.getStatus() : "ACTIVE"));
+        }
         if (product.getCreatedBy() == null || product.getCreatedBy().isBlank()) {
             product.setCreatedBy(actorUserId);
         }
@@ -342,7 +402,6 @@ public class ProductService {
             productRepository.saveProductImage(saved.getProductId(), saved.getFileId());
         }
 
-        User currentUser = findAuthenticatedUser().orElse(null);
         if (shouldUseBranchLevelProductSettings(currentUser)) {
             persistManagerBranchProductSettings(saved, request, currentUser, actorUserId);
         } else {
@@ -351,6 +410,11 @@ public class ProductService {
                 : null;
             persistBranchPricing(saved.getProductId(), branchPricing, request.getPrice(), request.getStockQuantity(), actorUserId);
             persistChainProductDetails(saved, request, actorUserId);
+
+            String requestedStatus = defaultIfBlank(request.getStatus(), null);
+            if (requestedStatus != null) {
+                branchStockPriceRepository.updateStatusByItemIdAndType(saved.getProductId(), "PRODUCT", requestedStatus);
+            }
         }
 
         if (request.getParentProductId() != null && !request.getParentProductId().isBlank()) {
@@ -606,6 +670,7 @@ public class ProductService {
                 .stream()
                 .map(productRepository::findById)
                 .flatMap(Optional::stream)
+            .map(this::applyBranchLevelOverrides)
                 .map(v -> ProductResponse.VariantSummary.builder()
                         .productVariantId(v.getProductId())
                         .productName(v.getProductName())

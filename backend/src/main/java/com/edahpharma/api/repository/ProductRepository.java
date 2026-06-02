@@ -418,6 +418,7 @@ public class ProductRepository {
     public void deleteById(String id) {
         jdbcTemplate.update("DELETE FROM product_variants WHERE product_id = ? OR product_variant_id = ?", id, id);
         jdbcTemplate.update("DELETE FROM product_images WHERE product_id = ?", id);
+        jdbcTemplate.update("DELETE FROM chain_product_details WHERE product_id = ?", id);
         jdbcTemplate.update("DELETE FROM branches_stock_price WHERE item_id = ? AND item_type = 'PRODUCT'", id);
         jdbcTemplate.update("DELETE FROM products WHERE product_id = ?", id);
     }
