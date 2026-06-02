@@ -22,6 +22,7 @@ import Cart from "../pages/Client/Cart.tsx";
 import PaymentMethod from "../pages/Client/PaymentMethod.tsx";
 import EmergencyContact from "../pages/Client/EmergencyContact.tsx";
 import TrackOrder from "../pages/Client/TrackOrder.tsx";
+import OrderCompleted from "../pages/Client/OrderCompleted.tsx";
 import Search from "../pages/Client/Search.tsx";
 import Health from "../pages/Client/Health.tsx";
 
@@ -192,6 +193,13 @@ export const APP_ROUTES: AppRoute[] = [
     isPublic: false,
     allowedRoles: ["CLIENT", "SUPER_ADMIN"],
   },
+  {
+    path: "/order-completed",
+    element: <OrderCompleted />,
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+  },
+
   {
     path: "/search",
     element: <Search />,
