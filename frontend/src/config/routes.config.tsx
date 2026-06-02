@@ -194,6 +194,13 @@ export const APP_ROUTES: AppRoute[] = [
     allowedRoles: ["CLIENT", "SUPER_ADMIN"],
   },
   {
+    path: "/order-completed",
+    element: <OrderCompleted />,
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+  },
+
+  {
     path: "/search",
     element: <Search />,
     isPublic: false,
