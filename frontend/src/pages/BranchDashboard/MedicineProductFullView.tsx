@@ -33,7 +33,9 @@ type VariantRow = {
   productId?: string;
   productName: string;
   productSku: string;
+  skuSuffix: string;
   saltStrength: string;
+  packSize: string;
   price: string;
   stockQuantity: string;
   imageUrl?: string;
@@ -101,6 +103,11 @@ const PRODUCT_DOSAGE_TYPES = [
   "Other",
 ];
 
+const isBranchRole = (role?: string | null) => {
+  const normalized = String(role || "").toUpperCase();
+  return normalized === "BRANCH_ADMIN" || normalized === "BRANCH_STAFF";
+};
+
 const SectionCard = ({ title, icon: Icon, children, iconClass = "text-primary", bgClass = "bg-primary/10" }: {
   title: string; icon: any; children: React.ReactNode; iconClass?: string; bgClass?: string;
 }) => (
@@ -127,7 +134,8 @@ const MedicineProductFullView = () => {
   const requestedType = "";
   const isMedicine = false;
   const apiBase = "/api/v1/products";
-  const canManageBranchAssignments = user?.role === "CHAIN_ADMIN" || user?.role === "SUPER_ADMIN";
+  const canManageBranchAssignments = user?.role === "CHAIN_ADMIN" || user?.role === "SUPER_ADMIN" || user?.role === "BRANCH_ADMIN";
+  const isBranchAdmin = user?.role === "BRANCH_ADMIN";
   const isBranchManager = user?.role === "BRANCH_ADMIN" || user?.role === "BRANCH_STAFF";
 
   const [form, setForm] = useState<Record<string, any>>(isMedicine ? MEDICINE_DEFAULTS : PRODUCT_DEFAULTS);
@@ -151,6 +159,16 @@ const MedicineProductFullView = () => {
     const len = value.trim().length;
     return len >= 3 && len <= 4;
   };
+  const selectedCategoryLooksMedicine = categoryPath.some((level) => {
+    if (!level.selectedId) return false;
+    const selected = level.categories.find((cat) => cat.categoryId === level.selectedId);
+    return String(selected?.categoryName || "").toLowerCase().includes("medicin");
+  });
+  const normalizedProductType = String(form.productType || "").trim().toUpperCase();
+  const isMedicineCategory =
+    normalizedProductType === "MEDICINE" ||
+    normalizedProductType === "MEDICINES" ||
+    selectedCategoryLooksMedicine;
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
     set(name, type === "number" ? (value === "" ? "" : Number(value)) : value);
@@ -167,16 +185,25 @@ const MedicineProductFullView = () => {
           if (!isMedicine && Array.isArray(data.variants) && data.variants.length > 0) {
             setVariantsEnabled(true);
             setVariants(
-              data.variants.map((v: any) => ({
-                productId: v.productVariantId,
-                productName: v.productName || "",
-                productSku: v.productSku || "",
-                saltStrength: v.saltStrength || "",
-                price: v.minPrice != null ? String(v.minPrice) : "",
-                stockQuantity: v.stockQuantity != null ? String(v.stockQuantity) : "",
-                imageUrl: v.imageUrl || "",
-                branchAssignments: v.branchPricing || [],
-              }))
+              data.variants.map((v: any) => {
+                const baseSku = String(data.productSku || "").trim();
+                const fullSku = v.productSku || "";
+                const skuSuffix = baseSku && fullSku.startsWith(baseSku)
+                  ? fullSku.slice(baseSku.length)
+                  : fullSku;
+                return {
+                  productId: v.productVariantId,
+                  productName: v.productName || "",
+                  productSku: fullSku,
+                  skuSuffix,
+                  saltStrength: v.saltStrength || "",
+                  packSize: v.packSize || "",
+                  price: v.minPrice != null ? String(v.minPrice) : "",
+                  stockQuantity: v.stockQuantity != null ? String(v.stockQuantity) : "",
+                  imageUrl: v.imageUrl || "",
+                  branchAssignments: v.branchPricing || [],
+                };
+              })
             );
           }
         }
@@ -391,6 +418,32 @@ const MedicineProductFullView = () => {
     setCategoryPath(truncatedPath);
   };
 
+  useEffect(() => {
+    if (isMedicineCategory) return;
+
+    setForm((prev) => {
+      const hasMedicineFields = !!(prev.activeSalt || prev.saltStrength || prev.dosageForm || prev.packSize);
+      if (!hasMedicineFields) return prev;
+      return {
+        ...prev,
+        activeSalt: "",
+        saltStrength: "",
+        dosageForm: "",
+        packSize: "",
+      };
+    });
+
+    setVariants((prev) => {
+      let changed = false;
+      const next = prev.map((row) => {
+        if (!row.saltStrength && !row.packSize) return row;
+        changed = true;
+        return { ...row, saltStrength: "", packSize: "" };
+      });
+      return changed ? next : prev;
+    });
+  }, [isMedicineCategory]);
+
   const openAssignmentModal = async (variantIndex: number | null) => {
     if (!canManageBranchAssignments) {
       return;
@@ -553,6 +606,11 @@ const MedicineProductFullView = () => {
   };
 
   const handleSave = async () => {
+    if (uploading) {
+      toast.error("Please wait until image upload finishes before saving.");
+      return;
+    }
+
     setSaving(true);
     try {
       const payload = isMedicine
@@ -564,10 +622,10 @@ const MedicineProductFullView = () => {
         : { 
             ...form,
             productSku: form.productSku || form.sku || form.barcode || "",
-            activeSalt: form.activeSalt || "",
-            saltStrength: form.saltStrength || "",
-            dosageForm: form.dosageForm || "",
-            packSize: form.packSize || "",
+          activeSalt: isMedicineCategory ? (form.activeSalt || "") : "",
+          saltStrength: isMedicineCategory ? (form.saltStrength || "") : "",
+          dosageForm: isMedicineCategory ? (form.dosageForm || "") : "",
+          packSize: isMedicineCategory ? (form.packSize || "") : "",
             price: Number(form.price) || 0,
             stockQuantity: Number(form.stockQuantity) || 0,
             minStockLevel: Number(form.minStockLevel) || 0,
@@ -590,14 +648,14 @@ const MedicineProductFullView = () => {
                     productId: v.productId || null,
                     productName: v.productName,
                     productSku: v.productSku,
-                    saltStrength: v.saltStrength,
+                    saltStrength: isMedicineCategory ? (v.saltStrength || form.saltStrength || null) : null,
                     productType: form.productType || "WELLNESS",
                     categoryId: form.categoryId || null,
                     brandName: form.brandName || null,
                     manufacturer: form.manufacturer || null,
-                    activeSalt: form.activeSalt || null,
-                    dosageForm: form.dosageForm || null,
-                    packSize: form.packSize || null,
+                    activeSalt: isMedicineCategory ? (form.activeSalt || null) : null,
+                    dosageForm: isMedicineCategory ? (form.dosageForm || null) : null,
+                    packSize: isMedicineCategory ? (v.packSize || form.packSize || null) : null,
                     description: form.description || null,
                     imageUrl: v.imageUrl || null,
                     fileId: null,
@@ -646,15 +704,41 @@ const MedicineProductFullView = () => {
 
   const handleDelete = async () => {
     if (!window.confirm("Retire this item from the registry?")) return;
+
+    const secondPrompt = isBranchRole(user?.role)
+      ? "Confirm again: this will remove this product only from your branch stock."
+      : "Confirm again: this will remove this product from chain product details and branch stock records.";
+    if (!window.confirm(secondPrompt)) return;
+
     await apiFetch(`${apiBase}/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
     navigate("/branch-dashboard/inventory");
   };
 
   const [uploading, setUploading] = useState(false);
 
+  const getUploadErrorMessage = async (res: Response, fallback: string) => {
+    try {
+      const contentType = res.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        const err = await res.json();
+        return err?.message || err?.error || err?.originalName || fallback;
+      }
+      const text = await res.text();
+      return text || fallback;
+    } catch {
+      return fallback;
+    }
+  };
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Only image files are allowed.");
+      e.target.value = "";
+      return;
+    }
 
     setUploading(true);
     const formData = new FormData();
@@ -670,18 +754,71 @@ const MedicineProductFullView = () => {
 
       if (res.ok) {
         const data = await res.json();
-        set("imageUrl", data.url);
-        set("fileId", data.fileId);
+        if (data?.url) {
+          set("imageUrl", data.url);
+          set("fileId", data.fileId || null);
+          toast.success("Image uploaded successfully.");
+        } else {
+          toast.error("Image upload failed: invalid server response.");
+        }
       } else {
-        const err = await res.json().catch(() => ({}));
-        alert(err?.originalName || err?.message || "Upload failed.");
+        const message = await getUploadErrorMessage(res, "Image upload failed. Please try again.");
+        toast.error(message);
       }
     } catch {
-      alert("Network error during upload.");
+      toast.error("Image upload failed due to network error. Please try again.");
     } finally {
       setUploading(false);
+      e.target.value = "";
     }
   };
+
+  useEffect(() => {
+    if (!variantsEnabled) return;
+
+    setVariants((prev) => {
+      if (prev.length === 0) return prev;
+
+      const first = prev[0];
+      const nameFromForm = String(form.productName || "").trim();
+      const strengthFromForm = String(form.saltStrength || "").trim();
+      const packSizeFromForm = String(form.packSize || "").trim();
+      const skuPrefix = String(form.productSku || "").trim();
+
+      let changed = false;
+      let nextFirst = { ...first };
+
+      if (!String(first.productName || "").trim() && nameFromForm) {
+        nextFirst.productName = nameFromForm;
+        changed = true;
+      }
+
+      if (!String(first.saltStrength || "").trim() && strengthFromForm) {
+        nextFirst.saltStrength = strengthFromForm;
+        changed = true;
+      }
+
+      if (!String(first.packSize || "").trim() && packSizeFromForm) {
+        nextFirst.packSize = packSizeFromForm;
+        changed = true;
+      }
+
+      if (!String(first.skuSuffix || "").trim()) {
+        nextFirst.skuSuffix = "-001";
+        changed = true;
+      }
+
+      const effectiveSuffix = String(nextFirst.skuSuffix || "").trim();
+      const expectedSku = `${skuPrefix}${effectiveSuffix}`;
+      if (skuPrefix && (!String(first.productSku || "").trim() || !String(first.productSku || "").startsWith(skuPrefix))) {
+        nextFirst.productSku = expectedSku;
+        changed = true;
+      }
+
+      if (!changed) return prev;
+      return [nextFirst, ...prev.slice(1)];
+    });
+  }, [variantsEnabled, form.productName, form.saltStrength, form.packSize, form.productSku]);
 
   if (loading) return (
     <div className="flex items-center justify-center h-64 gap-3 text-muted-foreground">
@@ -711,8 +848,10 @@ const MedicineProductFullView = () => {
 
   const buildFirstVariantSeed = (): VariantRow => ({
     productName: String(form.productName || "").trim(),
-    productSku: String(form.productSku || "").trim(),
+    productSku: String(form.productSku || "").trim() + "-001",
+    skuSuffix: "-001",
     saltStrength: String(form.saltStrength || "").trim(),
+    packSize: String(form.packSize || "").trim(),
     price: "",
     stockQuantity: "",
   });
@@ -720,7 +859,9 @@ const MedicineProductFullView = () => {
   const buildEmptyVariant = (): VariantRow => ({
     productName: "",
     productSku: "",
+    skuSuffix: "",
     saltStrength: "",
+    packSize: "",
     price: "",
     stockQuantity: "",
   });
@@ -761,8 +902,8 @@ const MedicineProductFullView = () => {
   const assignmentVariantTotal = assignmentIsBaseProduct
     ? (Number(form.stockQuantity) || 0)
     : (Number(assignmentVariant?.stockQuantity) || 0);
-  const assignmentRemaining = assignmentVariantTotal - assignmentTotalAssigned;
-  const assignmentOverAllocated = assignmentRemaining < 0;
+  const assignmentRemaining = isBranchAdmin ? 0 : (assignmentVariantTotal - assignmentTotalAssigned);
+  const assignmentOverAllocated = !isBranchAdmin && assignmentRemaining < 0;
   const filteredAssignmentBranches = availableBranches.filter((branch) => {
     const q = assignmentSearch.trim().toLowerCase();
     if (!q) return true;
@@ -796,6 +937,30 @@ const MedicineProductFullView = () => {
                 <h3 className="text-base font-semibold text-foreground">Basic Information</h3>
               </div>
               <div className="p-5 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Field label="Category">
+                    <div className="space-y-2">
+                      {categoryPath.map((level, levelIndex) => (
+                        <div key={`cat-level-${level.level}`} className="relative">
+                          <select
+                            value={level.selectedId || ""}
+                            onChange={(e) => handleCategoryChange(levelIndex, e.target.value)}
+                            className={cn(inputCls, "appearance-none pr-8 cursor-pointer")}
+                          >
+                            <option value="">
+                              {levelIndex === 0 ? "Select category" : "Select sub-category"}
+                            </option>
+                            {level.categories.map((cat) => (
+                              <option key={cat.categoryId} value={cat.categoryId}>{cat.categoryName}</option>
+                            ))}
+                          </select>
+                          <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" />
+                        </div>
+                      ))}
+                    </div>
+                  </Field>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="md:col-span-1">
                     <Field label="Product Name">
@@ -865,44 +1030,48 @@ const MedicineProductFullView = () => {
                   </Field>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Field label="Active Salt">
-                    <input
-                      name="activeSalt"
-                      value={form.activeSalt || ""}
-                      onChange={handleChange}
-                      className={inputCls}
-                      placeholder="e.g. Paracetamol"
-                    />
-                  </Field>
-                  <Field label="Salt Strength">
-                    <input
-                      name="saltStrength"
-                      value={form.saltStrength || ""}
-                      onChange={handleChange}
-                      className={inputCls}
-                      placeholder="e.g. 500mg"
-                    />
-                  </Field>
-                </div>
+                {isMedicineCategory && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Field label="Active Salt">
+                      <input
+                        name="activeSalt"
+                        value={form.activeSalt || ""}
+                        onChange={handleChange}
+                        className={inputCls}
+                        placeholder="e.g. Paracetamol"
+                      />
+                    </Field>
+                    <Field label="Salt Strength">
+                      <input
+                        name="saltStrength"
+                        value={form.saltStrength || ""}
+                        onChange={handleChange}
+                        className={inputCls}
+                        placeholder="e.g. 500mg"
+                      />
+                    </Field>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Field label="Dosage Form">
-                    <div className="relative">
-                      <select
-                        name="dosageForm"
-                        value={form.dosageForm || ""}
-                        onChange={(e) => set("dosageForm", e.target.value)}
-                        className={cn(inputCls, "appearance-none pr-8 cursor-pointer")}
-                      >
-                        <option value="">Select dosage type</option>
-                        {PRODUCT_DOSAGE_TYPES.map((type) => (
-                          <option key={type} value={type}>{type}</option>
-                        ))}
-                      </select>
-                      <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" />
-                    </div>
-                  </Field>
+                  {isMedicineCategory && (
+                    <Field label="Dosage Form">
+                      <div className="relative">
+                        <select
+                          name="dosageForm"
+                          value={form.dosageForm || ""}
+                          onChange={(e) => set("dosageForm", e.target.value)}
+                          className={cn(inputCls, "appearance-none pr-8 cursor-pointer")}
+                        >
+                          <option value="">Select dosage type</option>
+                          {PRODUCT_DOSAGE_TYPES.map((type) => (
+                            <option key={type} value={type}>{type}</option>
+                          ))}
+                        </select>
+                        <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" />
+                      </div>
+                    </Field>
+                  )}
                   <Field label="Prescription Required">
                     <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 h-10 bg-background">
                       <div>
@@ -929,43 +1098,21 @@ const MedicineProductFullView = () => {
                   </Field>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {showPackSizeBasedOnDosageForm && (
-                    <Field label="Pack Size">
-                      <input
-                        name="packSize"
-                        value={form.packSize || ""}
-                        onChange={handleChange}
-                        className={inputCls}
-                        placeholder="e.g. 10 tablets"
-                      />
-                    </Field>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Field label="Category">
-                    <div className="space-y-2">
-                      {categoryPath.map((level, levelIndex) => (
-                        <div key={`cat-level-${level.level}`} className="relative">
-                          <select
-                            value={level.selectedId || ""}
-                            onChange={(e) => handleCategoryChange(levelIndex, e.target.value)}
-                            className={cn(inputCls, "appearance-none pr-8 cursor-pointer")}
-                          >
-                            <option value="">
-                              {levelIndex === 0 ? "Select category" : "Select sub-category"}
-                            </option>
-                            {level.categories.map((cat) => (
-                              <option key={cat.categoryId} value={cat.categoryId}>{cat.categoryName}</option>
-                            ))}
-                          </select>
-                          <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground" />
-                        </div>
-                      ))}
-                    </div>
-                  </Field>
-                </div>
+                {isMedicineCategory && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {showPackSizeBasedOnDosageForm && (
+                      <Field label="Pack Size">
+                        <input
+                          name="packSize"
+                          value={form.packSize || ""}
+                          onChange={handleChange}
+                          className={inputCls}
+                          placeholder="e.g. 10 tablets"
+                        />
+                      </Field>
+                    )}
+                  </div>
+                )}
 
                 <Field label="Description" col={2}>
                   <textarea
@@ -1015,163 +1162,213 @@ const MedicineProductFullView = () => {
                   </Button>
                 </div>
 
-                <div className="space-y-0">
-                  <div className="overflow-x-auto border-t border-border">
-                    <table className="w-full text-sm min-w-[980px]">
-                      <thead className="bg-muted/20 border-b border-border">
-                        <tr>
-                          <th className="px-5 py-4 text-left text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Variant Name</th>
-                          <th className="px-3 py-4 text-left text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Strength</th>
-                          <th className="px-3 py-4 text-left text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Price</th>
-                          <th className="px-3 py-4 text-left text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Quantity</th>
-                          <th className="px-3 py-4 text-left text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Images</th>
-                          <th className="px-3 py-4 text-left text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Branch Assignment</th>
-                          <th className="px-3 py-4 text-right text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {variants.length === 0 && (
-                          <tr>
-                            <td colSpan={7} className="px-3 py-8 text-center text-xs text-muted-foreground">No variants added yet. Click Add Variant to create one.</td>
-                          </tr>
-                        )}
-                        {variants.map((v, idx) => (
-                          <tr key={`variant-row-${idx}`} className="border-b border-border last:border-b-0">
-                            <td className="px-5 py-6">
-                              <input
-                                value={v.productName}
-                                onChange={(e) => setVariants(prev => prev.map((x, i) => i === idx ? { ...x, productName: e.target.value } : x))}
-                                className={cn(inputCls, "h-10 rounded-xl")}
-                                placeholder="Amoxil 250mg"
-                              />
-                            </td>
-                            <td className="px-3 py-6">
+                <div className="divide-y divide-border border-t border-border">
+                  {variants.length === 0 && (
+                    <div className="px-5 py-10 text-center text-xs text-muted-foreground">
+                      No variants added yet. Click <strong>Add Variant</strong> to create one.
+                    </div>
+                  )}
+                  {variants.map((v, idx) => {
+                    const skuPrefix = String(form.productSku || "").trim();
+                    const assignedBranches = v.branchAssignments || [];
+                    const assignedCount = assignedBranches.length;
+                    const assignedUnits = assignedBranches.reduce((sum, a) => sum + (Number(a.stocks) || 0), 0);
+                    return (
+                      <div key={`variant-card-${idx}`} className="px-5 py-4 space-y-3">
+                        {/* Card header */}
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+                            Variant #{idx + 1}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => duplicateVariantRow(idx)}
+                              className="h-7 w-7 inline-flex items-center justify-center rounded-lg border border-border text-primary/80 hover:bg-muted/40 transition-colors"
+                              aria-label="Duplicate variant"
+                            >
+                              <Copy size={13} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeVariantRow(idx)}
+                              className="h-7 w-7 inline-flex items-center justify-center rounded-lg border border-border text-red-500 hover:bg-red-50 transition-colors"
+                              aria-label="Delete variant"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Variant details */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)_128px_128px] gap-3 items-end">
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Variant Name</label>
+                            <input
+                              value={v.productName}
+                              onChange={(e) => setVariants(prev => prev.map((x, i) => i === idx ? { ...x, productName: e.target.value } : x))}
+                              className={cn(inputCls, "h-10 rounded-xl")}
+                              placeholder="e.g. Amoxil 250mg"
+                            />
+                          </div>
+                          {isMedicineCategory && (
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Salt Strength</label>
                               <input
                                 value={v.saltStrength}
                                 onChange={(e) => setVariants(prev => prev.map((x, i) => i === idx ? { ...x, saltStrength: e.target.value } : x))}
                                 className={cn(inputCls, "h-10 rounded-xl")}
-                                placeholder="250mg"
+                                placeholder="e.g. 250mg"
                               />
-                            </td>
-                            <td className="px-3 py-6">
+                            </div>
+                          )}
+                          {isMedicineCategory && (
+                            <div>
+                              <label className="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Pack Size</label>
                               <input
-                                type="number"
-                                value={v.price}
-                                onChange={(e) => setVariants(prev => prev.map((x, i) => i === idx ? { ...x, price: e.target.value } : x))}
+                                value={v.packSize || ""}
+                                onChange={(e) => setVariants(prev => prev.map((x, i) => i === idx ? { ...x, packSize: e.target.value } : x))}
                                 className={cn(inputCls, "h-10 rounded-xl")}
-                                placeholder="$ 10.00"
+                                placeholder="e.g. 10 tablets"
                               />
-                            </td>
-                            <td className="px-3 py-6">
-                              <input
-                                type="number"
-                                value={v.stockQuantity}
-                                onChange={(e) => setVariants(prev => prev.map((x, i) => i === idx ? { ...x, stockQuantity: e.target.value } : x))}
-                                disabled={isBranchManager}
-                                className={cn(inputCls, "h-10 rounded-xl", isBranchManager && "opacity-60 cursor-not-allowed")}
-                                placeholder="200"
-                              />
-                            </td>
-                            <td className="px-3 py-6">
-                              <label className="cursor-pointer">
-                                <input
-                                  type="file"
-                                  accept="image/*"
-                                  className="hidden"
-                                  onChange={async (e) => {
-                                    const file = e.target.files?.[0];
-                                    if (!file) return;
-                                    const fd = new FormData();
-                                    fd.append("file", file);
-                                    fd.append("isPublic", "true");
-                                    try {
-                                      const res = await apiFetch("/api/files/upload", { method: "POST", body: fd, headers: { Authorization: `Bearer ${token}` } });
-                                      const data = await res.json();
-                                      if (res.ok && data.url) {
-                                        setVariants(prev => prev.map((x, i) => i === idx ? { ...x, imageUrl: data.url } : x));
-                                      }
-                                    } catch {}
-                                  }}
-                                />
-                                {v.imageUrl ? (
-                                  <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-border">
-                                    <img src={v.imageUrl} alt="variant" className="w-full h-full object-cover" />
-                                    <div className="absolute inset-0 bg-black/30 opacity-0 hover:opacity-100 flex items-center justify-center transition-opacity">
-                                      <Upload size={12} className="text-white" />
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <div className="h-10 px-3 rounded-xl border border-border bg-background text-[11px] text-muted-foreground inline-flex items-center gap-1.5 hover:bg-muted/30">
-                                    <Upload size={12} className="text-primary" />
-                                    <span className="leading-tight text-center">Upload<br />images</span>
-                                  </div>
-                                )}
-                              </label>
-                            </td>
-                            <td className="px-3 py-6">
-                              {(() => {
-                                const assignedBranches = v.branchAssignments || [];
-                                const assignedCount = assignedBranches.length;
-                                const assignedUnits = assignedBranches.reduce((sum, a) => sum + (Number(a.stocks) || 0), 0);
-                                return (
-                              <button
-                                type="button"
-                                onClick={() => { void openAssignmentModal(idx); }}
-                                disabled={!canManageBranchAssignments}
-                                title={canManageBranchAssignments ? undefined : "Branch assignment is managed by chain admin"}
-                                className={cn(
-                                  "h-10 px-3 rounded-xl border text-left inline-flex items-center gap-1.5 min-w-[184px]",
-                                  assignedCount > 0 ? "border-primary/60 bg-primary/5" : "border-border bg-background",
-                                  canManageBranchAssignments ? "hover:bg-muted/30" : "opacity-60 cursor-not-allowed"
-                                )}
-                              >
-                                <MapPin size={12} className="text-primary" />
-                                <span className="text-[11px] text-foreground leading-tight">
-                                  {assignedCount > 0 ? (
-                                    <>
-                                      <span className="font-medium">{assignedCount} branches</span>
-                                      <span className="block text-muted-foreground">{assignedUnits} units assigned</span>
-                                    </>
-                                  ) : (
-                                    <span className="text-muted-foreground">Assign branches</span>
-                                  )}
+                            </div>
+                          )}
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Product SKU</label>
+                            <div className="flex h-10 rounded-xl border border-border overflow-hidden focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/5">
+                              {skuPrefix && (
+                                <span className="inline-flex items-center px-3 bg-muted/30 border-r border-border text-xs font-semibold text-muted-foreground whitespace-nowrap shrink-0">
+                                  {skuPrefix}
                                 </span>
-                              </button>
-                                );
-                              })()}
-                            </td>
-                            <td className="px-3 py-6">
-                              <div className="flex items-center justify-end gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => duplicateVariantRow(idx)}
-                                  className="text-primary/90 hover:text-primary transition-colors"
-                                  aria-label="Duplicate variant"
-                                >
-                                  <Copy size={14} />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => removeVariantRow(idx)}
-                                  className="text-red-500 hover:text-red-600 transition-colors"
-                                  aria-label="Delete variant"
-                                >
-                                  <Trash2 size={14} />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                              )}
+                              <input
+                                value={v.skuSuffix || ""}
+                                onChange={(e) => {
+                                  const suffix = e.target.value;
+                                  setVariants(prev => prev.map((x, i) => i === idx
+                                    ? { ...x, skuSuffix: suffix, productSku: skuPrefix + suffix }
+                                    : x
+                                  ));
+                                }}
+                                className="flex-1 min-w-0 px-2 text-sm font-medium bg-muted/10 outline-none"
+                                placeholder="-001"
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Price</label>
+                            <input
+                              type="number"
+                              value={v.price}
+                              onChange={(e) => setVariants(prev => prev.map((x, i) => i === idx ? { ...x, price: e.target.value } : x))}
+                              className={cn(inputCls, "h-10 rounded-xl px-2.5 text-xs")}
+                              placeholder="$ 10.00"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">
+                              {isBranchAdmin ? "Available Stock" : "Stock Quantity"}
+                            </label>
+                            <input
+                              type="number"
+                              value={v.stockQuantity}
+                              onChange={(e) => setVariants(prev => prev.map((x, i) => i === idx ? { ...x, stockQuantity: e.target.value } : x))}
+                              disabled={isBranchManager}
+                              className={cn(inputCls, "h-10 rounded-xl px-2.5 text-xs", isBranchManager && "opacity-60 cursor-not-allowed")}
+                              placeholder="200"
+                            />
+                          </div>
+                        </div>
 
-                  <div className="px-5 py-4 flex items-center justify-between text-[11px] text-muted-foreground border-t border-border">
-                    <span className="text-sm text-foreground">Total variants: <span className="font-semibold">{variants.length}</span></span>
-                    <div className="flex items-center gap-4">
-                      <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-400" />Low stock (&lt; 50)</span>
-                      <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-red-500" />Out of stock</span>
-                    </div>
+                        {/* Row 3: Image · Branch Assignment */}
+                        <div className="flex flex-wrap items-center gap-3">
+                          <label className="cursor-pointer">
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+
+                                if (!file.type.startsWith("image/")) {
+                                  toast.error("Only image files are allowed.");
+                                  e.target.value = "";
+                                  return;
+                                }
+
+                                const fd = new FormData();
+                                fd.append("file", file);
+                                fd.append("isPublic", "true");
+                                try {
+                                  const res = await apiFetch("/api/files/upload", { method: "POST", body: fd, headers: { Authorization: `Bearer ${token}` } });
+                                  if (res.ok) {
+                                    const data = await res.json();
+                                    if (data?.url) {
+                                      setVariants(prev => prev.map((x, i) => i === idx ? { ...x, imageUrl: data.url } : x));
+                                    } else {
+                                      toast.error("Variant image upload failed: invalid server response.");
+                                    }
+                                  } else {
+                                    const message = await getUploadErrorMessage(res, "Variant image upload failed. Please try again.");
+                                    toast.error(message);
+                                  }
+                                } catch {
+                                  toast.error("Variant image upload failed due to network error.");
+                                } finally {
+                                  e.target.value = "";
+                                }
+                              }}
+                            />
+                            {v.imageUrl ? (
+                              <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-border">
+                                <img src={v.imageUrl} alt="variant" className="w-full h-full object-cover" />
+                                <div className="absolute inset-0 bg-black/30 opacity-0 hover:opacity-100 flex items-center justify-center transition-opacity">
+                                  <Upload size={12} className="text-white" />
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="h-10 px-3 rounded-xl border border-border bg-background text-[11px] text-muted-foreground inline-flex items-center gap-1.5 hover:bg-muted/30">
+                                <Upload size={12} className="text-primary" />
+                                <span>Upload image</span>
+                              </div>
+                            )}
+                          </label>
+
+                          <button
+                            type="button"
+                            onClick={() => { void openAssignmentModal(idx); }}
+                            disabled={!canManageBranchAssignments}
+                            title={canManageBranchAssignments ? undefined : "Branch assignment is managed by chain admin"}
+                            className={cn(
+                              "h-10 px-3 rounded-xl border text-left inline-flex items-center gap-1.5",
+                              assignedCount > 0 ? "border-primary/60 bg-primary/5" : "border-border bg-background",
+                              canManageBranchAssignments ? "hover:bg-muted/30" : "opacity-60 cursor-not-allowed"
+                            )}
+                          >
+                            <MapPin size={12} className="text-primary" />
+                            <span className="text-[11px] text-foreground leading-tight">
+                              {assignedCount > 0 ? (
+                                <>
+                                  <span className="font-medium">{assignedCount} branches</span>
+                                  <span className="block text-muted-foreground">{assignedUnits} units assigned</span>
+                                </>
+                              ) : (
+                                <span className="text-muted-foreground">Assign branches</span>
+                              )}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="px-5 py-3 flex items-center justify-between text-[11px] text-muted-foreground border-t border-border">
+                  <span className="text-sm text-foreground">Total variants: <span className="font-semibold">{variants.length}</span></span>
+                  <div className="flex items-center gap-4">
+                    <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-400" />Low stock (&lt; 50)</span>
+                    <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-red-500" />Out of stock</span>
                   </div>
                 </div>
               </div>
@@ -1188,7 +1385,7 @@ const MedicineProductFullView = () => {
                       <input type="number" name="price" value={form.price} onChange={handleChange}
                         className={inputCls} placeholder="$ 10.00" min="0" />
                     </Field>
-                    <Field label="Stock Quantity">
+                    <Field label={isBranchAdmin ? "Available Stock" : "Stock Quantity"}>
                       <input type="number" name="stockQuantity" value={form.stockQuantity} onChange={handleChange}
                         disabled={isBranchManager}
                         className={cn(inputCls, isBranchManager && "opacity-60 cursor-not-allowed")}
@@ -1226,11 +1423,28 @@ const MedicineProductFullView = () => {
                         type="file"
                         accept="image/*"
                         onChange={handleFileUpload}
-                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                        className={cn(
+                          "absolute inset-0 w-full h-full opacity-0 cursor-pointer",
+                          currentImage ? "z-0" : "z-10"
+                        )}
                       />
                       {currentImage ? (
-                        <div className="w-full md:w-[270px] h-28 overflow-hidden rounded-xl border border-border bg-background flex items-center justify-center">
+                        <div className="relative w-full md:w-[270px] h-28 overflow-hidden rounded-xl border border-border bg-background flex items-center justify-center">
                           <img src={currentImage} alt="Selected product" className="max-h-full max-w-full object-contain" />
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              set("imageUrl", "");
+                              set("fileId", null);
+                            }}
+                            className="absolute top-2 right-2 z-20 h-6 w-6 rounded-full bg-black/60 text-white inline-flex items-center justify-center hover:bg-black/75"
+                            aria-label="Remove product image"
+                            title="Remove image"
+                          >
+                            <X size={12} />
+                          </button>
                         </div>
                       ) : (
                         <div className="w-full md:w-[270px] h-28 bg-background border border-dashed border-border rounded-xl flex flex-col items-center justify-center gap-2 text-center px-4 hover:border-primary/40 hover:bg-primary/5 transition-all">
@@ -1326,7 +1540,7 @@ const MedicineProductFullView = () => {
             </div>
 
             <div className="flex items-center gap-3">
-              <Button onClick={handleSave} disabled={saving} className="h-11 flex-1 rounded-xl text-sm font-semibold bg-primary text-white">
+              <Button onClick={handleSave} disabled={saving || uploading} className="h-11 flex-1 rounded-xl text-sm font-semibold bg-primary text-white">
                 {saving ? "Saving..." : "Publish Product"}
               </Button>
             </div>
@@ -1563,7 +1777,7 @@ const MedicineProductFullView = () => {
               <Trash2 size={13} className="mr-1.5" /> Retire
             </Button>
           )}
-          <Button onClick={handleSave} disabled={saving} size="sm"
+          <Button onClick={handleSave} disabled={saving || uploading} size="sm"
             className="h-9 px-5 bg-primary text-primary-foreground rounded-xl text-[10px] font-bold uppercase tracking-widest">
             <Save size={13} className="mr-1.5" />
             {saving ? "Saving..." : isEditMode ? "Update" : "Register"}
@@ -2062,7 +2276,9 @@ const MedicineProductFullView = () => {
                         {
                           productName: "",
                           productSku: "",
+                          skuSuffix: "",
                           saltStrength: "",
+                          packSize: "",
                           price: "",
                           stockQuantity: "",
                         },
