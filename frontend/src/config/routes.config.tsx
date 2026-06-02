@@ -22,6 +22,7 @@ import Cart from "../pages/Client/Cart.tsx";
 import PaymentMethod from "../pages/Client/PaymentMethod.tsx";
 import EmergencyContact from "../pages/Client/EmergencyContact.tsx";
 import TrackOrder from "../pages/Client/TrackOrder.tsx";
+import OrderCompleted from "../pages/Client/OrderCompleted.tsx";
 import Search from "../pages/Client/Search.tsx";
 import Health from "../pages/Client/Health.tsx";
 
