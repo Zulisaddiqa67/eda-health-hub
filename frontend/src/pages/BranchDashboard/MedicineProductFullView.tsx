@@ -1201,7 +1201,7 @@ const MedicineProductFullView = () => {
                         </div>
 
                         {/* Variant details */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)_128px_128px] gap-3 items-end">
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_150px_120px_120px_150px_150px] gap-3 items-end">
                           <div>
                             <label className="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Variant Name</label>
                             <input
@@ -1250,7 +1250,7 @@ const MedicineProductFullView = () => {
                                     : x
                                   ));
                                 }}
-                                className="flex-1 min-w-0 px-2 text-sm font-medium bg-muted/10 outline-none"
+                                className="flex-1 min-w-0 px-2 text-xs font-medium bg-muted/10 outline-none"
                                 placeholder="-001"
                               />
                             </div>
@@ -1278,86 +1278,94 @@ const MedicineProductFullView = () => {
                               placeholder="200"
                             />
                           </div>
-                        </div>
 
-                        {/* Row 3: Image · Branch Assignment */}
-                        <div className="flex flex-wrap items-center gap-3">
-                          <label className="cursor-pointer">
-                            <input
-                              type="file"
-                              accept="image/*"
-                              className="hidden"
-                              onChange={async (e) => {
-                                const file = e.target.files?.[0];
-                                if (!file) return;
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Upload Photo</label>
+                            <label className="cursor-pointer block w-full">
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={async (e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
 
-                                if (!file.type.startsWith("image/")) {
-                                  toast.error("Only image files are allowed.");
-                                  e.target.value = "";
-                                  return;
-                                }
-
-                                const fd = new FormData();
-                                fd.append("file", file);
-                                fd.append("isPublic", "true");
-                                try {
-                                  const res = await apiFetch("/api/files/upload", { method: "POST", body: fd, headers: { Authorization: `Bearer ${token}` } });
-                                  if (res.ok) {
-                                    const data = await res.json();
-                                    if (data?.url) {
-                                      setVariants(prev => prev.map((x, i) => i === idx ? { ...x, imageUrl: data.url } : x));
-                                    } else {
-                                      toast.error("Variant image upload failed: invalid server response.");
-                                    }
-                                  } else {
-                                    const message = await getUploadErrorMessage(res, "Variant image upload failed. Please try again.");
-                                    toast.error(message);
+                                  if (!file.type.startsWith("image/")) {
+                                    toast.error("Only image files are allowed.");
+                                    e.target.value = "";
+                                    return;
                                   }
-                                } catch {
-                                  toast.error("Variant image upload failed due to network error.");
-                                } finally {
-                                  e.target.value = "";
-                                }
-                              }}
-                            />
-                            {v.imageUrl ? (
-                              <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-border">
-                                <img src={v.imageUrl} alt="variant" className="w-full h-full object-cover" />
-                                <div className="absolute inset-0 bg-black/30 opacity-0 hover:opacity-100 flex items-center justify-center transition-opacity">
-                                  <Upload size={12} className="text-white" />
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="h-10 px-3 rounded-xl border border-border bg-background text-[11px] text-muted-foreground inline-flex items-center gap-1.5 hover:bg-muted/30">
-                                <Upload size={12} className="text-primary" />
-                                <span>Upload image</span>
-                              </div>
-                            )}
-                          </label>
 
-                          <button
-                            type="button"
-                            onClick={() => { void openAssignmentModal(idx); }}
-                            disabled={!canManageBranchAssignments}
-                            title={canManageBranchAssignments ? undefined : "Branch assignment is managed by chain admin"}
-                            className={cn(
-                              "h-10 px-3 rounded-xl border text-left inline-flex items-center gap-1.5",
-                              assignedCount > 0 ? "border-primary/60 bg-primary/5" : "border-border bg-background",
-                              canManageBranchAssignments ? "hover:bg-muted/30" : "opacity-60 cursor-not-allowed"
-                            )}
-                          >
-                            <MapPin size={12} className="text-primary" />
-                            <span className="text-[11px] text-foreground leading-tight">
-                              {assignedCount > 0 ? (
-                                <>
-                                  <span className="font-medium">{assignedCount} branches</span>
-                                  <span className="block text-muted-foreground">{assignedUnits} units assigned</span>
-                                </>
-                              ) : (
-                                <span className="text-muted-foreground">Assign branches</span>
+                                  const fd = new FormData();
+                                  fd.append("file", file);
+                                  fd.append("isPublic", "true");
+                                  try {
+                                    const res = await apiFetch("/api/files/upload", { method: "POST", body: fd, headers: { Authorization: `Bearer ${token}` } });
+                                    if (res.ok) {
+                                      const data = await res.json();
+                                      if (data?.url) {
+                                        setVariants(prev => prev.map((x, i) => i === idx ? { ...x, imageUrl: data.url } : x));
+                                      } else {
+                                        toast.error("Variant image upload failed: invalid server response.");
+                                      }
+                                    } else {
+                                      const message = await getUploadErrorMessage(res, "Variant image upload failed. Please try again.");
+                                      toast.error(message);
+                                    }
+                                  } catch {
+                                    toast.error("Variant image upload failed due to network error.");
+                                  } finally {
+                                    e.target.value = "";
+                                  }
+                                }}
+                              />
+                              <div className={cn(
+                                "h-10 w-full rounded-xl border border-border bg-background px-3 inline-flex items-center gap-1.5 hover:bg-muted/30",
+                                v.imageUrl ? "justify-between" : "justify-start"
+                              )}>
+                                <div className="flex items-center gap-2 min-w-0">
+                                  {v.imageUrl ? (
+                                    <div className="w-7 h-7 rounded-md overflow-hidden border border-border shrink-0">
+                                      <img src={v.imageUrl} alt="variant" className="w-full h-full object-cover" />
+                                    </div>
+                                  ) : (
+                                    <Upload size={12} className="text-primary shrink-0" />
+                                  )}
+                                  <span className="text-[11px] text-muted-foreground whitespace-nowrap truncate">
+                                    {v.imageUrl ? "Change image" : "Upload image"}
+                                  </span>
+                                </div>
+                                {v.imageUrl && <Upload size={12} className="text-primary shrink-0" />}
+                              </div>
+                            </label>
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Assign Branches</label>
+                            <button
+                              type="button"
+                              onClick={() => { void openAssignmentModal(idx); }}
+                              disabled={!canManageBranchAssignments}
+                              title={canManageBranchAssignments ? undefined : "Branch assignment is managed by chain admin"}
+                              className={cn(
+                                "h-10 w-full px-3 rounded-xl border text-left inline-flex items-center gap-1.5",
+                                assignedCount > 0 ? "border-primary/60 bg-primary/5" : "border-border bg-background",
+                                canManageBranchAssignments ? "hover:bg-muted/30" : "opacity-60 cursor-not-allowed"
                               )}
-                            </span>
-                          </button>
+                            >
+                              <MapPin size={12} className="text-primary shrink-0" />
+                              <span className="text-[11px] text-foreground leading-tight min-w-0">
+                                {assignedCount > 0 ? (
+                                  <>
+                                    <span className="font-medium">{assignedCount} branches</span>
+                                    <span className="block text-muted-foreground truncate">{assignedUnits} units assigned</span>
+                                  </>
+                                ) : (
+                                  <span className="text-muted-foreground">Assign branches</span>
+                                )}
+                              </span>
+                            </button>
+                          </div>
                         </div>
                       </div>
                     );
