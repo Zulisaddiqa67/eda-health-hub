@@ -4,6 +4,7 @@ import com.edahpharma.api.dto.file.FileUploadResponse;
 import com.edahpharma.api.model.FileRecord;
 import com.edahpharma.api.service.FileService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
@@ -24,6 +25,9 @@ import java.nio.file.Paths;
 public class FileController {
 
     private final FileService fileService;
+
+    @Value("${file.upload-dir:/opt/uploads}")
+    private String uploadDir;
 
     @PostMapping("/upload")
     public ResponseEntity<FileUploadResponse> uploadFile(
@@ -48,14 +52,10 @@ public class FileController {
         }
     }
 
-    @org.springframework.beans.factory.annotation.Value("${file.upload-dir:uploads}")
-    private String uploadDir;
-
     @GetMapping("/public/{fileName:.+}")
     public ResponseEntity<Resource> servePublicFile(@PathVariable String fileName) throws IOException {
         Path path = Paths.get(uploadDir, "public").resolve(fileName).normalize();
         Resource resource = new UrlResource(path.toUri());
-        System.out.println("============================Serving public file from path: " + path.toAbsolutePath());
         if (resource.exists()) {
             String contentType = java.nio.file.Files.probeContentType(path);
             if (contentType == null) contentType = "application/octet-stream";
