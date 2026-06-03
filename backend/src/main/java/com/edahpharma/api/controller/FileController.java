@@ -55,7 +55,7 @@ public class FileController {
     public ResponseEntity<Resource> servePublicFile(@PathVariable String fileName) throws IOException {
         Path path = Paths.get(uploadDir, "public").resolve(fileName).normalize();
         Resource resource = new UrlResource(path.toUri());
-        
+        System.out.println("============================Serving public file from path: " + path.toAbsolutePath());
         if (resource.exists()) {
             String contentType = java.nio.file.Files.probeContentType(path);
             if (contentType == null) contentType = "application/octet-stream";

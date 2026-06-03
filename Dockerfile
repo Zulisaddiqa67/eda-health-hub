@@ -45,6 +45,21 @@ RUN npm install -g serve
 
 WORKDIR /app
 
+# # Runtime defaults (can be overridden from compose/.env)
+# ENV ADMIN_EMAIL=admin@edahpharma.com \
+#     ADMIN_PASSWORD=admin123 \
+#     JWT_SECRET=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970 \
+#     JWT_EXPIRATION=86400000 \
+#     DB_USERNAME=edah_user \
+#     DB_PASSWORD=edah_pass_123 \
+#     UPLOAD_DIR=/opt/uploads
+
+# Create dedicated upload directory used by Spring property file.upload-dir=${UPLOAD_DIR:uploads}
+RUN mkdir -p /opt/uploads/public /opt/uploads/private && chmod -R 775 /opt/uploads
+
+# Keep uploads in a dedicated mount point
+VOLUME ["/opt/uploads"]
+
 # Copy built artifacts from previous stages
 # Deploy backend to Tomcat
 RUN rm -rf /opt/tomcat/webapps/*
