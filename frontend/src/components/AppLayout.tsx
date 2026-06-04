@@ -3,6 +3,7 @@ import AppSidebar from "./AppSidebar";
 import { Bell, Search, ShoppingCart, Globe } from "lucide-react";
 import UnifiedCart from "./UnifiedCart";
 import BottomNav from "./BottomNav";
+import ActiveOrderBanner from "./ActiveOrderBanner";
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -86,7 +87,12 @@ const AppLayout = ({ children, title, subtitle, hideBottomNav, hideHeader, heade
         <main className="px-4 py-6 md:p-8">
           {showCart ? <UnifiedCart onBack={() => setShowCart(false)} /> : children}
         </main>
-        {!hideBottomNav && <BottomNav />}
+        {!hideBottomNav && (
+          <>
+            <ActiveOrderBanner />
+            <BottomNav />
+          </>
+        )}
       </div>
     </div>
   );
