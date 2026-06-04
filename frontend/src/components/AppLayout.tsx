@@ -87,7 +87,13 @@ const AppLayout = ({ children, title, subtitle, hideBottomNav, hideHeader, heade
         <main className="px-4 py-6 md:p-8">
           {showCart ? <UnifiedCart onBack={() => setShowCart(false)} /> : children}
         </main>
-        {!hideBottomNav && <BottomNav />}
+        {!hideBottomNav && (
+          <div className="fixed bottom-0 left-0 right-0 md:left-64 z-40 pointer-events-none">
+            <div className="pointer-events-auto">
+              <ActiveOrderBanner />
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
