@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, Clock, MapPin, Calendar, Pill, CreditCard, Phone } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, MapPin, Calendar, Pill, CreditCard, Phone, MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
 
 const G = "hsl(160, 84%, 39%)";
