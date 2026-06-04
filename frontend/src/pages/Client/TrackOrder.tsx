@@ -178,6 +178,15 @@ const TrackOrder = () => {
           </a>
         </div>
 
+        {/* Delivery OTP */}
+        <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-4">
+          <p className="text-[12px] font-semibold text-gray-600">Delivery OTP</p>
+          <p className="text-[24px] font-bold tracking-[0.3em] text-blue-700 mt-1">5 7 3 8</p>
+          <p className="text-[11px] text-blue-500 mt-1">Share this code with delivery person</p>
+        </div>
+
+
+
         {/* Back to Home */}
         <button
           onClick={() => navigate("/")}
