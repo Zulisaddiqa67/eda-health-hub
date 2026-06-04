@@ -3,6 +3,7 @@ import AppSidebar from "./AppSidebar";
 import { Bell, Search, ShoppingCart, Globe } from "lucide-react";
 import UnifiedCart from "./UnifiedCart";
 import BottomNav from "./BottomNav";
+import ActiveOrderBanner from "./ActiveOrderBanner";
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
 
