@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, Clock, MapPin, Calendar, Pill, CreditCard, Phone } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, MapPin, Calendar, Pill, CreditCard, Phone, MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
 
 const G = "hsl(160, 84%, 39%)";
@@ -60,7 +60,15 @@ const TrackOrder = () => {
 
         {/* Delivery Status */}
         <div className="bg-white rounded-2xl p-5 border border-gray-100">
-          <h2 className="text-[15px] font-bold text-gray-900 mb-4">Delivery Status</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-[15px] font-bold text-gray-900">Delivery Status</h2>
+            <span
+              className="text-[11px] font-semibold px-2.5 py-1 rounded-full"
+              style={{ background: "#D1FAE5", color: "#047857" }}
+            >
+              Out for delivery
+            </span>
+          </div>
           <div className="relative">
             {steps.map((s, i) => (
               <div key={i} className="flex gap-3 pb-5 last:pb-0 relative">
@@ -106,6 +114,41 @@ const TrackOrder = () => {
           </div>
         </div>
 
+        {/* Driver */}
+        <div className="bg-white rounded-2xl p-4 border border-gray-100 flex items-center gap-3">
+          <img
+            src="https://i.pravatar.cc/100?img=12"
+            alt="Driver"
+            className="w-12 h-12 rounded-full object-cover"
+          />
+          <div className="flex-1">
+            <p className="text-[14px] font-bold text-gray-900">Michael Rodriguez</p>
+            <p className="text-[12px] text-gray-500">⭐ 4.8 rating</p>
+            <p className="text-[11px] text-gray-400">Vehicle: DL-7C-8234</p>
+          </div>
+          <a
+            href="tel:+1000000000"
+            className="w-9 h-9 rounded-full flex items-center justify-center shadow-md"
+            style={{ background: G }}
+          >
+            <Phone size={15} className="text-white" />
+          </a>
+          <button
+            className="w-9 h-9 rounded-full flex items-center justify-center shadow-md text-white"
+            style={{ background: "#F59E0B" }}
+            aria-label="Chat with driver"
+          >
+            <MessageCircle size={15} />
+          </button>
+        </div>
+
+        {/* Delivery OTP */}
+        <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-4">
+          <p className="text-[12px] font-semibold text-gray-600">Delivery OTP</p>
+          <p className="text-[24px] font-bold tracking-[0.3em] text-blue-700 mt-1">5 7 3 8</p>
+          <p className="text-[11px] text-blue-500 mt-1">Share this code with delivery person</p>
+        </div>
+
         {/* Order Details */}
         <div className="bg-white rounded-2xl p-5 border border-gray-100">
           <h2 className="text-[15px] font-bold text-gray-900 mb-1">Order Details</h2>
@@ -133,7 +176,7 @@ const TrackOrder = () => {
 
         {/* Items */}
         <div className="bg-white rounded-2xl p-5 border border-gray-100">
-          <h2 className="text-[15px] font-bold text-gray-900 mb-4">Items ({items.length})</h2>
+          <h2 className="text-[15px] font-bold text-gray-900 mb-4">Order Items ({items.length})</h2>
           <div className="space-y-3">
             {items.map((it, i) => (
               <div key={i} className="flex justify-between items-start">
@@ -149,7 +192,7 @@ const TrackOrder = () => {
             <Line label="Subtotal" value={`SAR ${subtotal.toFixed(2)}`} />
             <Line label="Delivery Fee" value={`SAR ${deliveryFee.toFixed(2)}`} />
             <div className="flex justify-between pt-2 border-t border-gray-100">
-              <span className="text-[14px] font-bold text-gray-900">Total</span>
+              <span className="text-[14px] font-bold text-gray-900">Total Amount</span>
               <span className="text-[15px] font-bold" style={{ color: G }}>
                 SAR {total.toFixed(2)}
               </span>
@@ -157,43 +200,6 @@ const TrackOrder = () => {
           </div>
         </div>
 
-        {/* Driver */}
-        <div className="bg-white rounded-2xl p-4 border border-gray-100 flex items-center gap-3">
-          <img
-            src="https://i.pravatar.cc/100?img=12"
-            alt="Driver"
-            className="w-12 h-12 rounded-full object-cover"
-          />
-          <div className="flex-1">
-            <p className="text-[14px] font-bold text-gray-900">Michael Rodriguez</p>
-            <p className="text-[12px] text-gray-500">⭐ 4.8 rating</p>
-            <p className="text-[11px] text-gray-400">Vehicle: DL-7C-8234</p>
-          </div>
-          <a
-            href="tel:+1000000000"
-            className="w-10 h-10 rounded-full flex items-center justify-center shadow-md"
-            style={{ background: G }}
-          >
-            <Phone size={16} className="text-white" />
-          </a>
-        </div>
-
-        {/* Delivery OTP */}
-        <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-4">
-          <p className="text-[12px] font-semibold text-gray-600">Delivery OTP</p>
-          <p className="text-[24px] font-bold tracking-[0.3em] text-blue-700 mt-1">5 7 3 8</p>
-          <p className="text-[11px] text-blue-500 mt-1">Share this code with delivery person</p>
-        </div>
-
-
-
-        {/* Back to Home */}
-        <button
-          onClick={() => navigate("/")}
-          className="w-full py-3.5 rounded-2xl bg-white border border-gray-200 text-[14px] font-bold text-gray-800"
-        >
-          Back to Home
-        </button>
       </div>
     </div>
   );
