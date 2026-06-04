@@ -177,26 +177,6 @@ export default function Home() {
 
           </div>
 
-          {/* ── ACTIVE ORDER ── */}
-          <div className="px-5 pt-5">
-            <div
-              className="rounded-2xl px-4 py-4 flex items-center justify-between"
-              style={{ background: "#EDF9F4", border: "1.5px solid #A7F3D0" }}
-            >
-              <div>
-                <p className="text-[14px] font-bold text-gray-900 mb-0.5">Active Order # 234728</p>
-                <p className="text-[13px] text-gray-500 font-medium">Out for Delivery</p>
-                <p className="text-[12px] text-gray-400 mt-0.5">Arrives in 15-20 mins</p>
-              </div>
-              <button
-                onClick={() => navigate("/track-order")}
-                className="px-6 py-2.5 rounded-xl text-white text-[14px] font-bold"
-                style={{ background: G, boxShadow: `0 4px 14px ${G}50` }}
-              >
-                Track
-              </button>
-            </div>
-          </div>
 
           {/* ── QUICK ACTIONS ── */}
           <div className="px-5 pt-6">
