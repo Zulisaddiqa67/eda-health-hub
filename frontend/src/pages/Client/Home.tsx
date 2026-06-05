@@ -93,7 +93,10 @@ export default function Home() {
       <div className="px-5 pt-2 pb-10" style={{ background: G, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, position: "relative", zIndex: 10 }}>
         {/* Location row */}
         <div className="flex justify-between items-center mb-3">
-          <button className="flex items-center gap-1.5 text-white text-[12.5px]">
+          <button
+            onClick={() => navigate("/delivery-address")}
+            className="flex items-center gap-1.5 text-white text-[12.5px]"
+          >
             <HeaderLocationPinIcon />
             <span className="opacity-80">Deliver: Home -</span>
             <span className="font-semibold"> Riyadh, Olaya 1001</span>
