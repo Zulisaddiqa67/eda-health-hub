@@ -71,6 +71,20 @@ export function VitaminIcon() {
   );
 }
 
+export function MedicinePillIcon() {
+  return (
+    <svg width="52" height="52" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="26" cy="26" r="24" fill="#ECFDF5" />
+      <rect x="11" y="20" width="30" height="12" rx="6" fill="white" stroke="#A7F3D0" strokeWidth="1.4" />
+      <path d="M11 26a6 6 0 0 1 6-6h9v12h-9a6 6 0 0 1-6-6z" fill="#34D399" />
+      <line x1="26" y1="20" x2="26" y2="32" stroke="#A7F3D0" strokeWidth="1.2" />
+      <circle cx="34" cy="23.5" r="1" fill="#D1FAE5" />
+      <circle cx="37" cy="26" r="1" fill="#D1FAE5" />
+      <circle cx="34" cy="28.5" r="1" fill="#D1FAE5" />
+    </svg>
+  );
+}
+
 /* ═══════════════════════════════════════
    2. QUICK ACTION ILLUSTRATIONS
    ═══════════════════════════════════════ */

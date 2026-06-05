@@ -40,4 +40,6 @@ public class Branch {
     private String pharmacistLicenseNumber;
     private Integer establishedYear;
     private String verificationNotes;
+    private BigDecimal distanceKm;
+    private Integer etaMinutes;
 }
