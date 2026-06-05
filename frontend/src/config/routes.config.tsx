@@ -25,6 +25,9 @@ import TrackOrder from "../pages/Client/TrackOrder.tsx";
 import OrderCompleted from "../pages/Client/OrderCompleted.tsx";
 import Search from "../pages/Client/Search.tsx";
 import Health from "../pages/Client/Health.tsx";
+import DeliveryAddress from "../pages/Client/DeliveryAddress.tsx";
+import AddressMapSelect from "../pages/Client/AddressMapSelect.tsx";
+import AddressDetails from "../pages/Client/AddressDetails.tsx";
 
 // Auth & Public
 import Login from "../pages/Login";
@@ -209,6 +212,24 @@ export const APP_ROUTES: AppRoute[] = [
   {
     path: "/health",
     element: <Health />,
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+  },
+  {
+    path: "/delivery-address",
+    element: <DeliveryAddress />,
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+  },
+  {
+    path: "/delivery-address/map",
+    element: <AddressMapSelect />,
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+  },
+  {
+    path: "/delivery-address/form",
+    element: <AddressDetails />,
     isPublic: false,
     allowedRoles: ["CLIENT", "SUPER_ADMIN"],
   },
