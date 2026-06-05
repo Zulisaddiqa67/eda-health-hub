@@ -12,6 +12,7 @@ import {
   Clock,
 } from "lucide-react";
 import BottomNav from "../../components/BottomNav";
+import ActiveOrderBanner from "../../components/ActiveOrderBanner";
 
 const G = "#00B887";
 
@@ -54,7 +55,7 @@ export default function Health() {
         <h1 className="text-[17px] font-bold text-gray-900">Health Hub</h1>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-5 pt-4" style={{ paddingBottom: 110 }}>
+      <div className="flex-1 overflow-y-auto px-5 pt-4" style={{ paddingBottom: 195 }}>
         {/* Welcome banner */}
         <div
           className="rounded-2xl p-4 text-white mb-5"
@@ -173,10 +174,12 @@ export default function Health() {
         </div>
       </div>
 
+      <ActiveOrderBanner fixed={false} />
       <BottomNav
         activeTab={tab}
         onChange={(t) => {
           if (t === "home") return navigate("/");
+          if (t === "health") return navigate("/health");
           if (t === "cart") return navigate("/cart");
           if (t === "orders") return navigate("/orders");
           if (t === "profile") return navigate("/profile");
@@ -184,6 +187,7 @@ export default function Health() {
         }}
         cartBadge={2}
         bgColor="#F7F8FA"
+        fixed={false}
       />
     </div>
   );

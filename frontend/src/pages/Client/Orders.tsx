@@ -74,7 +74,7 @@ const Orders = () => {
   const navigate = useNavigate();
 
   return (
-    <AppLayout title="My Orders" subtitle="Track your active orders and review order history">
+    <AppLayout title="My Orders" subtitle="Track your active orders and review order history" hideHeader={true}>
       <div className="max-w-2xl mx-auto w-full animate-in fade-in duration-300">
         {/* Tabs */}
         <div className="grid grid-cols-2 gap-3 mb-5">

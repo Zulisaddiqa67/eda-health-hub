@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import BottomNav from "../../components/BottomNav";
+import ActiveOrderBanner from "../../components/ActiveOrderBanner";
 
 const G = "#00B887"; // primary green
 
@@ -126,7 +127,7 @@ export default function Home() {
       </div>
 
       {/* SCROLLABLE BODY — gray background */}
-      <div className="flex-1 overflow-y-auto" style={{ background: "#F0F4F3", paddingBottom: "80px" }}>
+      <div className="flex-1 overflow-y-auto" style={{ background: "#F0F4F3", paddingBottom: "165px" }}>
 
         {/* ══ WHITE FULL-WIDTH CARD — slides behind the green header ══ */}
         <div
@@ -313,6 +314,7 @@ export default function Home() {
       </div>{/* end scroll */}
 
       {/* BOTTOM NAV — floating white pill */}
+      <ActiveOrderBanner fixed={false} />
       <BottomNav 
         activeTab={tab} 
         onChange={(t) => {
@@ -324,6 +326,7 @@ export default function Home() {
         }} 
         cartBadge={2}
         bgColor="#F0F4F3"
+        fixed={false}
       />
     </div>
   );

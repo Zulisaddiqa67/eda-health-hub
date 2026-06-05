@@ -315,9 +315,11 @@ export default function Search() {
           if (t === "orders") return navigate("/orders");
           if (t === "profile") return navigate("/profile");
           if (t === "home") return navigate("/");
+          if (t === "health") return navigate("/health");
           setNavTab(t);
         }}
         bgColor="#F9FAFB"
+        fixed={false}
       />
     </div>
   );

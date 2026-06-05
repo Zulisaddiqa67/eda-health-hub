@@ -168,12 +168,14 @@ export default function EmergencyContact() {
         activeTab={tab}
         onChange={(t) => {
           if (t === "home") return navigate("/");
+          if (t === "health") return navigate("/health");
           if (t === "cart") return navigate("/cart");
           if (t === "orders") return navigate("/orders");
           if (t === "profile") return navigate("/profile");
           setTab(t);
         }}
         bgColor="#FFFFFF"
+        fixed={false}
       />
     </div>
   );

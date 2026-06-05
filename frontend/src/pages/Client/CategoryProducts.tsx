@@ -416,7 +416,22 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
         </div>
       </div>
 
-      <BottomNav activeTab={navTab} onChange={(t) => { if (t === "cart") { handleCartTap(); } else { setNavTab(t); } }} bgColor="#F9FAFB" />
+      <BottomNav 
+        activeTab={navTab} 
+        onChange={(t) => { 
+          if (t === "cart") { 
+            handleCartTap(); 
+          } else { 
+            if (t === "home") navigate("/");
+            else if (t === "health") navigate("/health");
+            else if (t === "orders") navigate("/orders");
+            else if (t === "profile") navigate("/profile");
+            setNavTab(t); 
+          } 
+        }} 
+        bgColor="#F9FAFB" 
+        fixed={false}
+      />
     </div>
   );
 }

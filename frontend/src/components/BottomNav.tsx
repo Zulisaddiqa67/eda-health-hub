@@ -1,3 +1,4 @@
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   HomeNavIcon,
   HealthNavIcon,
@@ -13,6 +14,7 @@ interface Props {
   onChange?: (tab: string) => void;
   cartBadge?: number;
   bgColor?: string;
+  fixed?: boolean;
 }
 
 const TABS = [
@@ -32,14 +34,41 @@ function TabIcon({ id, active }: { id: string; active: boolean }) {
 }
 
 export default function BottomNav({
-  activeTab = "home",
+  activeTab,
   onChange,
   cartBadge = 2,
   bgColor = "#F5F7FA",
+  fixed = true,
 }: Props) {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const getActiveTabFromPath = (path: string): string => {
+    const p = path.toLowerCase();
+    if (p.startsWith("/health")) return "health";
+    if (p.startsWith("/orders") || p.startsWith("/track-order") || p.startsWith("/order-completed") || p.startsWith("/order-success")) return "orders";
+    if (p.startsWith("/cart")) return "cart";
+    if (p.startsWith("/profile")) return "profile";
+    return "home";
+  };
+
+  const resolvedActiveTab = activeTab || getActiveTabFromPath(location.pathname);
+
+  const handleTabClick = (tabId: string) => {
+    if (onChange) {
+      onChange(tabId);
+    } else {
+      if (tabId === "home") navigate("/");
+      else if (tabId === "health") navigate("/health");
+      else if (tabId === "orders") navigate("/orders");
+      else if (tabId === "cart") navigate("/cart");
+      else if (tabId === "profile") navigate("/profile");
+    }
+  };
+
   return (
     <div
-      className="absolute bottom-0 left-0 right-0 flex flex-col items-center"
+      className={`${fixed ? "fixed md:hidden z-50" : "absolute z-40"} bottom-0 left-0 right-0 flex flex-col items-center`}
       style={{ paddingBottom: 10, background: bgColor }}
     >
       <div
@@ -54,12 +83,12 @@ export default function BottomNav({
         }}
       >
         {TABS.map((item) => {
-          const active = item.id === activeTab;
+          const active = item.id === resolvedActiveTab;
           const badge = item.id === "cart" ? cartBadge : 0;
           return (
             <button
               key={item.id}
-              onClick={() => onChange?.(item.id)}
+              onClick={() => handleTabClick(item.id)}
               className="flex flex-col items-center gap-0.5 relative"
               style={{ minWidth: 52 }}
             >

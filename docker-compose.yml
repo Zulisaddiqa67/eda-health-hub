@@ -13,13 +13,13 @@ services:
       - "3600:3600"   # Extra service port
     environment:
       - DB_HOST=host.docker.internal
-      - DB_PORT=3308
+      - DB_PORT=3311
       - DB_USERNAME=root
       - DB_PASSWORD=root
       - NODE_ENV=development
       - CHOKIDAR_USEPOLLING=true # Helps with file change detection on Windows
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    # extra_hosts:
+    #   - "host.docker.internal:host-gateway"
     volumes:
       # Sync source code folders
       - ./frontend:/app/frontend
