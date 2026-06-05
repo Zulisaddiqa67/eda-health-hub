@@ -20,7 +20,7 @@ public class FileService {
 
     private final FileRepository fileRepository;
 
-    @Value("${file.upload-dir:uploads}")
+    @Value("${file.upload-dir:/opt/uploads}")
     private String uploadDir;
 
     public FileRecord uploadFile(MultipartFile file, boolean isPublic, String uploadedBy) throws IOException {
