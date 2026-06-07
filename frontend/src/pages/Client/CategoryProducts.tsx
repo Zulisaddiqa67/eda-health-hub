@@ -16,7 +16,7 @@ import {
   PlusPlusIcon
 } from "../../components/Icons";
 
-const G = "#00B887";
+
 
 interface Props {
   category?: string;
@@ -206,7 +206,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
         {/* Active chip — green */}
         <button
           className="flex-shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-semibold"
-          style={{ border: `1.5px solid ${G}`, color: G, background: "#F0FDF9" }}
+          style={{ border: `1.5px solid hsl(var(--primary))`, color: "hsl(var(--primary))", background: "#F0FDF9" }}
           onClick={() => setActiveFilter("")}
         >
           {activeFilter || category}
@@ -237,7 +237,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
                 onClick={() => setActivePharmacy(p)}
                 className="flex-shrink-0 px-3 py-1.5 rounded-full text-[12px] font-medium"
                 style={isActive
-                  ? { background: G, color: "white", border: `1.5px solid ${G}` }
+                  ? { background: "hsl(var(--primary))", color: "white", border: `1.5px solid hsl(var(--primary))` }
                   : { background: "white", color: "#374151", border: "1.5px solid #E5E7EB" }
                 }
               >
@@ -323,7 +323,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
 
                 {/* Pagination dots */}
                 <div className="flex justify-center gap-1 pt-2">
-                  <div className="w-3 h-1 rounded-full" style={{ background: G }} />
+                  <div className="w-3 h-1 rounded-full" style={{ background: "hsl(var(--primary))" }} />
                   <div className="w-1 h-1 rounded-full bg-gray-200" />
                   <div className="w-1 h-1 rounded-full bg-gray-200" />
                 </div>
@@ -349,13 +349,13 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
                   <div className="flex items-center justify-between mt-1">
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[14px] font-bold" style={{ color: G }}>
+                        <span className="text-[14px] font-bold" style={{ color: "hsl(var(--primary))" }}>
                           SAR {product.price.toFixed(2)}
                         </span>
                         {product.discount && (
                           <span
                             className="text-[10px] font-bold"
-                            style={{ color: G }}
+                            style={{ color: "hsl(var(--primary))" }}
                           >
                             {product.discount}% off
                           </span>
@@ -380,7 +380,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
                     ) : qty > 0 ? (
                       <div
                         className="flex items-center gap-2 rounded-full px-2 py-1"
-                        style={{ background: G }}
+                        style={{ background: "hsl(var(--primary))" }}
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
@@ -402,7 +402,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
                     ) : (
                       <button
                         className="w-7 h-7 rounded-full flex items-center justify-center text-white"
-                        style={{ background: G }}
+                        style={{ background: "hsl(var(--primary))" }}
                         onClick={(e) => { e.stopPropagation(); addToCart(product.id); }}
                       >
                         <PlusPlusIcon />

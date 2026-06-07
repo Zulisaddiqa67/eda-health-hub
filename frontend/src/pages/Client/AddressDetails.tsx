@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X, Home as HomeIcon, Briefcase, MapPin } from "lucide-react";
 
-const G = "#00B887";
+
 type AddressType = "home" | "work" | "other";
 
 export default function AddressDetails() {
@@ -100,14 +100,14 @@ export default function AddressDetails() {
                   onClick={() => setType(key)}
                   className="flex flex-col items-center gap-1.5 py-3 rounded-xl transition-all"
                   style={{
-                    border: active ? `1.5px solid ${G}` : "1px solid #E5E7EB",
-                    background: active ? `${G}10` : "white",
+                    border: active ? `1.5px solid hsl(var(--primary))` : "1px solid #E5E7EB",
+                    background: active ? `hsl(var(--primary))10` : "white",
                   }}
                 >
-                  <Icon size={18} style={{ color: active ? G : "#6B7280" }} />
+                  <Icon size={18} style={{ color: active ? "hsl(var(--primary))" : "#6B7280" }} />
                   <span
                     className="text-[12px] font-semibold"
-                    style={{ color: active ? G : "#374151" }}
+                    style={{ color: active ? "hsl(var(--primary))" : "#374151" }}
                   >
                     {label}
                   </span>
@@ -155,7 +155,7 @@ export default function AddressDetails() {
         <button
           onClick={save}
           className="w-full rounded-full py-3.5 text-white font-bold text-[14px] mt-5"
-          style={{ background: G, boxShadow: "0 6px 16px rgba(0,184,135,0.3)" }}
+          style={{ background: "hsl(var(--primary))", boxShadow: "0 6px 16px rgba(0,184,135,0.3)" }}
         >
           Save Address
         </button>

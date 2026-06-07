@@ -25,6 +25,7 @@ services:
       - ./frontend:/app/frontend
       - ./backend:/app/backend
       - ./dev-start.sh:/app/dev-start.sh
+      - ./.env:/app/.env
       # Prevent local node_modules from overwriting container node_modules
       - /app/frontend/node_modules
       - /app/backend/target

@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import BottomNav from "../../components/BottomNav";
 import ActiveOrderBanner from "../../components/ActiveOrderBanner";
 
-const G = "#00B887"; // primary green
 
 import {
   ThermometerIcon,
@@ -66,7 +65,7 @@ export default function Home() {
       {/* STATUS BAR */}
       <div
         className="flex justify-between items-center px-7 pt-4 pb-1 text-white text-[12px] font-semibold"
-        style={{ background: G }}
+        style={{ background: "hsl(var(--primary))" }}
       >
         <span>9:41</span>
         <div className="flex items-center gap-1.5">
@@ -90,7 +89,7 @@ export default function Home() {
       </div>
 
       {/* HEADER — rounded bottom corners, floats above white card */}
-      <div className="px-5 pt-2 pb-10" style={{ background: G, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, position: "relative", zIndex: 10 }}>
+      <div className="px-5 pt-2 pb-10" style={{ background: "hsl(var(--primary))", borderBottomLeftRadius: 32, borderBottomRightRadius: 32, position: "relative", zIndex: 10 }}>
         {/* Location row */}
         <div className="flex justify-between items-center mb-3">
           <button
@@ -149,7 +148,7 @@ export default function Home() {
               <span className="text-[16px] font-bold text-gray-900">Categories</span>
               <button
                 className="text-[13px] font-semibold px-3 py-1 rounded-full"
-                style={{ color: G, border: `1.5px solid ${G}` }}
+                style={{ color: "hsl(var(--primary))", border: `1.5px solid hsl(var(--primary))` }}
               >
                 View All
               </button>
@@ -222,7 +221,7 @@ export default function Home() {
             <span className="text-[16px] font-bold text-gray-900">Nearby Pharmacies</span>
             <button
               className="text-[13px] font-semibold px-3 py-1 rounded-full"
-              style={{ color: G, border: `1.5px solid ${G}` }}
+              style={{ color: "hsl(var(--primary))", border: `1.5px solid hsl(var(--primary))` }}
             >
               View All
             </button>
@@ -236,7 +235,7 @@ export default function Home() {
               >
                 <div
                   className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                  style={{ background: `${G}15` }}
+                  style={{ background: `hsl(var(--primary) / 0.08)` }}
                 >
                   <PinIcon />
                 </div>

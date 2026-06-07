@@ -55,7 +55,7 @@ import {
 } from "../../components/Icons";
 import { PRODUCTS } from "./CategoryProducts";
 
-const G = "#00B887";
+
 
 const CHIPS = ["Paracetamol", "Vitamin D", "Insulin", "Blood Pressure"];
 const RECENT = ["Paracetamol", "Vitamin D", "Insulin", "Minerals", "Panadol", "Adol", "Amoxilin", "Blood Pressure"];
@@ -281,8 +281,8 @@ export default function Search() {
                         <span className="text-[11px] text-gray-400">({product.reviews})</span>
                       </div>
                       <div className="flex items-center justify-between mt-1">
-                        <span className="text-[14px] font-bold" style={{ color: G }}>SAR {product.price.toFixed(2)}</span>
-                        <button className="w-7 h-7 rounded-full flex items-center justify-center text-white" style={{ background: G }}>
+                        <span className="text-[14px] font-bold" style={{ color: "hsl(var(--primary))" }}>SAR {product.price.toFixed(2)}</span>
+                        <button className="w-7 h-7 rounded-full flex items-center justify-center text-white" style={{ background: "hsl(var(--primary))" }}>
                           <PlusPlusIcon />
                         </button>
                       </div>

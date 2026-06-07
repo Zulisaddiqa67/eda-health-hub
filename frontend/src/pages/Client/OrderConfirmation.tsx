@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Check, Clock, CheckCircle2, Truck, MapPin } from "lucide-react";
 
-const G = "hsl(160, 84%, 39%)";
+
 const G_BG = "hsl(160, 70%, 95%)";
 
 type OrderCard = {
@@ -74,9 +74,9 @@ const OrderConfirmation = () => {
             className="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center mb-3"
             style={{ background: "white" }}
           >
-            <Check size={28} style={{ color: G }} strokeWidth={3} />
+            <Check size={28} style={{ color: "hsl(var(--primary))" }} strokeWidth={3} />
           </motion.div>
-          <h1 className="text-[18px] font-bold" style={{ color: G }}>
+          <h1 className="text-[18px] font-bold" style={{ color: "hsl(var(--primary))" }}>
             Order Placed!
           </h1>
           <p className="text-[13px] text-gray-600 mt-0.5">Your orders are being processed</p>
@@ -115,8 +115,8 @@ const OrderConfirmation = () => {
                     </>
                   ) : (
                     <>
-                      <CheckCircle2 size={13} style={{ color: G }} />
-                      <span className="text-[12px] font-semibold" style={{ color: G }}>
+                      <CheckCircle2 size={13} style={{ color: "hsl(var(--primary))" }} />
+                      <span className="text-[12px] font-semibold" style={{ color: "hsl(var(--primary))" }}>
                         Order Accepted
                       </span>
                     </>
@@ -141,7 +141,7 @@ const OrderConfirmation = () => {
                       <div
                         key={i}
                         className="flex-1 h-1.5 rounded-full"
-                        style={{ background: filled ? G : "#E5E7EB" }}
+                        style={{ background: filled ? "hsl(var(--primary))" : "#E5E7EB" }}
                       />
                     );
                   })}
@@ -163,7 +163,7 @@ const OrderConfirmation = () => {
                       {o.discount.code}
                     </span>
                   </div>
-                  <span className="font-semibold" style={{ color: G }}>
+                  <span className="font-semibold" style={{ color: "hsl(var(--primary))" }}>
                     {o.discount.label}
                   </span>
                 </div>
@@ -181,7 +181,7 @@ const OrderConfirmation = () => {
 
               <div className="flex justify-between pt-2.5 border-t border-gray-100">
                 <span className="text-[14px] font-bold text-gray-900">Total</span>
-                <span className="text-[15px] font-bold" style={{ color: G }}>
+                <span className="text-[15px] font-bold" style={{ color: "hsl(var(--primary))" }}>
                   SAR {o.total.toFixed(2)}
                 </span>
               </div>
@@ -205,7 +205,7 @@ const OrderConfirmation = () => {
               <button
                 onClick={() => navigate("/track-order")}
                 className="w-full py-3 rounded-xl text-white text-[14px] font-bold shadow-sm"
-                style={{ background: G }}
+                style={{ background: "hsl(var(--primary))" }}
               >
                 Track Order
               </button>
@@ -218,7 +218,7 @@ const OrderConfirmation = () => {
           <button
             onClick={() => navigate("/")}
             className="w-full py-3.5 rounded-xl text-white text-[14px] font-bold shadow-sm"
-            style={{ background: G }}
+            style={{ background: "hsl(var(--primary))" }}
           >
             Continue Shopping
           </button>

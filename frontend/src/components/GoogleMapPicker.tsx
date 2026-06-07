@@ -8,10 +8,12 @@ declare global {
   }
 }
 
-const BROWSER_KEY = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY as string;
-const TRACKING_ID = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID as string;
+const BROWSER_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY || import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY || import.meta.env.GOOGLE_MAPS_BROWSER_KEY) as string;
+const TRACKING_ID = (import.meta.env.VITE_GOOGLE_MAPS_TRACKING_ID || import.meta.env.GOOGLE_MAPS_TRACKING_ID) as string;
 
-function loadGoogleMaps(): Promise<void> {
+console.log("Maps key loaded:", !!BROWSER_KEY, BROWSER_KEY?.slice(0, 8));
+
+export function loadGoogleMaps(): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
   if (window.google?.maps) return Promise.resolve();
   if (window.__googleMapsLoading) return window.__googleMapsLoading;
@@ -19,11 +21,13 @@ function loadGoogleMaps(): Promise<void> {
   window.__googleMapsLoading = new Promise<void>((resolve, reject) => {
     window.__googleMapsInitCb = () => resolve();
     const script = document.createElement("script");
+    // NOTE: Do NOT add `libraries=places` here — it loads the legacy Places
+    // library which conflicts with the new AutocompleteSuggestion API that
+    // AddressMapSelect uses via importLibrary("places").
     const params = new URLSearchParams({
       key: BROWSER_KEY || "",
       loading: "async",
       callback: "__googleMapsInitCb",
-      libraries: "places",
       ...(TRACKING_ID ? { channel: TRACKING_ID } : {}),
     });
     script.src = `https://maps.googleapis.com/maps/api/js?${params.toString()}`;

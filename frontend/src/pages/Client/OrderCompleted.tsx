@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Clock, MapPin, Pill, CreditCard, Phone } from "lucide-react";
 import { motion } from "framer-motion";
 
-const G = "hsl(160, 84%, 39%)";
+
 
 const items = [
   { name: "Paracetamol 500mg", qty: 2, price: 210.97 },
@@ -43,7 +43,7 @@ const OrderCompleted = () => {
             </div>
             <span
               className="text-[11px] font-semibold px-2.5 py-1 rounded-full"
-              style={{ background: "#D1FAE5", color: "#047857" }}
+              style={{ background: "#E6F7F2", color: "hsl(var(--primary))" }}
             >
               Delivered
             </span>
@@ -54,15 +54,15 @@ const OrderCompleted = () => {
             <Row icon={MapPin} label="Delivery Address" value="123 Main St, Apt 4B" />
             <Row icon={Pill} label="Pharmacy" value="MedPlus Pharmacy" iconBg="#FEF3C7" iconColor="#B45309" />
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0">
-                <CreditCard size={15} style={{ color: G }} />
+              <div className="w-8 h-8 rounded-lg bg-[#E6F7F2] flex items-center justify-center shrink-0">
+                <CreditCard size={15} style={{ color: "hsl(var(--primary))" }} />
               </div>
               <div className="flex-1 flex items-center justify-between">
                 <div>
                   <p className="text-[11px] text-gray-400 font-medium">Payment Method</p>
                   <p className="text-[13px] font-semibold text-gray-800">Visa ***342</p>
                 </div>
-                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full" style={{ background: "#D1FAE5", color: "#047857" }}>
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full" style={{ background: "#E6F7F2", color: "hsl(var(--primary))" }}>
                   Paid
                 </span>
               </div>
@@ -85,7 +85,7 @@ const OrderCompleted = () => {
           <a
             href="tel:+1000000000"
             className="w-10 h-10 rounded-full flex items-center justify-center shadow-md"
-            style={{ background: G }}
+            style={{ background: "hsl(var(--primary))" }}
           >
             <Phone size={16} className="text-white" />
           </a>
@@ -110,7 +110,7 @@ const OrderCompleted = () => {
             <Line label="Delivery Fee" value={`SAR ${deliveryFee.toFixed(2)}`} />
             <div className="flex justify-between pt-2 border-t border-gray-100">
               <span className="text-[14px] font-bold text-gray-900">Total Amount</span>
-              <span className="text-[15px] font-bold" style={{ color: G }}>
+              <span className="text-[15px] font-bold" style={{ color: "hsl(var(--primary))" }}>
                 SAR {total.toFixed(2)}
               </span>
             </div>
@@ -132,9 +132,9 @@ const Row = ({ icon: Icon, label, value, iconBg, iconColor }: any) => (
   <div className="flex items-start gap-3">
     <div
       className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-      style={{ background: iconBg || "#ECFDF5" }}
+      style={{ background: iconBg || "#E6F7F2" }}
     >
-      <Icon size={15} style={{ color: iconColor || G }} />
+      <Icon size={15} style={{ color: iconColor || "hsl(var(--primary))" }} />
     </div>
     <div>
       <p className="text-[11px] text-gray-400 font-medium">{label}</p>

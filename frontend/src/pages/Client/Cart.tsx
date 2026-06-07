@@ -17,7 +17,7 @@ import {
 
 const PURPLE = "#6366F1";
 
-const G = "#00B887";
+
 
 interface Props {
   onBack?: () => void;
@@ -73,9 +73,9 @@ export default function Cart({ onBack, onCheckout }: Props) {
       <div className="flex-1 overflow-y-auto no-scrollbar pb-28" style={{ background: "#F5F7FA" }}>
 
         {/* ── PHARMACY 1: MediPlus ── */}
-        <div className="mx-3 mt-3 rounded-2xl overflow-hidden" style={{ border: "1.5px dashed #D1FAE5" }}>
+        <div className="mx-3 mt-3 rounded-2xl overflow-hidden" style={{ border: "1.5px dashed #B2E8D9" }}>
           {/* Pharmacy header */}
-          <div className="flex items-center justify-between px-4 py-3" style={{ background: G }}>
+          <div className="flex items-center justify-between px-4 py-3" style={{ background: "hsl(var(--primary))" }}>
             <div className="flex items-center gap-2">
               <BasketIcon />
               <span style={{ color: "white", fontWeight: 700, fontSize: 13 }}>MediPlus Pharmacy (2)</span>
@@ -93,7 +93,7 @@ export default function Cart({ onBack, onCheckout }: Props) {
               <div className="flex-1 min-w-0">
                 <p style={{ fontSize: 13, fontWeight: 700, color: "#1C1C1E", margin: 0 }}>Amoxil</p>
                 <p style={{ fontSize: 11, color: "#9CA3AF", margin: "2px 0 6px" }}>Soluble 20 tablets</p>
-                <p style={{ fontSize: 14, fontWeight: 700, color: G, margin: 0 }}>SAR 84.97</p>
+                <p style={{ fontSize: 14, fontWeight: 700, color: "hsl(var(--primary))", margin: 0 }}>SAR 84.97</p>
               </div>
               <div className="flex items-center gap-2">
                 <button onClick={() => setQty1(Math.max(0, qty1 - 1))} className="flex items-center justify-center w-7 h-7 rounded-full" style={{ background: "#F3F4F6" }}>
@@ -103,7 +103,7 @@ export default function Cart({ onBack, onCheckout }: Props) {
                   }
                 </button>
                 <span style={{ fontSize: 14, fontWeight: 700, color: "#1C1C1E", minWidth: 16, textAlign: "center" }}>{qty1}</span>
-                <button onClick={() => setQty1(qty1 + 1)} className="flex items-center justify-center w-7 h-7 rounded-full text-white text-[16px] font-bold" style={{ background: G }}>+</button>
+                <button onClick={() => setQty1(qty1 + 1)} className="flex items-center justify-center w-7 h-7 rounded-full text-white text-[16px] font-bold" style={{ background: "hsl(var(--primary))" }}>+</button>
               </div>
             </div>
 
@@ -116,12 +116,12 @@ export default function Cart({ onBack, onCheckout }: Props) {
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold" style={{ color: "#E05C5C", border: "1.5px solid #E05C5C", background: "#FFF0F0", flexShrink: 0 }}>Rx</span>
                 </div>
                 <p style={{ fontSize: 11, color: "#9CA3AF", margin: "2px 0 6px" }}>Soluble 20 tablets</p>
-                <p style={{ fontSize: 14, fontWeight: 700, color: G, margin: 0 }}>SAR 84.00</p>
+                <p style={{ fontSize: 14, fontWeight: 700, color: "hsl(var(--primary))", margin: 0 }}>SAR 84.00</p>
               </div>
               <div className="flex items-center gap-2">
                 <button onClick={() => setQty2(Math.max(1, qty2 - 1))} className="flex items-center justify-center w-7 h-7 rounded-full text-[16px] font-bold" style={{ background: "#F3F4F6", color: "#374151" }}>−</button>
                 <span style={{ fontSize: 14, fontWeight: 700, color: "#1C1C1E", minWidth: 16, textAlign: "center" }}>{qty2}</span>
-                <button onClick={() => setQty2(qty2 + 1)} className="flex items-center justify-center w-7 h-7 rounded-full text-white text-[16px] font-bold" style={{ background: G }}>+</button>
+                <button onClick={() => setQty2(qty2 + 1)} className="flex items-center justify-center w-7 h-7 rounded-full text-white text-[16px] font-bold" style={{ background: "hsl(var(--primary))" }}>+</button>
               </div>
             </div>
 
@@ -140,15 +140,15 @@ export default function Cart({ onBack, onCheckout }: Props) {
               </div>
               <div className="flex justify-between pt-1 border-t border-gray-100">
                 <span style={{ fontSize: 13, fontWeight: 700, color: "#1C1C1E" }}>Pharmacy Total</span>
-                <span style={{ fontSize: 13, fontWeight: 700, color: G }}>SAR 184.97</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: "hsl(var(--primary))" }}>SAR 184.97</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* ── PHARMACY 2: Nahda ── */}
-        <div className="mx-3 mt-3 rounded-2xl overflow-hidden" style={{ border: "1.5px dashed #D1FAE5" }}>
-          <div className="flex items-center px-4 py-3" style={{ background: G }}>
+        <div className="mx-3 mt-3 rounded-2xl overflow-hidden" style={{ border: "1.5px dashed #B2E8D9" }}>
+          <div className="flex items-center px-4 py-3" style={{ background: "hsl(var(--primary))" }}>
             <BasketIcon />
             <span style={{ color: "white", fontWeight: 700, fontSize: 13, marginLeft: 8 }}>Nahda Pharmacy (1)</span>
           </div>
@@ -163,7 +163,7 @@ export default function Cart({ onBack, onCheckout }: Props) {
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold" style={{ color: "#E05C5C", border: "1.5px solid #E05C5C", background: "#FFF0F0", flexShrink: 0 }}>Rx</span>
                 </div>
                 <p style={{ fontSize: 11, color: "#9CA3AF", margin: "2px 0 6px" }}>50 tablets</p>
-                <p style={{ fontSize: 14, fontWeight: 700, color: G, margin: 0 }}>SAR 18.00</p>
+                <p style={{ fontSize: 14, fontWeight: 700, color: "hsl(var(--primary))", margin: 0 }}>SAR 18.00</p>
               </div>
               <div className="flex items-center gap-2">
                 <button onClick={() => setQty3(Math.max(0, qty3 - 1))} className="flex items-center justify-center w-7 h-7 rounded-full" style={{ background: "#F3F4F6" }}>
@@ -173,7 +173,7 @@ export default function Cart({ onBack, onCheckout }: Props) {
                   }
                 </button>
                 <span style={{ fontSize: 14, fontWeight: 700, color: "#1C1C1E", minWidth: 16, textAlign: "center" }}>{qty3}</span>
-                <button onClick={() => setQty3(qty3 + 1)} className="flex items-center justify-center w-7 h-7 rounded-full text-white text-[16px] font-bold" style={{ background: G }}>+</button>
+                <button onClick={() => setQty3(qty3 + 1)} className="flex items-center justify-center w-7 h-7 rounded-full text-white text-[16px] font-bold" style={{ background: "hsl(var(--primary))" }}>+</button>
               </div>
             </div>
 
@@ -188,7 +188,7 @@ export default function Cart({ onBack, onCheckout }: Props) {
               </div>
               <div className="flex justify-between pt-1 border-t border-gray-100">
                 <span style={{ fontSize: 13, fontWeight: 700, color: "#1C1C1E" }}>Pharmacy Total</span>
-                <span style={{ fontSize: 13, fontWeight: 700, color: G }}>SAR 26.00</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: "hsl(var(--primary))" }}>SAR 26.00</span>
               </div>
             </div>
           </div>
@@ -233,9 +233,9 @@ export default function Cart({ onBack, onCheckout }: Props) {
         {/* ── PROMO CODE ── */}
         <div className="mx-3 mt-3 px-4 pt-3 pb-3 rounded-2xl bg-white" style={{ boxShadow: "0 1px 6px rgba(0,0,0,0.06)" }}>
           <div className="flex items-center gap-2 mb-3">
-            <div className="flex-1 h-px" style={{ background: G }} />
+            <div className="flex-1 h-px" style={{ background: "hsl(var(--primary))" }} />
             <p style={{ fontSize: 12, color: "#374151", fontWeight: 500, margin: 0, whiteSpace: "nowrap" }}>Got a coupon?</p>
-            <div className="flex-1 h-px" style={{ background: G }} />
+            <div className="flex-1 h-px" style={{ background: "hsl(var(--primary))" }} />
           </div>
           <div className="flex items-center gap-2">
             <input
@@ -248,12 +248,12 @@ export default function Cart({ onBack, onCheckout }: Props) {
             />
             <button
               className="px-4 py-2.5 text-[13px] font-bold"
-              style={{ color: G }}
+              style={{ color: "hsl(var(--primary))" }}
             >
               Apply
             </button>
           </div>
-          <button style={{ fontSize: 12, color: G, marginTop: 8, fontWeight: 500 }}>View available coupons &amp; offers</button>
+          <button style={{ fontSize: 12, color: "hsl(var(--primary))", marginTop: 8, fontWeight: 500 }}>View available coupons &amp; offers</button>
         </div>
 
         {/* ── ORDER SUMMARY ── */}
@@ -270,7 +270,7 @@ export default function Cart({ onBack, onCheckout }: Props) {
             </div>
             <div className="flex justify-between pt-2" style={{ borderTop: "1px solid #F0F0F0" }}>
               <span style={{ fontSize: 14, fontWeight: 700, color: "#1C1C1E" }}>Grand Total</span>
-              <span style={{ fontSize: 15, fontWeight: 700, color: G }}>SAR 220.97</span>
+              <span style={{ fontSize: 15, fontWeight: 700, color: "hsl(var(--primary))" }}>SAR 220.97</span>
             </div>
           </div>
         </div>
@@ -284,12 +284,12 @@ export default function Cart({ onBack, onCheckout }: Props) {
       >
         <div>
           <p style={{ fontSize: 11, color: "#9CA3AF", margin: 0 }}>Total Amount</p>
-          <p style={{ fontSize: 17, fontWeight: 700, color: G, margin: 0 }}>SAR 220.97</p>
+          <p style={{ fontSize: 17, fontWeight: 700, color: "hsl(var(--primary))", margin: 0 }}>SAR 220.97</p>
         </div>
         <button
           onClick={handleCheckout}
           className="flex items-center justify-center rounded-2xl"
-          style={{ background: G, color: "white", fontSize: 15, fontWeight: 600, paddingLeft: 44, paddingRight: 44, height: 50 }}
+          style={{ background: "hsl(var(--primary))", color: "white", fontSize: 15, fontWeight: 600, paddingLeft: 44, paddingRight: 44, height: 50 }}
         >
           Checkout
         </button>

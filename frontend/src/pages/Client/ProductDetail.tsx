@@ -12,7 +12,6 @@ import {
   CartIcon
 } from "../../components/Icons";
 
-const G = "#00B887";
 
 export interface Product {
   id: number;
@@ -126,7 +125,7 @@ export default function ProductDetail({ product: initialProduct, onBack, onNavig
           </div>
           {/* Pagination dots */}
           <div className="flex gap-1.5 mt-8">
-            <div className="w-4 h-1.5 rounded-full" style={{ background: G }} />
+            <div className="w-4 h-1.5 rounded-full" style={{ background: "hsl(var(--primary))" }} />
             <div className="w-1.5 h-1.5 rounded-full bg-gray-300" />
             <div className="w-1.5 h-1.5 rounded-full bg-gray-300" />
           </div>
@@ -158,12 +157,12 @@ export default function ProductDetail({ product: initialProduct, onBack, onNavig
 
           {/* Price row */}
           <div className="flex items-center gap-3 mb-3">
-            <span className="text-[24px] font-bold" style={{ color: G }}>SAR {product.price.toFixed(2)}</span>
+            <span className="text-[24px] font-bold" style={{ color: "hsl(var(--primary))" }}>SAR {product.price.toFixed(2)}</span>
             {product.originalPrice && (
               <span className="text-[14px] text-gray-400 line-through">SAR {product.originalPrice.toFixed(2)}</span>
             )}
             {product.discount && (
-              <span className="text-[12px] font-bold px-2 py-0.5 rounded-full text-white" style={{ background: G }}>
+              <span className="text-[12px] font-bold px-2 py-0.5 rounded-full text-white" style={{ background: "hsl(var(--primary))" }}>
                 {product.discount}% Off
               </span>
             )}
@@ -171,9 +170,9 @@ export default function ProductDetail({ product: initialProduct, onBack, onNavig
 
           {/* Stock status */}
           <div className="flex items-center gap-1.5 mb-4">
-            <div className="w-2 h-2 rounded-full" style={{ background: G }} />
+            <div className="w-2 h-2 rounded-full" style={{ background: "hsl(var(--primary))" }} />
             <span className="text-[13px] text-gray-600">In Stock · Ships within{" "}
-              <span className="font-bold" style={{ color: G }}>40 mins</span>
+              <span className="font-bold" style={{ color: "hsl(var(--primary))" }}>40 mins</span>
             </span>
           </div>
 
@@ -199,8 +198,8 @@ export default function ProductDetail({ product: initialProduct, onBack, onNavig
                 key={tab}
                 className="flex-1 pb-2.5 text-[14px] font-semibold"
                 style={{
-                  color: activeTab === tab ? G : "#9CA3AF",
-                  borderBottom: activeTab === tab ? `2px solid ${G}` : "2px solid transparent",
+                  color: activeTab === tab ? "hsl(var(--primary))" : "#9CA3AF",
+                  borderBottom: activeTab === tab ? `2px solid hsl(var(--primary))` : "2px solid transparent",
                   marginBottom: -1,
                 }}
                 onClick={() => setActiveTab(tab)}
@@ -272,7 +271,7 @@ export default function ProductDetail({ product: initialProduct, onBack, onNavig
             </button>
             <span className="text-[16px] font-bold text-gray-900 min-w-[20px] text-center">{qty}</span>
             <button onClick={() => setQty(qty + 1)}
-              className="font-bold text-[18px] w-6 h-6 flex items-center justify-center" style={{ color: G }}>
+              className="font-bold text-[18px] w-6 h-6 flex items-center justify-center" style={{ color: "hsl(var(--primary))" }}>
               +
             </button>
           </div>
@@ -280,7 +279,7 @@ export default function ProductDetail({ product: initialProduct, onBack, onNavig
           <button
             onClick={handleAddToCart}
             className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl text-white text-[15px] font-bold"
-            style={{ background: G, boxShadow: `0 4px 16px ${G}50` }}
+            style={{ background: "hsl(var(--primary))", boxShadow: `0 4px 16px hsl(var(--primary) / 0.3)` }}
           >
             <CartIcon />
             Add to Cart

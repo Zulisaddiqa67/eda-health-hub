@@ -7,7 +7,7 @@ import {
   ProfileNavIcon,
 } from "./Icons";
 
-const G = "#00B887";
+
 
 interface Props {
   activeTab?: string;
@@ -98,7 +98,7 @@ export default function BottomNav({
                   <div
                     className="absolute -top-1.5 -right-1.5 flex items-center justify-center text-white font-bold"
                     style={{
-                      background: G,
+                      background: "hsl(var(--primary))",
                       borderRadius: 999,
                       minWidth: 16,
                       height: 16,
@@ -113,7 +113,7 @@ export default function BottomNav({
               </div>
               <span
                 className="text-[10px] font-semibold"
-                style={{ color: active ? G : "#9CA3AF" }}
+                style={{ color: active ? "hsl(var(--primary))" : "#9CA3AF" }}
               >
                 {item.label}
               </span>

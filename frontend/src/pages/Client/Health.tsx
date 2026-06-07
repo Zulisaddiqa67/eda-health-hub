@@ -14,10 +14,10 @@ import {
 import BottomNav from "../../components/BottomNav";
 import ActiveOrderBanner from "../../components/ActiveOrderBanner";
 
-const G = "#00B887";
+
 
 const SERVICES = [
-  { id: "chat", label: "Chat with Pharmacist", sub: "Get instant advice", Icon: MessageCircle, bg: G, fg: "#fff" },
+  { id: "chat", label: "Chat with Pharmacist", sub: "Get instant advice", Icon: MessageCircle, bg: "hsl(var(--primary))", fg: "#fff" },
   { id: "video", label: "Video Consultation", sub: "Face-to-face support", Icon: Video, bg: "#3B82F6", fg: "#fff" },
   { id: "book", label: "Book Appointment", sub: "Schedule a visit", Icon: CalendarCheck2, bg: "#8B5CF6", fg: "#fff" },
   { id: "upload", label: "Upload Prescription", sub: "Quick refills", Icon: FileUp, bg: "#F97316", fg: "#fff" },
@@ -59,7 +59,7 @@ export default function Health() {
         {/* Welcome banner */}
         <div
           className="rounded-2xl p-4 text-white mb-5"
-          style={{ background: `linear-gradient(135deg, ${G}, #009E73)` }}
+          style={{ background: `linear-gradient(135deg, hsl(var(--primary)), #009E73)` }}
         >
           <h2 className="text-[16px] font-bold mb-1">Welcome to Your Health Hub</h2>
           <p className="text-[12px] opacity-90 leading-snug">
@@ -102,9 +102,9 @@ export default function Health() {
             >
               <div
                 className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                style={{ background: `${G}1A` }}
+                style={{ background: `hsl(var(--primary) / 0.1)` }}
               >
-                <m.Icon size={18} color={G} />
+                <m.Icon size={18} color={"hsl(var(--primary))"} />
               </div>
               <div className="flex-1">
                 <p className="text-[13px] font-semibold text-gray-900">{m.label}</p>
@@ -112,7 +112,7 @@ export default function Health() {
               </div>
               <span
                 className="text-[11px] font-semibold px-2.5 py-1 rounded-full"
-                style={{ background: "#D1FAE5", color: "#059669" }}
+                style={{ background: "#E6F7F2", color: "hsl(var(--primary))" }}
               >
                 {m.tone}
               </span>

@@ -1,6 +1,7 @@
 import React from "react";
+import BlueBannerSvg from "./svg/dashboard/Banner/bluebanner.svg?react";
+import OrangeBannerSvg from "./svg/dashboard/Banner/orangebanner.svg?react";
 
-const G = "#00B887"; // primary green
 
 /* ═══════════════════════════════════════
    1. CATEGORY ICONS
@@ -310,8 +311,8 @@ export function PinIcon() {
   return (
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
       <path d="M11 2a6.5 6.5 0 0 1 6.5 6.5c0 5-6.5 11.5-6.5 11.5S4.5 13.5 4.5 8.5A6.5 6.5 0 0 1 11 2z"
-        fill={`${G}20`} stroke={G} strokeWidth="1.4" />
-      <path d="M11 7v4M9 9h4" stroke={G} strokeWidth="1.4" strokeLinecap="round" />
+        fill={`hsl(var(--primary) / 0.12)`} stroke={"hsl(var(--primary))"} strokeWidth="1.4" />
+      <path d="M11 7v4M9 9h4" stroke={"hsl(var(--primary))"} strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   );
 }
@@ -362,17 +363,17 @@ export function SearchIcon() {
 export function MicrophoneIcon() {
   return (
     <svg width="18" height="20" viewBox="0 0 18 20" fill="none">
-      <rect x="5" y="0.5" width="8" height="12" rx="4" fill={G} fillOpacity="0.2" stroke={G} strokeWidth="1.4" />
-      <path d="M2 9c0 4 3.1 7 7 7s7-3 7-7" stroke={G} strokeWidth="1.5" strokeLinecap="round" fill="none" />
-      <line x1="9" y1="16" x2="9" y2="19.5" stroke={G} strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="6" y1="19.5" x2="12" y2="19.5" stroke={G} strokeWidth="1.5" strokeLinecap="round" />
+      <rect x="5" y="0.5" width="8" height="12" rx="4" fill={"hsl(var(--primary))"} fillOpacity="0.2" stroke={"hsl(var(--primary))"} strokeWidth="1.4" />
+      <path d="M2 9c0 4 3.1 7 7 7s7-3 7-7" stroke={"hsl(var(--primary))"} strokeWidth="1.5" strokeLinecap="round" fill="none" />
+      <line x1="9" y1="16" x2="9" y2="19.5" stroke={"hsl(var(--primary))"} strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="6" y1="19.5" x2="12" y2="19.5" stroke={"hsl(var(--primary))"} strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }
 
 export function SolidPinIcon() {
   return (
-    <svg width="11" height="13" viewBox="0 0 11 13" fill={G}>
+    <svg width="11" height="13" viewBox="0 0 11 13" fill={"hsl(var(--primary))"}>
       <path d="M5.5 0A5 5 0 0 0 .5 5c0 3.7 5 8 5 8s5-4.3 5-8A5 5 0 0 0 5.5 0z" />
       <circle cx="5.5" cy="5" r="2" fill="white" />
     </svg>
@@ -430,7 +431,7 @@ export function FilterIcon() {
   );
 }
 
-export function CloseCrossIcon({ stroke = G }: { stroke?: string }) {
+export function CloseCrossIcon({ stroke = "hsl(var(--primary))" }: { stroke?: string }) {
   return (
     <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
       <path d="M2 2l6 6M8 2l-6 6" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" />
@@ -523,7 +524,7 @@ export function BasketIcon() {
   );
 }
 
-export function TinyStarIcon({ fill = G }: { fill?: string }) {
+export function TinyStarIcon({ fill = "hsl(var(--primary))" }: { fill?: string }) {
   return (
     <svg width="10" height="10" viewBox="0 0 10 10" fill={fill}>
       <path d="M5 0.5l.9 2.6h2.7L6.4 4.7l.9 2.6L5 5.9 2.7 7.3l.9-2.6L1.4 3.1H4.1z" />
@@ -575,7 +576,7 @@ export function LargeBackArrowIcon() {
   );
 }
 
-export function AddressPinIcon({ fill = G }: { fill?: string }) {
+export function AddressPinIcon({ fill = "hsl(var(--primary))" }: { fill?: string }) {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
       <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill={fill}/>
@@ -666,7 +667,7 @@ export function HomeNavIcon({ active }: { active: boolean }) {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
       <path d="M3 11L12 3l9 8v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11z"
-        fill={active ? G : "none"} stroke={active ? G : "#9CA3AF"} strokeWidth="1.8" strokeLinejoin="round" />
+        fill={active ? "hsl(var(--primary))" : "none"} stroke={active ? "hsl(var(--primary))" : "#9CA3AF"} strokeWidth="1.8" strokeLinejoin="round" />
       <path d="M9 22v-7h6v7" stroke={active ? "white" : "#9CA3AF"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -676,7 +677,7 @@ export function HealthNavIcon({ active }: { active: boolean }) {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
       <polyline points="2,12 6,12 8,6 10,18 13,9 15,14 17,12 22,12"
-        stroke={active ? G : "#9CA3AF"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        stroke={active ? "hsl(var(--primary))" : "#9CA3AF"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -684,9 +685,9 @@ export function HealthNavIcon({ active }: { active: boolean }) {
 export function OrdersNavIcon({ active }: { active: boolean }) {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-      <path d="M6 2L3 7h18l-3-5" stroke={active ? G : "#9CA3AF"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6 2L3 7h18l-3-5" stroke={active ? "hsl(var(--primary))" : "#9CA3AF"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
       <rect x="2" y="7" width="20" height="13" rx="2"
-        fill={active ? G : "none"} stroke={active ? G : "#9CA3AF"} strokeWidth="1.8" />
+        fill={active ? "hsl(var(--primary))" : "none"} stroke={active ? "hsl(var(--primary))" : "#9CA3AF"} strokeWidth="1.8" />
       <path d="M9 11v5M12 11v5M15 11v5"
         stroke={active ? "white" : "#9CA3AF"} strokeWidth="1.5" strokeLinecap="round" />
     </svg>
@@ -697,9 +698,9 @@ export function CartNavIcon({ active }: { active: boolean }) {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
       <path d="M2 2h2l2.6 11.6a2 2 0 0 0 2 1.4h8.4a2 2 0 0 0 1.96-1.6L21 7H6"
-        stroke={active ? G : "#9CA3AF"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="9.5" cy="19.5" r="1.5" fill={active ? G : "#9CA3AF"} />
-      <circle cx="17.5" cy="19.5" r="1.5" fill={active ? G : "#9CA3AF"} />
+        stroke={active ? "hsl(var(--primary))" : "#9CA3AF"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="9.5" cy="19.5" r="1.5" fill={active ? "hsl(var(--primary))" : "#9CA3AF"} />
+      <circle cx="17.5" cy="19.5" r="1.5" fill={active ? "hsl(var(--primary))" : "#9CA3AF"} />
     </svg>
   );
 }
@@ -708,9 +709,21 @@ export function ProfileNavIcon({ active }: { active: boolean }) {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
       <circle cx="12" cy="8" r="4"
-        fill={active ? G : "none"} stroke={active ? G : "#9CA3AF"} strokeWidth="1.8" />
+        fill={active ? "hsl(var(--primary))" : "none"} stroke={active ? "hsl(var(--primary))" : "#9CA3AF"} strokeWidth="1.8" />
       <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"
-        stroke={active ? G : "#9CA3AF"} strokeWidth="1.8" strokeLinecap="round" />
+        stroke={active ? "hsl(var(--primary))" : "#9CA3AF"} strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
+}
+
+/* ═══════════════════════════════════════
+   7. BANNER SVGs
+   ═══════════════════════════════════════ */
+
+export function BlueBannerIcon({ width, height, className }: { width?: number | string; height?: number | string; className?: string }) {
+  return <BlueBannerSvg width={width} height={height} className={className} />;
+}
+
+export function OrangeBannerIcon({ width, height, className }: { width?: number | string; height?: number | string; className?: string }) {
+  return <OrangeBannerSvg width={width} height={height} className={className} />;
 }

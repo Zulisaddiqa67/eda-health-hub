@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import AppLayout from "@/components/AppLayout";
 import { cn } from "@/lib/utils";
 
-const G = "hsl(160, 84%, 39%)";
+
 
 type StatusKey =
   | "Pending Approval"
@@ -19,8 +19,8 @@ type StatusKey =
 const statusStyles: Record<StatusKey, { bg: string; color: string }> = {
   "Pending Approval": { bg: "#EEF2FF", color: "#4F46E5" },
   Processing: { bg: "#FEF3C7", color: "#B45309" },
-  "Out for delivery": { bg: "#D1FAE5", color: "#047857" },
-  Delivered: { bg: "#D1FAE5", color: "#047857" },
+  "Out for delivery": { bg: "#E6F7F2", color: "#00B887" },
+  Delivered: { bg: "#E6F7F2", color: "#00B887" },
   Cancelled: { bg: "#FEE2E2", color: "#B91C1C" },
   Rejected: { bg: "#FEE2E2", color: "#B91C1C" },
   "Payment Timeout": { bg: "#FEF3C7", color: "#B45309" },
@@ -89,7 +89,7 @@ const Orders = () => {
                   "py-3 rounded-xl text-[14px] font-semibold transition-all",
                   isActive ? "text-white shadow-sm" : "bg-white text-gray-700 border border-gray-200"
                 )}
-                style={isActive ? { background: G } : {}}
+                style={isActive ? { background: "hsl(var(--primary))" } : {}}
               >
                 {label}
               </button>
@@ -132,7 +132,7 @@ const Orders = () => {
 
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
                   <span className="text-[13px] font-semibold text-gray-700">Total Amount</span>
-                  <span className="text-[15px] font-bold" style={{ color: G }}>
+                  <span className="text-[15px] font-bold" style={{ color: "hsl(var(--primary))" }}>
                     SAR {o.total.toFixed(2)}
                   </span>
                 </div>
@@ -164,7 +164,7 @@ const Orders = () => {
 
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
                   <span className="text-[13px] font-semibold text-gray-700">Total Amount</span>
-                  <span className="text-[15px] font-bold" style={{ color: G }}>
+                  <span className="text-[15px] font-bold" style={{ color: "hsl(var(--primary))" }}>
                     SAR {o.total.toFixed(2)}
                   </span>
                 </div>

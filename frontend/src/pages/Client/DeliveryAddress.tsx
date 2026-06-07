@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X, Home as HomeIcon, Briefcase, MapPin, Plus, MoreHorizontal } from "lucide-react";
 
-const G = "#00B887";
+
 
 interface SavedAddress {
   id: string;
@@ -71,15 +71,15 @@ export default function DeliveryAddress() {
                 onClick={() => setSelected(a.id)}
                 className="w-full text-left rounded-2xl p-3 flex items-start gap-3 transition-all"
                 style={{
-                  border: active ? `1.5px solid ${G}` : "1px solid #E5E7EB",
-                  background: active ? `${G}08` : "white",
+                  border: active ? `1.5px solid hsl(var(--primary))` : "1px solid #E5E7EB",
+                  background: active ? `hsl(var(--primary) / 0.03)` : "white",
                 }}
               >
                 <div
                   className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                  style={{ background: `${G}15` }}
+                  style={{ background: `hsl(var(--primary) / 0.08)` }}
                 >
-                  <Icon size={18} style={{ color: G }} />
+                  <Icon size={18} style={{ color: "hsl(var(--primary))" }} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
@@ -87,7 +87,7 @@ export default function DeliveryAddress() {
                     {a.isDefault && (
                       <span
                         className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                        style={{ background: `${G}20`, color: G }}
+                        style={{ background: `hsl(var(--primary) / 0.12)`, color: "hsl(var(--primary))" }}
                       >
                         Default
                       </span>
@@ -111,7 +111,7 @@ export default function DeliveryAddress() {
         <button
           onClick={() => navigate("/delivery-address/map")}
           className="w-full rounded-full py-3.5 text-white font-bold text-[14px] flex items-center justify-center gap-2"
-          style={{ background: G, boxShadow: "0 6px 16px rgba(0,184,135,0.3)" }}
+          style={{ background: "hsl(var(--primary))", boxShadow: "0 6px 16px rgba(0,184,135,0.3)" }}
         >
           <Plus size={18} />
           Add New Address

@@ -11,7 +11,6 @@ import {
   CheckboxCheckIcon
 } from "../../components/Icons";
 
-const G = "#00B887";
 
 interface Props {
   onBack?: () => void;
@@ -93,17 +92,17 @@ export default function PaymentMethod({ onBack }: Props) {
               <p style={{ fontSize: 12, color: "#9CA3AF", margin: 0 }}>123 Main Street, Downtown, 10001</p>
             </div>
           </div>
-          <button style={{ fontSize: 13, fontWeight: 600, color: G }}>Change</button>
+          <button style={{ fontSize: 13, fontWeight: 600, color: "hsl(var(--primary))" }}>Change</button>
         </div>
 
         {/* PAYMENT METHODS HEADER */}
         <div className="flex items-center justify-between px-4 mt-5 mb-3">
           <span style={{ fontSize: 15, fontWeight: 600, color: "#1C1C1E" }}>Payment methods</span>
           <button className="flex items-center gap-1.5">
-            <div className="flex items-center justify-center w-5 h-5 rounded-full" style={{ background: G }}>
+            <div className="flex items-center justify-center w-5 h-5 rounded-full" style={{ background: "hsl(var(--primary))" }}>
               <SmallPlusIcon />
             </div>
-            <span style={{ fontSize: 13, fontWeight: 500, color: G }}>Add payment method</span>
+            <span style={{ fontSize: 13, fontWeight: 500, color: "hsl(var(--primary))" }}>Add payment method</span>
           </button>
         </div>
 
@@ -117,7 +116,7 @@ export default function PaymentMethod({ onBack }: Props) {
                 onClick={() => setSelected(method.id)}
                 className="w-full text-left rounded-2xl bg-white px-4 py-3 flex items-center justify-between"
                 style={{
-                  border: isSelected ? `2px solid ${G}` : "1.5px solid #E5E7EB",
+                  border: isSelected ? `2px solid hsl(var(--primary))` : "1.5px solid #E5E7EB",
                   boxShadow: isSelected ? "0 2px 12px rgba(0,184,135,0.10)" : "0 1px 4px rgba(0,0,0,0.04)",
                 }}
               >
@@ -129,7 +128,7 @@ export default function PaymentMethod({ onBack }: Props) {
                     <div className="flex items-center gap-2">
                       <span style={{ fontSize: 11, color: "#9CA3AF" }}>Set as default</span>
                       <span style={{ fontSize: 11, color: "#9CA3AF" }}>|</span>
-                      <span style={{ fontSize: 11, fontWeight: 600, color: G }}>Edit</span>
+                      <span style={{ fontSize: 11, fontWeight: 600, color: "hsl(var(--primary))" }}>Edit</span>
                     </div>
                   </div>
                 </div>
@@ -141,7 +140,7 @@ export default function PaymentMethod({ onBack }: Props) {
                     height: 22,
                     borderRadius: 6,
                     border: isSelected ? `none` : "1.5px solid #D1D5DB",
-                    background: isSelected ? G : "white",
+                    background: isSelected ? "hsl(var(--primary))" : "white",
                     flexShrink: 0,
                   }}
                 >
@@ -157,8 +156,8 @@ export default function PaymentMethod({ onBack }: Props) {
           <div className="flex items-center justify-between mb-4">
             <span style={{ fontSize: 15, fontWeight: 600, color: "#1C1C1E" }}>Order summary</span>
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ background: "#E8F8F3" }}>
-              <div className="w-1.5 h-1.5 rounded-full" style={{ background: G }} />
-              <span style={{ fontSize: 12, fontWeight: 600, color: G }}>3 Items</span>
+              <div className="w-1.5 h-1.5 rounded-full" style={{ background: "hsl(var(--primary))" }} />
+              <span style={{ fontSize: 12, fontWeight: 600, color: "hsl(var(--primary))" }}>3 Items</span>
             </div>
           </div>
 
@@ -168,7 +167,7 @@ export default function PaymentMethod({ onBack }: Props) {
               <span style={{ fontSize: 13, color: "#6B7280" }}>Discount</span>
               <span
                 className="px-2 py-0.5 rounded"
-                style={{ fontSize: 11, fontWeight: 700, color: G, background: "#E8F8F3", letterSpacing: 0.5 }}
+                style={{ fontSize: 11, fontWeight: 700, color: "hsl(var(--primary))", background: "#E8F8F3", letterSpacing: 0.5 }}
               >
                 FRIENDS
               </span>
@@ -194,7 +193,7 @@ export default function PaymentMethod({ onBack }: Props) {
           {/* Total */}
           <div className="flex items-center justify-between">
             <span style={{ fontSize: 14, fontWeight: 600, color: "#1C1C1E" }}>Total Incl. VAT</span>
-            <span style={{ fontSize: 15, fontWeight: 700, color: G }}>SAR 184.97</span>
+            <span style={{ fontSize: 15, fontWeight: 700, color: "hsl(var(--primary))" }}>SAR 184.97</span>
           </div>
         </div>
 
@@ -208,12 +207,12 @@ export default function PaymentMethod({ onBack }: Props) {
         <div className="flex items-center justify-between">
           <div>
             <p style={{ fontSize: 11, color: "#9CA3AF", margin: 0 }}>Total Amount</p>
-            <p style={{ fontSize: 17, fontWeight: 700, color: G, margin: 0 }}>SAR 184.97</p>
+            <p style={{ fontSize: 17, fontWeight: 700, color: "hsl(var(--primary))", margin: 0 }}>SAR 184.97</p>
           </div>
           <button
             onClick={handlePlaceOrder}
             className="flex items-center justify-center rounded-2xl"
-            style={{ background: G, color: "white", fontSize: 15, fontWeight: 600, paddingLeft: 36, paddingRight: 36, height: 50 }}
+            style={{ background: "hsl(var(--primary))", color: "white", fontSize: 15, fontWeight: 600, paddingLeft: 36, paddingRight: 36, height: 50 }}
           >
             Place Order
           </button>

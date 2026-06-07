@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, Search, X, MapPin } from "lucide-react";
-import GoogleMapPicker, { LatLng } from "../../components/GoogleMapPicker";
+import GoogleMapPicker, { LatLng, loadGoogleMaps } from "../../components/GoogleMapPicker";
 
-const G = "#00B887";
+
 
 declare global {
   interface Window {
@@ -35,6 +35,8 @@ export default function AddressMapSelect() {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(async () => {
       try {
+        // Ensure the Maps script is loaded before using importLibrary
+        await loadGoogleMaps();
         if (!window.google?.maps?.importLibrary) return;
         const { AutocompleteSuggestion, AutocompleteSessionToken } =
           await window.google.maps.importLibrary("places");
@@ -69,21 +71,21 @@ export default function AddressMapSelect() {
   const selectSuggestion = async (s: Suggestion) => {
     setQuery(s.primary);
     setShowSuggestions(false);
+    sessionTokenRef.current = null;
     try {
+      await loadGoogleMaps();
       const { Place } = await window.google.maps.importLibrary("places");
       const place = new Place({ id: s.placeId });
       await place.fetchFields({ fields: ["location", "formattedAddress"] });
-      const loc = place.location;
-      if (loc) {
-        const next = { lat: loc.lat(), lng: loc.lng() };
-        setPos(next);
-        setAddress(place.formattedAddress || `${s.primary}, ${s.secondary}`);
+      if (place.location) {
+        setPos({ lat: place.location.lat(), lng: place.location.lng() });
+        setAddress(place.formattedAddress || s.primary);
       }
-      sessionTokenRef.current = null;
     } catch (e) {
       console.error("Place details error", e);
     }
   };
+  
 
   const confirm = () => {
     sessionStorage.setItem("pendingAddress", JSON.stringify({ ...pos, address }));
@@ -103,13 +105,14 @@ export default function AddressMapSelect() {
         <div className="flex-1 relative">
           <div
             className="flex items-center gap-2 px-3 py-2 rounded-full bg-white"
-            style={{ border: `1.5px solid ${query ? G : "#E5E7EB"}` }}
+            style={{ border: `1.5px solid ${query ? "hsl(var(--primary))" : "#E5E7EB"}` }}
           >
             <Search size={16} className="text-gray-400" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onFocus={() => suggestions.length && setShowSuggestions(true)}
+              onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
               placeholder="Search for your location"
               className="flex-1 bg-transparent outline-none text-[13px]"
             />
@@ -172,7 +175,7 @@ export default function AddressMapSelect() {
         <button
           onClick={confirm}
           className="w-full rounded-full py-3.5 text-white font-bold text-[14px]"
-          style={{ background: G, boxShadow: "0 6px 16px rgba(0,184,135,0.3)" }}
+          style={{ background: "hsl(var(--primary))", boxShadow: "0 6px 16px rgba(0,184,135,0.3)" }}
         >
           Confirm Address
         </button>

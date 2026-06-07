@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Clock, MapPin, Calendar, Pill, CreditCard, Phone, MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
 
-const G = "hsl(160, 84%, 39%)";
+
 
 const steps = [
   { label: "Order Confirmed", time: "10:30 AM", status: "done" as const },
@@ -41,7 +41,7 @@ const TrackOrder = () => {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative h-44 rounded-2xl overflow-hidden bg-gradient-to-br from-emerald-50 to-emerald-100 border border-gray-100"
+          className="relative h-44 rounded-2xl overflow-hidden border border-gray-100" style={{ background: "linear-gradient(135deg, #E6F7F2, #CCF0E6)" }}
         >
           <img
             src="https://maps.googleapis.com/maps/api/staticmap?center=13.0827,80.2707&zoom=14&size=600x300&style=feature:all|saturation:-20"
@@ -50,11 +50,11 @@ const TrackOrder = () => {
             onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
           />
           <div className="absolute top-3 left-3 bg-white rounded-full px-3 py-1.5 shadow-md flex items-center gap-1.5">
-            <div className="w-2 h-2 rounded-full" style={{ background: G }} />
+            <div className="w-2 h-2 rounded-full" style={{ background: "hsl(var(--primary))" }} />
             <span className="text-[11px] font-bold text-gray-800">20 mins to drop</span>
           </div>
           <div className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white shadow-md flex items-center justify-center">
-            <MapPin size={16} style={{ color: G }} />
+            <MapPin size={16} style={{ color: "hsl(var(--primary))" }} />
           </div>
         </motion.div>
 
@@ -64,7 +64,7 @@ const TrackOrder = () => {
             <h2 className="text-[15px] font-bold text-gray-900">Delivery Status</h2>
             <span
               className="text-[11px] font-semibold px-2.5 py-1 rounded-full"
-              style={{ background: "#D1FAE5", color: "#047857" }}
+              style={{ background: "#E6F7F2", color: "hsl(var(--primary))" }}
             >
               Out for delivery
             </span>
@@ -76,8 +76,8 @@ const TrackOrder = () => {
                   <div
                     className="w-6 h-6 rounded-full flex items-center justify-center z-10"
                     style={{
-                      background: s.status === "pending" ? "#E5E7EB" : G,
-                      boxShadow: s.status === "active" ? `0 0 0 4px ${G}30` : "none",
+                      background: s.status === "pending" ? "#E5E7EB" : "hsl(var(--primary))",
+                      boxShadow: s.status === "active" ? `0 0 0 4px hsl(var(--primary) / 0.18)` : "none",
                     }}
                   >
                     {s.status === "done" ? (
@@ -91,20 +91,20 @@ const TrackOrder = () => {
                   {i < steps.length - 1 && (
                     <div
                       className="w-0.5 flex-1 mt-1"
-                      style={{ background: s.status === "done" ? G : "#E5E7EB" }}
+                      style={{ background: s.status === "done" ? "hsl(var(--primary))" : "#E5E7EB" }}
                     />
                   )}
                 </div>
                 <div className="flex-1 -mt-0.5">
                   <p
                     className="text-[14px] font-bold"
-                    style={{ color: s.status === "active" ? G : s.status === "pending" ? "#9CA3AF" : "#111827" }}
+                    style={{ color: s.status === "active" ? "hsl(var(--primary))" : s.status === "pending" ? "#9CA3AF" : "#111827" }}
                   >
                     {s.label}
                   </p>
                   <p className="text-[12px] text-gray-500 mt-0.5">{s.time}</p>
                   {s.sub && (
-                    <p className="text-[12px] font-semibold mt-0.5" style={{ color: G }}>
+                    <p className="text-[12px] font-semibold mt-0.5" style={{ color: "hsl(var(--primary))" }}>
                       {s.sub}
                     </p>
                   )}
@@ -129,7 +129,7 @@ const TrackOrder = () => {
           <a
             href="tel:+1000000000"
             className="w-9 h-9 rounded-full flex items-center justify-center shadow-md"
-            style={{ background: G }}
+            style={{ background: "hsl(var(--primary))" }}
           >
             <Phone size={15} className="text-white" />
           </a>
@@ -158,15 +158,15 @@ const TrackOrder = () => {
             <Row icon={MapPin} label="Delivery Address" value="123 Main St, Apt 4B" />
             <Row icon={Pill} label="Pharmacy" value="MedPlus Pharmacy" />
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0">
-                <CreditCard size={15} style={{ color: G }} />
+              <div className="w-8 h-8 rounded-lg bg-[#E6F7F2] flex items-center justify-center shrink-0">
+                <CreditCard size={15} style={{ color: "hsl(var(--primary))" }} />
               </div>
               <div className="flex-1 flex items-center justify-between">
                 <div>
                   <p className="text-[11px] text-gray-400 font-medium">Payment Method</p>
                   <p className="text-[13px] font-semibold text-gray-800">Visa ***342</p>
                 </div>
-                <span className="text-[11px] font-bold px-2.5 py-1 rounded-md bg-emerald-50" style={{ color: G }}>
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#E6F7F2]" style={{ color: "hsl(var(--primary))" }}>
                   Paid
                 </span>
               </div>
@@ -193,7 +193,7 @@ const TrackOrder = () => {
             <Line label="Delivery Fee" value={`SAR ${deliveryFee.toFixed(2)}`} />
             <div className="flex justify-between pt-2 border-t border-gray-100">
               <span className="text-[14px] font-bold text-gray-900">Total Amount</span>
-              <span className="text-[15px] font-bold" style={{ color: G }}>
+              <span className="text-[15px] font-bold" style={{ color: "hsl(var(--primary))" }}>
                 SAR {total.toFixed(2)}
               </span>
             </div>
@@ -207,8 +207,8 @@ const TrackOrder = () => {
 
 const Row = ({ icon: Icon, label, value }: any) => (
   <div className="flex items-start gap-3">
-    <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0">
-      <Icon size={15} style={{ color: G }} />
+    <div className="w-8 h-8 rounded-lg bg-[#E6F7F2] flex items-center justify-center shrink-0">
+      <Icon size={15} style={{ color: "hsl(var(--primary))" }} />
     </div>
     <div>
       <p className="text-[11px] text-gray-400 font-medium">{label}</p>
