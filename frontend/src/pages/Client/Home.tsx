@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import BottomNav from "../../components/BottomNav";
-import ActiveOrderBanner from "../../components/ActiveOrderBanner";
+import apiFetch from "../../api/apiClient";
 
 
 import {
@@ -9,6 +9,7 @@ import {
   GlucoseIcon,
   HeartCheckIcon,
   VitaminIcon,
+  MedicinePillIcon,
   UploadIllus,
   PharmacistIllus,
   EmergencyIllus,
@@ -26,13 +27,21 @@ import {
   ScooterIllus,
 } from "../../components/Icons";
 
-const CATS = [
-  { id: 1, label: "Fever & Pain", bg: "#FAD9DC", Icon: ThermometerIcon },
-  { id: 2, label: "Diabetes",     bg: "#D6E4FB", Icon: GlucoseIcon },
-  { id: 3, label: "Heart Care",   bg: "#FBD9E0", Icon: HeartCheckIcon },
-  { id: 4, label: "Vitamins",     bg: "#FBF1D6", Icon: VitaminIcon },
+const DEFAULT_CATS = [
+  { id: 1, label: "Fever & Pain", bg: "#FDE8E8", Icon: ThermometerIcon },
+  { id: 2, label: "Diabetes",     bg: "#DBEAFE", Icon: GlucoseIcon },
+  { id: 3, label: "Heart Care",   bg: "#FFE4E9", Icon: HeartCheckIcon },
+  { id: 4, label: "Vitamins",     bg: "#FEF9EC", Icon: VitaminIcon },
 ];
 
+const EXPANDED_MEDICINE_ICON_POOL = [
+  MedicinePillIcon,
+  ThermometerIcon,
+  VitaminIcon,
+  HeartCheckIcon,
+];
+
+const EXPANDED_MEDICINE_BG_POOL = ["#DCFCE7", "#FDE8E8", "#FEF9EC", "#FFE4E9"];
 
 const ACTIONS = [
   { label: "Upload\nPrescription", color: "#F59E0B", Illus: UploadIllus, bg: "#FFF8E8", path: "" },
@@ -40,11 +49,123 @@ const ACTIONS = [
   { label: "Emergency\nContact",   color: "#EF4444", Illus: EmergencyIllus, bg: "#FFF0F0", path: "/emergency-contact" },
 ];
 
-const PHARMACIES = [
-  { id: 1, name: "HealthPlus Pharmacy", dist: "1.2 km", rating: "4.8", time: "30 min", open: true },
-  { id: 2, name: "CareFirst Medical",   dist: "2.5 km", rating: "4.6", time: "45 min", open: true },
-  { id: 3, name: "MediQuick Store",     dist: "3.1 km", rating: "4.9", time: "50 min", open: false },
-];
+const LOCATION_CACHE_KEY = "client_location_label";
+const CLIENT_COORDINATES_CACHE_KEY = "client_coordinates";
+
+interface ReverseGeocodeResponse {
+  address?: {
+    city?: string;
+    town?: string;
+    village?: string;
+    suburb?: string;
+    neighbourhood?: string;
+    road?: string;
+    state?: string;
+  };
+}
+
+interface ApiCategory {
+  categoryId?: string;
+  id?: string;
+  categoryName?: string;
+  name?: string;
+  parentId?: string | null;
+  categoryType?: string;
+  approvalStatus?: string;
+  isActive?: boolean;
+  logoUrl?: string | null;
+  iconUrl?: string | null;
+  imageUrl?: string | null;
+  thumbnailUrl?: string | null;
+  categoryLogoUrl?: string | null;
+  image?: string | null;
+}
+
+interface UiCategory {
+  id: string;
+  label: string;
+  bg: string;
+  Icon: () => JSX.Element;
+  imageUrl: string | null;
+}
+
+interface NearbyPharmacy {
+  id: string;
+  name: string;
+  distance: string;
+  time: string;
+  open: boolean;
+  address: string;
+}
+
+const buildExpandedCategories = (allCategories: UiCategory[]) => {
+  return allCategories.map((cat) => {
+    if (cat.Icon !== MedicinePillIcon) {
+      return cat;
+    }
+
+    const seed = cat.label
+      .split("")
+      .reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const index = seed % EXPANDED_MEDICINE_ICON_POOL.length;
+
+    return {
+      ...cat,
+      Icon: EXPANDED_MEDICINE_ICON_POOL[index],
+      bg: EXPANDED_MEDICINE_BG_POOL[index],
+    };
+  });
+};
+
+const resolveCategoryVisual = (label: string, categoryType?: string) => {
+  const normalized = label.toLowerCase();
+  const normalizedType = (categoryType || "").toLowerCase();
+
+  if (
+    normalized.includes("prescription") ||
+    normalized.includes("otc") ||
+    normalized.includes("medical") ||
+    normalized.includes("device") ||
+    normalized.includes("surgical") ||
+    normalized.includes("disposable") ||
+    normalizedType.includes("medicine") ||
+    normalized.includes("medicine") ||
+    normalized.includes("medic") ||
+    normalized.includes("drug") ||
+    normalized.includes("tablet") ||
+    normalized.includes("capsule")
+  ) {
+    return { bg: "#DCFCE7", Icon: MedicinePillIcon };
+  }
+
+  if (normalized.includes("fever") || normalized.includes("pain") || normalized.includes("analges")) {
+    return { bg: "#FDE8E8", Icon: ThermometerIcon };
+  }
+  if (normalized.includes("diabet") || normalized.includes("sugar") || normalized.includes("glucose")) {
+    return { bg: "#DBEAFE", Icon: GlucoseIcon };
+  }
+  if (normalized.includes("heart") || normalized.includes("card") || normalized.includes("bp") || normalized.includes("pressure")) {
+    return { bg: "#FFE4E9", Icon: HeartCheckIcon };
+  }
+  if (normalized.includes("vitamin") || normalized.includes("supplement") || normalized.includes("nutrition")) {
+    return { bg: "#FEF9EC", Icon: VitaminIcon };
+  }
+  if (normalized.includes("cold") || normalized.includes("flu") || normalized.includes("respir")) {
+    return { bg: "#E0F2FE", Icon: ThermometerIcon };
+  }
+  if (normalized.includes("kid") || normalized.includes("baby") || normalized.includes("child")) {
+    return { bg: "#F3E8FF", Icon: VitaminIcon };
+  }
+  if (normalized.includes("skin") || normalized.includes("derma") || normalized.includes("beauty")) {
+    return { bg: "#FCE7F3", Icon: HeartCheckIcon };
+  }
+
+  const stableIndex = label
+    .split("")
+    .reduce((acc, char) => acc + char.charCodeAt(0), 0) % DEFAULT_CATS.length;
+  const fallback = DEFAULT_CATS[stableIndex];
+  return { bg: fallback.bg, Icon: fallback.Icon };
+};
 
 /* ═══════════════════════════════════════
    MAIN COMPONENT
@@ -52,10 +173,194 @@ const PHARMACIES = [
 export default function Home() {
   const navigate = useNavigate();
   const [tab, setTab] = useState("home");
+  const [deliveryLocation, setDeliveryLocation] = useState("Locating your address...");
+  const [showAllCategories, setShowAllCategories] = useState(false);
+  const [showAllNearbyPharmacies, setShowAllNearbyPharmacies] = useState(false);
+  const [categories, setCategories] = useState<UiCategory[]>(
+    DEFAULT_CATS.map((cat) => ({ ...cat, id: String(cat.id), imageUrl: null }))
+  );
+  const [clientCoordinates, setClientCoordinates] = useState<{ latitude: number; longitude: number } | null>(() => {
+    const cached = localStorage.getItem(CLIENT_COORDINATES_CACHE_KEY);
+    if (!cached) return null;
+    try {
+      return JSON.parse(cached);
+    } catch {
+      return null;
+    }
+  });
+  const [nearbyPharmacies, setNearbyPharmacies] = useState<NearbyPharmacy[]>([]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const setLocation = (value: string) => {
+      if (!isMounted) return;
+      setDeliveryLocation(value);
+    };
+
+    const cachedLocation = localStorage.getItem(LOCATION_CACHE_KEY);
+    if (cachedLocation) {
+      setLocation(cachedLocation);
+    }
+
+    if (!navigator.geolocation) {
+      if (!cachedLocation) {
+        setLocation("Location unavailable");
+      }
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        try {
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${coords.latitude}&lon=${coords.longitude}`
+          );
+
+          if (!response.ok) {
+            throw new Error("Reverse geocoding failed");
+          }
+
+          const data: ReverseGeocodeResponse = await response.json();
+          const city = data.address?.city || data.address?.town || data.address?.village || data.address?.state || "Current location";
+          const area = data.address?.road || data.address?.suburb || data.address?.neighbourhood;
+          const label = area ? `${city}, ${area}` : city;
+
+          const nextCoordinates = { latitude: coords.latitude, longitude: coords.longitude };
+          setClientCoordinates(nextCoordinates);
+          localStorage.setItem(CLIENT_COORDINATES_CACHE_KEY, JSON.stringify(nextCoordinates));
+          setLocation(label);
+          localStorage.setItem(LOCATION_CACHE_KEY, label);
+        } catch {
+          const fallback = `${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)}`;
+          const nextCoordinates = { latitude: coords.latitude, longitude: coords.longitude };
+          setClientCoordinates(nextCoordinates);
+          localStorage.setItem(CLIENT_COORDINATES_CACHE_KEY, JSON.stringify(nextCoordinates));
+          setLocation(fallback);
+          localStorage.setItem(LOCATION_CACHE_KEY, fallback);
+        }
+      },
+      () => {
+        if (!cachedLocation) {
+          setLocation("Enable location to personalize delivery");
+        }
+      },
+      { timeout: 10000, enableHighAccuracy: true }
+    );
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadCategories = async () => {
+      try {
+        const res = await apiFetch("/api/v1/categories/all");
+        if (!res.ok) return;
+
+        const payload: ApiCategory[] = await res.json();
+        if (!Array.isArray(payload)) return;
+
+        const parsed = payload
+          .filter((cat) => {
+            const isRoot = cat.parentId === null || cat.parentId === undefined;
+            const isApproved = !cat.approvalStatus || cat.approvalStatus === "APPROVED";
+            const isActiveCat = cat.isActive !== false;
+            const type = (cat.categoryType || "").toUpperCase();
+            const isDisplayType = !type || type === "PRODUCT" || type === "MEDICINE";
+            const label = (cat.categoryName || cat.name || "").trim();
+            return isRoot && isApproved && isActiveCat && isDisplayType && !!label;
+          })
+          .map((cat) => {
+            const label = (cat.categoryName || cat.name || "").trim();
+            const visual = resolveCategoryVisual(label, cat.categoryType);
+            const imageUrl = cat.logoUrl || cat.iconUrl || cat.imageUrl || cat.thumbnailUrl || cat.categoryLogoUrl || cat.image || null;
+
+            return {
+              id: String(cat.categoryId || cat.id || label),
+              label,
+              bg: visual.bg,
+              Icon: visual.Icon,
+              imageUrl,
+            };
+          });
+
+        if (active && parsed.length > 0) {
+          setCategories(parsed);
+        }
+      } catch {
+        // Keep local fallback categories when API fails.
+      }
+    };
+
+    loadCategories();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadNearbyBranches = async () => {
+      if (!clientCoordinates) {
+        return;
+      }
+
+      try {
+        const limit = showAllNearbyPharmacies ? 10 : 3;
+        const query = new URLSearchParams({
+          latitude: String(clientCoordinates.latitude),
+          longitude: String(clientCoordinates.longitude),
+          limit: String(limit),
+          radiusMeters: "25000",
+        });
+        const res = await apiFetch(`/api/v1/branches/nearby?${query.toString()}`);
+        if (!res.ok) {
+          return;
+        }
+
+        const payload = await res.json();
+        if (!Array.isArray(payload)) {
+          return;
+        }
+
+        const mapped = payload.map((branch) => ({
+          id: String(branch.branchId),
+          name: branch.branchName || branch.email || "Unknown Branch",
+          distance: branch.distanceKm != null ? `${Number(branch.distanceKm).toFixed(1)} km` : "Nearby",
+          time: branch.etaMinutes != null ? `${branch.etaMinutes} min` : "15 min",
+          open: (branch.status || "").toLowerCase() === "active",
+          address: [branch.address, branch.city].filter(Boolean).join(", "),
+        }));
+
+        if (active) {
+          setNearbyPharmacies(mapped);
+        }
+      } catch {
+        if (active) {
+          setNearbyPharmacies([]);
+        }
+      }
+    };
+
+    loadNearbyBranches();
+
+    return () => {
+      active = false;
+    };
+  }, [clientCoordinates, showAllNearbyPharmacies]);
 
   const handleNavigate = (category: string) => {
     navigate(`/products/${encodeURIComponent(category)}`);
   };
+
+  const normalizedCategories = useMemo(() => buildExpandedCategories(categories), [categories]);
+  const visibleCategories = showAllCategories ? normalizedCategories : normalizedCategories.slice(0, 4);
 
   return (
     <div
@@ -88,7 +393,7 @@ export default function Home() {
         </div>
       </div>
 
-      {/* HEADER — rounded bottom corners, floats above white card */}
+    {/* HEADER — rounded bottom corners, floats above white card */}
       <div className="px-5 pt-2 pb-10" style={{ background: "hsl(var(--primary))", borderBottomLeftRadius: 32, borderBottomRightRadius: 32, position: "relative", zIndex: 10 }}>
         {/* Location row */}
         <div className="flex justify-between items-center mb-3">
@@ -97,8 +402,7 @@ export default function Home() {
             className="flex items-center gap-1.5 text-white text-[12.5px]"
           >
             <HeaderLocationPinIcon />
-            <span className="opacity-80">Deliver: Home -</span>
-            <span className="font-semibold"> Riyadh, Olaya 1001</span>
+            <span className="opacity-80">Deliver: Home - <span className="font-semibold text-white">{deliveryLocation}</span></span>
             <ChevronDownIcon />
           </button>
           <div className="flex gap-2">
@@ -147,16 +451,17 @@ export default function Home() {
             <div className="flex justify-between items-center mb-4">
               <span className="text-[16px] font-bold text-gray-900">Categories</span>
               <button
+                type="button"
+                onClick={() => setShowAllCategories((prev) => !prev)}
                 className="text-[13px] font-semibold px-3 py-1 rounded-full"
                 style={{ color: "hsl(var(--primary))", border: `1.5px solid hsl(var(--primary))` }}
               >
-                View All
+                {showAllCategories ? "Show Less" : "View All"}
               </button>
             </div>
-            <div className="flex justify-between">
-              {CATS.map((cat) => (
-                <button key={cat.id} className="flex flex-col items-center gap-2.5" onClick={() => handleNavigate(cat.label)}>
-                  {/* Flat light circle */}
+            <div className="grid grid-cols-4 gap-3">
+              {visibleCategories.map((cat) => (
+                <button key={cat.id} className="flex flex-col items-center gap-2" onClick={() => handleNavigate(cat.label)}>
                   <div
                     className="rounded-full flex items-center justify-center"
                     style={{
@@ -220,14 +525,16 @@ export default function Home() {
           <div className="flex justify-between items-center mb-3">
             <span className="text-[16px] font-bold text-gray-900">Nearby Pharmacies</span>
             <button
+              type="button"
+              onClick={() => setShowAllNearbyPharmacies((prev) => !prev)}
               className="text-[13px] font-semibold px-3 py-1 rounded-full"
               style={{ color: "hsl(var(--primary))", border: `1.5px solid hsl(var(--primary))` }}
             >
-              View All
+              {showAllNearbyPharmacies ? "Show Less" : "View All"}
             </button>
           </div>
           <div className="flex flex-col gap-2.5">
-            {PHARMACIES.map((p) => (
+            {nearbyPharmacies.map((p) => (
               <div
                 key={p.id}
                 className="bg-white rounded-2xl px-4 py-3 flex items-center gap-3"
@@ -252,15 +559,11 @@ export default function Home() {
                       {p.open ? "Open" : "Closed"}
                     </span>
                   </div>
+                  {p.address && <p className="text-[11px] text-gray-400 mt-1 truncate">{p.address}</p>}
                   <div className="flex items-center gap-2 mt-1">
                     <div className="flex items-center gap-0.5">
                       <SolidPinIcon />
-                      <span className="text-[11px] text-gray-500">{p.dist}</span>
-                    </div>
-                    <span className="text-gray-300">·</span>
-                    <div className="flex items-center gap-0.5">
-                      <RatingStarIcon />
-                      <span className="text-[11px] font-semibold text-gray-600">{p.rating}</span>
+                      <span className="text-[11px] text-gray-500">{p.distance}</span>
                     </div>
                     <span className="text-gray-300">·</span>
                     <MiniClockIcon />
@@ -269,6 +572,15 @@ export default function Home() {
                 </div>
               </div>
             ))}
+            {nearbyPharmacies.length === 0 && (
+              <div
+                className="bg-white rounded-2xl px-4 py-5 text-center"
+                style={{ boxShadow: "0 2px 10px rgba(0,0,0,0.06)", border: "1px solid #F3F4F6" }}
+              >
+                <p className="text-[13px] font-semibold text-gray-700">No nearby pharmacies found</p>
+                <p className="text-[11px] text-gray-400 mt-1">Enable location or add branch coordinates to see nearest pharmacies.</p>
+              </div>
+            )}
           </div>
         </div>
 
@@ -316,7 +628,7 @@ export default function Home() {
       </div>{/* end scroll */}
 
       {/* BOTTOM NAV — floating white pill */}
-      <ActiveOrderBanner fixed={false} />
+      {/* <ActiveOrderBanner fixed={false} /> */}
       <BottomNav 
         activeTab={tab} 
         onChange={(t) => {

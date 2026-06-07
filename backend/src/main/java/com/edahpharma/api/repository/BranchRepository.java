@@ -7,6 +7,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -82,6 +83,21 @@ public class BranchRepository {
         return new BranchWithManager(branch, managerId, managerName, managerPhone);
     };
 
+    private final RowMapper<Branch> nearbyRowMapper = (rs, rowNum) -> {
+        Branch branch = rowMapper.mapRow(rs, rowNum);
+        if (branch == null) {
+            return null;
+        }
+
+        BigDecimal distanceKm = rs.getBigDecimal("distance_km");
+        branch.setDistanceKm(distanceKm);
+        if (distanceKm != null) {
+            int etaMinutes = distanceKm.multiply(BigDecimal.valueOf(3)).setScale(0, java.math.RoundingMode.HALF_UP).intValue();
+            branch.setEtaMinutes(etaMinutes);
+        }
+        return branch;
+    };
+
     public List<Branch> findAll() {
         return jdbcTemplate.query("SELECT * FROM branches", rowMapper);
     }
@@ -108,6 +124,55 @@ public class BranchRepository {
         String sql = "SELECT * FROM branches WHERE branch_id = ?";
         List<Branch> list = jdbcTemplate.query(sql, rowMapper, id);
         return list.stream().findFirst();
+    }
+
+    public List<Branch> findNearby(BigDecimal latitude, BigDecimal longitude, double radiusMeters, int limit) {
+        String distanceExpression =
+                "6371000 * ACOS(LEAST(1, " +
+                "COS(RADIANS(?)) * COS(RADIANS(b.latitude)) * COS(RADIANS(b.longitude) - RADIANS(?)) + " +
+                "SIN(RADIANS(?)) * SIN(RADIANS(b.latitude))" +
+                "))";
+
+        String sqlWithinRadius = "SELECT nearby.*, ROUND(nearby.distance_meters / 1000, 1) AS distance_km " +
+                "FROM (" +
+                "SELECT b.*, " + distanceExpression + " AS distance_meters " +
+                "FROM branches b " +
+                "WHERE b.latitude IS NOT NULL " +
+                "AND b.longitude IS NOT NULL " +
+                "AND b.status = 'active'" +
+                ") nearby " +
+                "WHERE nearby.distance_meters <= ? " +
+                "ORDER BY nearby.distance_meters ASC " +
+                "LIMIT ?";
+
+        List<Branch> branches = jdbcTemplate.query(
+            sqlWithinRadius,
+            nearbyRowMapper,
+                latitude, longitude, latitude,
+                radiusMeters, limit
+        );
+
+        if (!branches.isEmpty()) {
+            return branches;
+        }
+
+        String sqlNearest = "SELECT nearby.*, ROUND(nearby.distance_meters / 1000, 1) AS distance_km " +
+                "FROM (" +
+                "SELECT b.*, " + distanceExpression + " AS distance_meters " +
+                "FROM branches b " +
+                "WHERE b.latitude IS NOT NULL " +
+                "AND b.longitude IS NOT NULL " +
+                "AND b.status = 'active'" +
+                ") nearby " +
+                "ORDER BY nearby.distance_meters ASC " +
+                "LIMIT ?";
+
+        return jdbcTemplate.query(
+                sqlNearest,
+                nearbyRowMapper,
+                latitude, longitude, latitude,
+                limit
+        );
     }
 
     public Branch save(Branch branch) {

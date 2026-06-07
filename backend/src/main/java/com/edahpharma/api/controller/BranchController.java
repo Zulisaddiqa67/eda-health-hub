@@ -7,11 +7,14 @@ import com.edahpharma.api.repository.BranchRepository;
 import com.edahpharma.api.repository.ChainRepository;
 import com.edahpharma.api.repository.UserRepository;
 import com.edahpharma.api.entity.enums.Role;
+import com.edahpharma.api.util.ConfigUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
 
 import java.util.List;
 import java.util.Map;
@@ -23,6 +26,7 @@ public class BranchController {
     private final BranchRepository branchRepository;
     private final UserRepository userRepository;
     private final ChainRepository chainRepository;
+    private final ConfigUtil configUtil;
 
     // ──────────────────────────────────────────
     //  Helpers
@@ -147,6 +151,31 @@ public class BranchController {
         }
         branchRepository.assignNullChainBranchesToUserChain(user.getId(), chainId);
         return ResponseEntity.ok(branchRepository.findByChainIdWithManager(chainId));
+    }
+
+    @GetMapping("/api/v1/branches/nearby")
+    public ResponseEntity<List<Branch>> listNearbyBranches(
+            @RequestParam java.math.BigDecimal latitude,
+            @RequestParam java.math.BigDecimal longitude,
+            @RequestParam(defaultValue = "3") int limit,
+            @RequestParam(defaultValue = "25000") double radiusMeters
+    ) {
+        int safeLimit = Math.max(1, Math.min(limit, 10));
+        double safeRadius = resolveNearbyRadiusMeters(radiusMeters);
+        return ResponseEntity.ok(branchRepository.findNearby(latitude, longitude, safeRadius, safeLimit));
+    }
+
+    private double resolveNearbyRadiusMeters(double requestedRadiusMeters) {
+        String configuredRadiusKm = configUtil.getSpecificConfig("PHARMA_RADIUS_CIRCLE_IN_KM", "value");
+        if (configuredRadiusKm != null && !configuredRadiusKm.isBlank()) {
+            try {
+                return new BigDecimal(configuredRadiusKm.trim()).multiply(BigDecimal.valueOf(1000)).doubleValue();
+            } catch (NumberFormatException ignored) {
+                // Fall back to the requested value if config is malformed.
+            }
+        }
+
+        return requestedRadiusMeters > 0 ? requestedRadiusMeters : 25000;
     }
 
     /** Create a new pharmacy branch. */
