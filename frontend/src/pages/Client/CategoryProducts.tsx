@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { Product } from "./ProductDetail";
 import BottomNav from "../../components/BottomNav";
+import FilterSortSheet, { FilterState } from "../../components/FilterSortSheet";
 import {
   AdolBox,
   SolpadeineBox,
@@ -132,6 +133,8 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
   const [activePharmacy, setActivePharmacy] = useState("MediPlus Pharmacy");
   const [navTab, setNavTab] = useState("home");
   const [loading, setLoading] = useState(true);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [filters, setFilters] = useState<FilterState>({ sortBy: "", offerTypes: [], delivery: [] });
 
   useEffect(() => {
     setLoading(true);
@@ -197,6 +200,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
       >
         {/* Filter button */}
         <button
+          onClick={() => setFilterOpen(true)}
           className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-300 text-[12px] font-medium text-gray-600 bg-white"
         >
           <FilterIcon />
@@ -431,6 +435,13 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
         }} 
         bgColor="#F9FAFB" 
         fixed={false}
+      />
+
+      <FilterSortSheet
+        open={filterOpen}
+        onClose={() => setFilterOpen(false)}
+        initial={filters}
+        onApply={setFilters}
       />
     </div>
   );
