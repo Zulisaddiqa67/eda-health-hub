@@ -28,9 +28,10 @@ const SAVED: SavedAddress[] = [
   },
 ];
 
-export default function DeliveryAddress() {
+export default function DeliveryAddress({ onClose }: { onClose?: () => void } = {}) {
   const navigate = useNavigate();
   const [selected, setSelected] = useState<string>("1");
+  const close = () => (onClose ? onClose() : navigate(-1));
 
   const iconFor = (t: SavedAddress["type"]) =>
     t === "home" ? HomeIcon : t === "work" ? Briefcase : MapPin;
@@ -41,7 +42,7 @@ export default function DeliveryAddress() {
       <button
         aria-label="Close"
         className="flex-1"
-        onClick={() => navigate(-1)}
+        onClick={close}
       />
 
       {/* Sheet */}
@@ -52,7 +53,7 @@ export default function DeliveryAddress() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-[17px] font-bold text-gray-900">Delivery Address</h2>
           <button
-            onClick={() => navigate(-1)}
+            onClick={close}
             className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"
           >
             <X size={18} className="text-gray-600" />

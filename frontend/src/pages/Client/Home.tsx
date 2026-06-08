@@ -26,6 +26,7 @@ import {
   RedPinIcon,
   ScooterIllus,
 } from "../../components/Icons";
+import DeliveryAddress from "./DeliveryAddress";
 
 const DEFAULT_CATS = [
   { id: 1, label: "Fever & Pain", bg: "#FDE8E8", Icon: ThermometerIcon },
@@ -173,6 +174,7 @@ const resolveCategoryVisual = (label: string, categoryType?: string) => {
 export default function Home() {
   const navigate = useNavigate();
   const [tab, setTab] = useState("home");
+  const [addressOpen, setAddressOpen] = useState(false);
   const [deliveryLocation, setDeliveryLocation] = useState("Locating your address...");
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [showAllNearbyPharmacies, setShowAllNearbyPharmacies] = useState(false);
@@ -398,7 +400,7 @@ export default function Home() {
         {/* Location row */}
         <div className="flex justify-between items-center mb-3">
           <button
-            onClick={() => navigate("/delivery-address")}
+            onClick={() => setAddressOpen(true)}
             className="flex items-center gap-1.5 text-white text-[12.5px]"
           >
             <HeaderLocationPinIcon />
@@ -642,6 +644,7 @@ export default function Home() {
         bgColor="#F0F4F3"
         fixed={false}
       />
+      {addressOpen && <DeliveryAddress onClose={() => setAddressOpen(false)} />}
     </div>
   );
 }
