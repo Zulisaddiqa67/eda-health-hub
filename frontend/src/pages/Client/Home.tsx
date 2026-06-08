@@ -643,6 +643,7 @@ export default function Home() {
         bgColor="#F0F4F3"
         fixed={false}
       />
+      {addressOpen && <DeliveryAddress onClose={() => setAddressOpen(false)} />}
     </div>
   );
 }
