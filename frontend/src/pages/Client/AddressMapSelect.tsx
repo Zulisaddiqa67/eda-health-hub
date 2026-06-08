@@ -91,7 +91,7 @@ export default function AddressMapSelect() {
 
   const confirm = () => {
     sessionStorage.setItem("pendingAddress", JSON.stringify({ ...pos, address }));
-    navigate("/delivery-address/form");
+    setDetailsOpen(true);
   };
 
   return (
