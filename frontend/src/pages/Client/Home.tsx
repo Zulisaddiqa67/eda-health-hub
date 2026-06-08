@@ -30,6 +30,7 @@ import DeliveryAddress from "./DeliveryAddress";
 import blueBannerSvg from "../../components/svg/dashboard/Banner/bluebanner.svg";
 import orangeBannerSvg from "../../components/svg/dashboard/Banner/orangebanner.svg";
 import scottyImg from "../../components/svg/dashboard/Banner/scotty.png";
+import ActiveOrderBanner from "@/components/ActiveOrderBanner";
 
 const DEFAULT_CATS = [
   { id: 1, label: "Fever & Pain", bg: "#FDE8E8", Icon: ThermometerIcon },
@@ -428,7 +429,7 @@ export default function Home() {
         <button
           type="button"
           onClick={() => navigate("/search")}
-          className="w-full bg-white rounded-full flex items-center px-4 py-3 gap-3 text-left"
+          className="w-full bg-white rounded-3xl flex items-center px-4 py-3 gap-3 text-left"
           style={{ boxShadow: "0 4px 20px rgba(0,0,0,0.12)" }}
         >
           <SearchIcon />
@@ -648,7 +649,8 @@ export default function Home() {
       </div>{/* end scroll */}
 
       {/* BOTTOM NAV — floating white pill */}
-      {/* <ActiveOrderBanner fixed={false} /> */}
+      <ActiveOrderBanner fixed={false} />
+
       <BottomNav 
         activeTab={tab} 
         onChange={(t) => {

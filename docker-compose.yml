@@ -8,7 +8,7 @@ services:
     container_name: eda-health-hub-dev
     ports:
       - "3000:3000"   # Frontend
-      - "8081:8080"   # Backend (mapped to 8081 as per your command)
+      - "8080:8080"   # Backend (mapped to 8081 as per your command)
       - "3600:3600"   # Extra service port
       - "3600:3600"   # Extra service port
     environment:
