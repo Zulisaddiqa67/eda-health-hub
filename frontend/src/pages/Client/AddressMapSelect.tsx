@@ -182,6 +182,7 @@ export default function AddressMapSelect() {
           Confirm Address
         </button>
       </div>
+      {detailsOpen && <AddressDetails onClose={() => setDetailsOpen(false)} />}
     </div>
   );
 }
