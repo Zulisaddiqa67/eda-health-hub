@@ -27,6 +27,7 @@ export default function AddressMapSelect() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const sessionTokenRef = useRef<any>(null);
   const debounceRef = useRef<any>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   useEffect(() => {
     if (!query.trim() || query.length < 2) {
