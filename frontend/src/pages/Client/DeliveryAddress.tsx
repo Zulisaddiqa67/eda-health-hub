@@ -28,9 +28,10 @@ const SAVED: SavedAddress[] = [
   },
 ];
 
-export default function DeliveryAddress() {
+export default function DeliveryAddress({ onClose }: { onClose?: () => void } = {}) {
   const navigate = useNavigate();
   const [selected, setSelected] = useState<string>("1");
+  const close = () => (onClose ? onClose() : navigate(-1));
 
   const iconFor = (t: SavedAddress["type"]) =>
     t === "home" ? HomeIcon : t === "work" ? Briefcase : MapPin;
