@@ -75,7 +75,7 @@ export default function AddressDetails({ onClose }: { onClose?: () => void } = {
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col" style={{ background: "rgba(0,0,0,0.45)", fontFamily: "'Inter', system-ui, sans-serif" }}>
-      <button aria-label="Close" className="flex-1" onClick={() => navigate(-1)} />
+      <button aria-label="Close" className="flex-1" onClick={close} />
 
       <div
         className="bg-white rounded-t-3xl px-5 pt-5 pb-6 overflow-y-auto"
@@ -84,7 +84,7 @@ export default function AddressDetails({ onClose }: { onClose?: () => void } = {
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-[17px] font-bold text-gray-900">Address Details</h2>
           <button
-            onClick={() => navigate(-1)}
+            onClick={close}
             className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"
           >
             <X size={18} className="text-gray-600" />
