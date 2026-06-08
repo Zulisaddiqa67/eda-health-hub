@@ -10,6 +10,7 @@ import {
   SmallPlusIcon,
   CheckboxCheckIcon
 } from "../../components/Icons";
+import DeliveryAddress from "./DeliveryAddress";
 
 
 interface Props {
