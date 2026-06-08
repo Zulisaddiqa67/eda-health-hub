@@ -28,6 +28,7 @@ export default function PaymentMethod({ onBack }: Props) {
   const navigate = useNavigate();
   const handleBack = onBack ?? (() => navigate(-1));
   const [selected, setSelected] = useState(1);
+  const [addressOpen, setAddressOpen] = useState(false);
 
   const handlePlaceOrder = () => {
     const selectedMethod = PAYMENT_METHODS.find((m) => m.id === selected);
