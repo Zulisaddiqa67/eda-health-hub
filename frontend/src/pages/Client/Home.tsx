@@ -27,6 +27,9 @@ import {
   ScooterIllus,
 } from "../../components/Icons";
 import DeliveryAddress from "./DeliveryAddress";
+import blueBannerSvg from "../../components/svg/dashboard/Banner/bluebanner.svg";
+import orangeBannerSvg from "../../components/svg/dashboard/Banner/orangebanner.svg";
+import scottyImg from "../../components/svg/dashboard/Banner/scotty.png";
 
 const DEFAULT_CATS = [
   { id: 1, label: "Fever & Pain", bg: "#FDE8E8", Icon: ThermometerIcon },
