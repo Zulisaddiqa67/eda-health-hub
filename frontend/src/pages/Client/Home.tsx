@@ -628,7 +628,7 @@ export default function Home() {
               style={{
                 width: 308,
                 height: 100,
-                backgroundImage: "url('/src/components/svg/dashboard/Banner/orangebanner.svg')",
+                backgroundImage: `url(${orangeBannerSvg})`,
                 backgroundSize: "cover",
                 backgroundPosition: "center",
               }}
