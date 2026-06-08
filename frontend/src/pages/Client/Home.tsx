@@ -398,7 +398,7 @@ export default function Home() {
         {/* Location row */}
         <div className="flex justify-between items-center mb-3">
           <button
-            onClick={() => navigate("/delivery-address")}
+            onClick={() => setAddressOpen(true)}
             className="flex items-center gap-1.5 text-white text-[12.5px]"
           >
             <HeaderLocationPinIcon />
