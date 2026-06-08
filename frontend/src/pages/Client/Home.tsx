@@ -588,41 +588,56 @@ export default function Home() {
 
         {/* ── EXPRESS DELIVERY ── */}
         <div className="px-4 pt-4 pb-4">
-          {/* Horizontally scrollable row — Express Delivery + teaser of next card */}
           <div className="flex gap-3 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
 
-            {/* Express Delivery card — light blue */}
+            {/* Express Delivery card — blue */}
             <div
-              className="flex-shrink-0 rounded-3xl overflow-hidden flex items-end justify-between relative"
-              style={{ background: "#D6EEF8", width: 300, height: 120, padding: "16px 0 0 16px" }}
+              className="flex-shrink-0 relative rounded-2xl overflow-hidden"
+              style={{
+                width: 308,
+                height: 100,
+                backgroundImage: "url('/src/components/svg/dashboard/Banner/bluebanner.svg')",
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }}
             >
-              {/* text */}
-              <div className="z-10 pb-4">
-                <p className="text-gray-800 font-bold text-[15px] leading-tight">
-                  Express Delivery&nbsp;
-                  <span className="font-bold">(2 hrs)</span>
+              <div className="absolute inset-0 px-4 py-3 flex flex-col justify-center">
+                <p className="font-bold text-[15px] leading-tight" style={{ color: "#0F52BA" }}>
+                  Express Delivery&nbsp;<span className="font-bold">(2 hrs)</span>
                 </p>
-                <p className="text-gray-500 text-[12px] mt-0.5">On orders over SAR 200</p>
+                <p className="text-[12px] mt-1" style={{ color: "#0091FF" }}>
+                  On orders over SAR 200
+                </p>
               </div>
-
-              {/* scooter + rider illustration */}
-              <div className="absolute right-0 bottom-0">
-                <ScooterIllus />
-              </div>
-
-              {/* red pin */}
-              <div className="absolute bottom-3 right-24 z-20">
+              <img
+                src="/src/components/svg/dashboard/Banner/scotty.png"
+                alt="scooter"
+                className="absolute right-0 bottom-0 h-[88px] object-contain pointer-events-none"
+              />
+              <div className="absolute bottom-3" style={{ right: 96 }}>
                 <RedPinIcon />
               </div>
             </div>
 
-            {/* Teaser: "Open" / wallet card (orange, partially visible) */}
+            {/* Orange wallet card */}
             <div
-              className="flex-shrink-0 rounded-3xl flex flex-col justify-center px-4"
-              style={{ background: "#F97316", width: 130, height: 120 }}
+              className="flex-shrink-0 relative rounded-2xl overflow-hidden"
+              style={{
+                width: 308,
+                height: 100,
+                backgroundImage: "url('/src/components/svg/dashboard/Banner/orangebanner.svg')",
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }}
             >
-              <span className="text-white font-bold text-[15px] mb-1">Open</span>
-              <span className="text-white text-[11px] opacity-80 leading-tight">Create fast orders<br />with your balance</span>
+              <div className="absolute inset-0 px-4 py-3 flex flex-col justify-center">
+                <p className="font-bold text-[15px] leading-tight text-white">
+                  Open Wallet
+                </p>
+                <p className="text-[12px] mt-1 text-white/90 leading-tight">
+                  Create fast orders<br />with your balance
+                </p>
+              </div>
             </div>
           </div>
         </div>
