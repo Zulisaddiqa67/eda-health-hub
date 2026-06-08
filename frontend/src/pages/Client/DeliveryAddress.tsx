@@ -42,7 +42,7 @@ export default function DeliveryAddress({ onClose }: { onClose?: () => void } = 
       <button
         aria-label="Close"
         className="flex-1"
-        onClick={() => navigate(-1)}
+        onClick={close}
       />
 
       {/* Sheet */}
@@ -53,7 +53,7 @@ export default function DeliveryAddress({ onClose }: { onClose?: () => void } = 
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-[17px] font-bold text-gray-900">Delivery Address</h2>
           <button
-            onClick={() => navigate(-1)}
+            onClick={close}
             className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"
           >
             <X size={18} className="text-gray-600" />
