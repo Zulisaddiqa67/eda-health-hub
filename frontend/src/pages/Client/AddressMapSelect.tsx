@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, Search, X, MapPin } from "lucide-react";
 import GoogleMapPicker, { LatLng, loadGoogleMaps } from "../../components/GoogleMapPicker";
+import AddressDetails from "./AddressDetails";
 
 
 
