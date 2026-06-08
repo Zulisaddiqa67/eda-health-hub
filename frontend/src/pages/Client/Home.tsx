@@ -613,7 +613,7 @@ export default function Home() {
                 </p>
               </div>
               <img
-                src="/src/components/svg/dashboard/Banner/scotty.png"
+                src={scottyImg}
                 alt="scooter"
                 className="absolute right-0 bottom-0 h-[88px] object-contain pointer-events-none"
               />
