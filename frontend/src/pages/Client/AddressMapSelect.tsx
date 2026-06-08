@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, Search, X, MapPin } from "lucide-react";
 import GoogleMapPicker, { LatLng, loadGoogleMaps } from "../../components/GoogleMapPicker";
+import AddressDetails from "./AddressDetails";
 
 
 
@@ -26,6 +27,7 @@ export default function AddressMapSelect() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const sessionTokenRef = useRef<any>(null);
   const debounceRef = useRef<any>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   useEffect(() => {
     if (!query.trim() || query.length < 2) {
@@ -89,7 +91,7 @@ export default function AddressMapSelect() {
 
   const confirm = () => {
     sessionStorage.setItem("pendingAddress", JSON.stringify({ ...pos, address }));
-    navigate("/delivery-address/form");
+    setDetailsOpen(true);
   };
 
   return (
@@ -180,6 +182,7 @@ export default function AddressMapSelect() {
           Confirm Address
         </button>
       </div>
+      {detailsOpen && <AddressDetails onClose={() => setDetailsOpen(false)} />}
     </div>
   );
 }

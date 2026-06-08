@@ -10,6 +10,7 @@ import {
   SmallPlusIcon,
   CheckboxCheckIcon
 } from "../../components/Icons";
+import DeliveryAddress from "./DeliveryAddress";
 
 
 interface Props {
@@ -27,6 +28,7 @@ export default function PaymentMethod({ onBack }: Props) {
   const navigate = useNavigate();
   const handleBack = onBack ?? (() => navigate(-1));
   const [selected, setSelected] = useState(1);
+  const [addressOpen, setAddressOpen] = useState(false);
 
   const handlePlaceOrder = () => {
     const selectedMethod = PAYMENT_METHODS.find((m) => m.id === selected);
@@ -92,7 +94,7 @@ export default function PaymentMethod({ onBack }: Props) {
               <p style={{ fontSize: 12, color: "#9CA3AF", margin: 0 }}>123 Main Street, Downtown, 10001</p>
             </div>
           </div>
-          <button style={{ fontSize: 13, fontWeight: 600, color: "hsl(var(--primary))" }}>Change</button>
+          <button onClick={() => setAddressOpen(true)} style={{ fontSize: 13, fontWeight: 600, color: "hsl(var(--primary))" }}>Change</button>
         </div>
 
         {/* PAYMENT METHODS HEADER */}
@@ -219,6 +221,7 @@ export default function PaymentMethod({ onBack }: Props) {
         </div>
       </div>
 
+      {addressOpen && <DeliveryAddress onClose={() => setAddressOpen(false)} />}
     </div>
   );
 }
