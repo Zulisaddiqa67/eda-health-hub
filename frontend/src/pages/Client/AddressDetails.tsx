@@ -5,8 +5,9 @@ import { X, Home as HomeIcon, Briefcase, MapPin } from "lucide-react";
 
 type AddressType = "home" | "work" | "other";
 
-export default function AddressDetails() {
+export default function AddressDetails({ onClose }: { onClose?: () => void } = {}) {
   const navigate = useNavigate();
+  const close = () => (onClose ? onClose() : navigate(-1));
   const [type, setType] = useState<AddressType>("home");
   const [form, setForm] = useState({
     label: "",
@@ -35,7 +36,8 @@ export default function AddressDetails() {
 
   const save = () => {
     sessionStorage.removeItem("pendingAddress");
-    navigate("/");
+    if (onClose) onClose();
+    else navigate("/");
   };
 
   const types: { key: AddressType; label: string; Icon: any }[] = [
