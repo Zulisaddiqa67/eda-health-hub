@@ -173,6 +173,7 @@ const resolveCategoryVisual = (label: string, categoryType?: string) => {
 export default function Home() {
   const navigate = useNavigate();
   const [tab, setTab] = useState("home");
+  const [addressOpen, setAddressOpen] = useState(false);
   const [deliveryLocation, setDeliveryLocation] = useState("Locating your address...");
   const [showAllCategories, setShowAllCategories] = useState(false);
   const [showAllNearbyPharmacies, setShowAllNearbyPharmacies] = useState(false);
