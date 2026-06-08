@@ -26,6 +26,7 @@ import {
   RedPinIcon,
   ScooterIllus,
 } from "../../components/Icons";
+import DeliveryAddress from "./DeliveryAddress";
 
 const DEFAULT_CATS = [
   { id: 1, label: "Fever & Pain", bg: "#FDE8E8", Icon: ThermometerIcon },
