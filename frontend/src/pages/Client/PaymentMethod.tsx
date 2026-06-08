@@ -94,7 +94,7 @@ export default function PaymentMethod({ onBack }: Props) {
               <p style={{ fontSize: 12, color: "#9CA3AF", margin: 0 }}>123 Main Street, Downtown, 10001</p>
             </div>
           </div>
-          <button style={{ fontSize: 13, fontWeight: 600, color: "hsl(var(--primary))" }}>Change</button>
+          <button onClick={() => setAddressOpen(true)} style={{ fontSize: 13, fontWeight: 600, color: "hsl(var(--primary))" }}>Change</button>
         </div>
 
         {/* PAYMENT METHODS HEADER */}
