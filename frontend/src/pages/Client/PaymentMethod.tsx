@@ -221,6 +221,7 @@ export default function PaymentMethod({ onBack }: Props) {
         </div>
       </div>
 
+      {addressOpen && <DeliveryAddress onClose={() => setAddressOpen(false)} />}
     </div>
   );
 }
