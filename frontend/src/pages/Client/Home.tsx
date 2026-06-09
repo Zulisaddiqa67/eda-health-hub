@@ -80,18 +80,29 @@ interface ReverseGeocodeResponse {
 
 interface ApiCategory {
   categoryId?: string;
+  category_id?: string;
   id?: string;
   categoryName?: string;
+  category_name?: string;
   name?: string;
   parentId?: string | null;
+  parent_id?: string | null;
   categoryType?: string;
+  category_type?: string;
   approvalStatus?: string;
+  approval_status?: string;
   isActive?: boolean;
+  is_active?: boolean;
   logoUrl?: string | null;
+  logo_url?: string | null;
   iconUrl?: string | null;
+  icon_url?: string | null;
   imageUrl?: string | null;
+  image_url?: string | null;
   thumbnailUrl?: string | null;
+  thumbnail_url?: string | null;
   categoryLogoUrl?: string | null;
+  category_logo_url?: string | null;
   image?: string | null;
   icon?:string;
   background?:string;
@@ -318,23 +329,34 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
     const loadCategories = async () => {
       try {
         const res = await apiFetch("/api/v1/categories/all");
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (active) {
+            retryTimer = setTimeout(loadCategories, 8000);
+          }
+          return;
+        }
 
         const payload: ApiCategory[] = await res.json();
         if (!Array.isArray(payload)) return;
 
         const parsed = payload
           .filter((cat) => {
-            const isRoot = cat.parentId === null || cat.parentId === undefined;
-            const isApproved = !cat.approvalStatus || cat.approvalStatus === "APPROVED";
-            const isActiveCat = cat.isActive !== false;
-            const type = (cat.categoryType || "").toUpperCase();
+            const parentId = cat.parentId ?? cat.parent_id;
+            const approvalStatus = cat.approvalStatus ?? cat.approval_status;
+            const isActive = cat.isActive ?? cat.is_active;
+            const categoryType = cat.categoryType ?? cat.category_type;
+            const label = (cat.categoryName || cat.category_name || cat.name || "").trim();
+
+            const isRoot = parentId === null || parentId === undefined || parentId === "";
+            const isApproved = !approvalStatus || approvalStatus === "APPROVED";
+            const isActiveCat = isActive !== false;
+            const type = (categoryType || "").toUpperCase();
             const isDisplayType = !type || type === "PRODUCT" || type === "MEDICINE";
-            const label = (cat.categoryName || cat.name || "").trim();
             return isRoot && isApproved && isActiveCat && isDisplayType && !!label;
           })
           .map((cat) => {
@@ -345,7 +367,7 @@ export default function Home() {
             const imageUrl = cat.logoUrl || cat.iconUrl || cat.imageUrl || cat.thumbnailUrl || cat.categoryLogoUrl || cat.image || null;
 
             return {
-              id: String(cat.categoryId || cat.id || label),
+              id: String(cat.categoryId || cat.category_id || cat.id || label),
               label,
               bg: visual.bg,
               Icon: visual.Icon,
@@ -355,9 +377,14 @@ export default function Home() {
 
         if (active && parsed.length > 0) {
           setCategories(parsed);
+        } else if (active) {
+          retryTimer = setTimeout(loadCategories, 8000);
         }
       } catch {
-        // Keep local fallback categories when API fails.
+        // Keep local fallback categories when API fails and retry in background.
+        if (active) {
+          retryTimer = setTimeout(loadCategories, 8000);
+        }
       }
     };
 
@@ -365,11 +392,15 @@ export default function Home() {
 
     return () => {
       active = false;
+      if (retryTimer) {
+        clearTimeout(retryTimer);
+      }
     };
   }, []);
 
   useEffect(() => {
     let active = true;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
     const loadNearbyBranches = async () => {
       if (!clientCoordinates) {
@@ -382,33 +413,44 @@ export default function Home() {
           latitude: String(clientCoordinates.latitude),
           longitude: String(clientCoordinates.longitude),
           limit: String(limit),
-          radiusMeters: "25000",
         });
         const res = await apiFetch(`/api/v1/branches/nearby?${query.toString()}`);
         if (!res.ok) {
+          if (active) {
+            retryTimer = setTimeout(loadNearbyBranches, 8000);
+          }
           return;
         }
 
         const payload = await res.json();
         if (!Array.isArray(payload)) {
+          if (active) {
+            retryTimer = setTimeout(loadNearbyBranches, 8000);
+          }
           return;
         }
 
-        const mapped = payload.map((branch) => ({
-          id: String(branch.branchId),
-          name: branch.branchName || branch.email || "Unknown Branch",
-          distance: branch.distanceKm != null ? `${Number(branch.distanceKm).toFixed(1)} km` : "Nearby",
-          time: branch.etaMinutes != null ? `${branch.etaMinutes} min` : "15 min",
-          open: (branch.status || "").toLowerCase() === "active",
-          address: [branch.address, branch.city].filter(Boolean).join(", "),
-        }));
+        const mapped = payload.map((branch, index) => {
+          const distanceKm = branch.distanceKm ?? branch.distance_km;
+          const etaMinutes = branch.etaMinutes ?? branch.eta_minutes;
+          const status = branch.status || branch.branch_status || "";
+
+          return {
+            id: String(branch.branchId || branch.branch_id || branch.id || branch.email || `branch-${index}`),
+            name: branch.branchName || branch.branch_name || branch.email || "Unknown Branch",
+            distance: distanceKm != null ? `${Number(distanceKm).toFixed(1)} km` : "Nearby",
+            time: etaMinutes != null ? `${etaMinutes} min` : "15 min",
+            open: String(status).toLowerCase() === "active",
+            address: [branch.address, branch.city].filter(Boolean).join(", "),
+          };
+        });
 
         if (active) {
           setNearbyPharmacies(mapped);
         }
       } catch {
         if (active) {
-          setNearbyPharmacies([]);
+          retryTimer = setTimeout(loadNearbyBranches, 8000);
         }
       }
     };
@@ -417,6 +459,9 @@ export default function Home() {
 
     return () => {
       active = false;
+      if (retryTimer) {
+        clearTimeout(retryTimer);
+      }
     };
   }, [clientCoordinates, showAllNearbyPharmacies]);
 

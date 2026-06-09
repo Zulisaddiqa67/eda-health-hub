@@ -9,9 +9,7 @@ const PORT = import.meta.env.VITE_PORT || "8080";
 
 const getApiBaseCandidates = () => {
   const candidates: string[] = [];
-
-
-
+  
   if (typeof window !== "undefined") {
     const { protocol, hostname } = window.location;
     candidates.push(`${protocol}//${hostname}:${PORT}`);

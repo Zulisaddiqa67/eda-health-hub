@@ -20,6 +20,8 @@ public class ProductResponse {
     private String categoryId;
     private String categoryName;
     private String brandName;
+    private String branchId;
+    private String branchName;
     private String manufacturer;
     private String activeSalt;
     private String saltStrength;
