@@ -1,7 +1,22 @@
 import React from "react";
 import BlueBannerSvg from "./svg/dashboard/Banner/bluebanner.svg?react";
 import OrangeBannerSvg from "./svg/dashboard/Banner/orangebanner.svg?react";
+import BubbleIconB from "./svg/dashboard/categories/bubble-B.svg?react";
+import BubbleIconP from "./svg/dashboard/categories/bubble-P.svg?react";
+import BubbleIconO from "./svg/dashboard/categories/bubble-O.svg?react";
+import BubbleIconY from "./svg/dashboard/categories/bubble-Y.svg?react";
 
+import HeartGBWhite from "./svg/dashboard/GreenBG/heart.svg?react";
+import MarkerPin from "./svg/dashboard/GreenBG/marker-pin.svg?react";
+
+import BubbleQuickBlue from "./svg/dashboard/Quick/Consult-Blue.svg?react";
+import BubbleQuickRed from "./svg/dashboard/Quick/Emergency-Red.svg?react";
+import BubbleQuickOrange from "./svg/dashboard/Quick/Pres.svg?react";
+
+
+import EmergencyIcon from "./svg/dashboard/Quick/contact.png";
+import DoctorIcon from "./svg/dashboard/Quick/doc.png";
+import PrescriptionIcon from "./svg/dashboard/Quick/pres.png";
 
 /* ═══════════════════════════════════════
    1. CATEGORY ICONS
@@ -730,6 +745,18 @@ export function ProfileNavIcon({ active }: { active: boolean }) {
   );
 }
 
+export function EmergencyNavIcon(props: React.ImgHTMLAttributes<HTMLImageElement>) {
+  return <img src={EmergencyIcon} alt="Emergency" className="w-full h-full object-contain" {...props} />;
+}
+
+export function DoctorNavIcon(props: React.ImgHTMLAttributes<HTMLImageElement>) {
+  return <img src={DoctorIcon} alt="Doctor" className="w-full h-full object-contain" {...props} />;
+}
+
+export function PrescriptionNavIcon(props: React.ImgHTMLAttributes<HTMLImageElement>) {
+  return <img src={PrescriptionIcon} alt="Prescription" className="w-full h-full object-contain" {...props} />;
+}
+
 /* ═══════════════════════════════════════
    7. BANNER SVGs
    ═══════════════════════════════════════ */
@@ -740,4 +767,48 @@ export function BlueBannerIcon({ width, height, className }: { width?: number | 
 
 export function OrangeBannerIcon({ width, height, className }: { width?: number | string; height?: number | string; className?: string }) {
   return <OrangeBannerSvg width={width} height={height} className={className} />;
+}
+
+export function BubbleIconBlue({ width, height, className }: { width?: number | string; height?: number | string; className?: string }) {
+  return <BubbleIconB width={width} height={height} className={className} />;
+}
+
+
+export function BubbleIconPurple({ width, height, className }: { width?: number | string; height?: number | string; className?: string }) {
+  return <BubbleIconP width={width} height={height} className={className} />;
+}
+
+
+export function BubbleIconOrange({ width, height, className }: { width?: number | string; height?: number | string; className?: string }) {
+  return <BubbleIconO width={width} height={height} className={className} />;
+}
+
+
+export function BubbleIconYellow({ width, height, className }: { width?: number | string; height?: number | string; className?: string }) {
+  return <BubbleIconY width={width} height={height} className={className} />;
+}
+
+export function HeartWhite({ width, height, className }: { width?: number | string; height?: number | string; className?: string }) {
+  return <HeartGBWhite width={width} height={height} className={className} />;
+}
+
+
+export function MarkerPinIcon({ width, height, className }: { width?: number | string; height?: number | string; className?: string }) {
+  return <MarkerPin width={width} height={height} className={className} />;
+}
+
+
+// export function MarkerPinIcon({ width, height, className }: { width?: number | string; height?: number | string; className?: string }) {
+//   return <MarkerPin width={width} height={height} className={className} />;
+// }
+
+export function BubbleQuickBlueIcon(props: React.SVGProps<SVGSVGElement>) {
+  return <BubbleQuickBlue {...props} />;
+}
+
+export function BubbleQuickRedIcon(props: React.SVGProps<SVGSVGElement>) {
+  return <BubbleQuickRed {...props} />;
+}
+export function BubbleQuickOrangeIcon(props: React.SVGProps<SVGSVGElement>) {
+  return <BubbleQuickOrange {...props} />;
 }

@@ -21,37 +21,46 @@ import {
   SearchIcon,
   MicrophoneIcon,
   SolidPinIcon,
-  RatingStarIcon,
   MiniClockIcon,
-  RedPinIcon,
-  ScooterIllus,
+  BlueBannerIcon,
+  OrangeBannerIcon,
+  HeartWhite,
+  MarkerPinIcon,
+  BubbleIconOrange,
+  BubbleIconBlue,
+  BubbleIconYellow,
+  BubbleIconPurple,
+  BubbleQuickBlueIcon,
+  BubbleQuickRedIcon,
+  BubbleQuickOrangeIcon,
+  EmergencyNavIcon,
+  DoctorNavIcon,
+  PrescriptionNavIcon,
 } from "../../components/Icons";
 import DeliveryAddress from "./DeliveryAddress";
-import blueBannerSvg from "../../components/svg/dashboard/Banner/bluebanner.svg";
-import orangeBannerSvg from "../../components/svg/dashboard/Banner/orangebanner.svg";
 import scottyImg from "../../components/svg/dashboard/Banner/scotty.png";
 import ActiveOrderBanner from "@/components/ActiveOrderBanner";
 
 const DEFAULT_CATS = [
-  { id: 1, label: "Fever & Pain", bg: "#FDE8E8", Icon: ThermometerIcon },
-  { id: 2, label: "Diabetes",     bg: "#DBEAFE", Icon: GlucoseIcon },
-  { id: 3, label: "Heart Care",   bg: "#FFE4E9", Icon: HeartCheckIcon },
-  { id: 4, label: "Vitamins",     bg: "#FEF9EC", Icon: VitaminIcon },
+  { id: 1, label: "Fever & Pain", bg: BubbleIconOrange, Icon: ThermometerIcon },
+  { id: 2, label: "Diabetes",     bg: BubbleIconBlue, Icon: GlucoseIcon },
+  { id: 3, label: "Heart Care",   bg: BubbleIconOrange, Icon: HeartCheckIcon },
+  { id: 4, label: "Vitamins",     bg: BubbleIconYellow, Icon: VitaminIcon },
 ];
 
-const EXPANDED_MEDICINE_ICON_POOL = [
-  MedicinePillIcon,
-  ThermometerIcon,
-  VitaminIcon,
-  HeartCheckIcon,
-];
+// const EXPANDED_MEDICINE_ICON_POOL = [
+//   MedicinePillIcon,
+//   ThermometerIcon,
+//   VitaminIcon,
+//   HeartCheckIcon,
+// ];
 
-const EXPANDED_MEDICINE_BG_POOL = ["#DCFCE7", "#FDE8E8", "#FEF9EC", "#FFE4E9"];
+// const EXPANDED_MEDICINE_BG_POOL = ["#FDE8E8", "#FDE8E8", "#FEF9EC", "#FFE4E9"];
 
 const ACTIONS = [
-  { label: "Upload\nPrescription", color: "#F59E0B", Illus: UploadIllus, bg: "#FFF8E8", path: "" },
-  { label: "Consult\nPharmacist",  color: "#3B82F6", Illus: PharmacistIllus, bg: "#EFF6FF", path: "/consult" },
-  { label: "Emergency\nContact",   color: "#EF4444", Illus: EmergencyIllus, bg: "#FFF0F0", path: "/emergency-contact" },
+  { label: "Upload\nPrescription", color: "#F59E0B", Illus: PrescriptionNavIcon, bg: BubbleQuickOrangeIcon, path: "" },
+  { label: "Consult\nPharmacist",  color: "#3B82F6", Illus: DoctorNavIcon, bg: BubbleQuickBlueIcon, path: "/consult" },
+  { label: "Emergency\nContact",   color: "#EF4444", Illus: EmergencyNavIcon, bg: BubbleQuickRedIcon, path: "/emergency-contact" },
 ];
 
 const LOCATION_CACHE_KEY = "client_location_label";
@@ -84,12 +93,14 @@ interface ApiCategory {
   thumbnailUrl?: string | null;
   categoryLogoUrl?: string | null;
   image?: string | null;
+  icon?:string;
+  background?:string;
 }
 
 interface UiCategory {
   id: string;
   label: string;
-  bg: string;
+  bg: React.ComponentType<any>;
   Icon: () => JSX.Element;
   imageUrl: string | null;
 }
@@ -103,73 +114,119 @@ interface NearbyPharmacy {
   address: string;
 }
 
-const buildExpandedCategories = (allCategories: UiCategory[]) => {
-  return allCategories.map((cat) => {
-    if (cat.Icon !== MedicinePillIcon) {
-      return cat;
+// const buildExpandedCategories = (allCategories: UiCategory[]) => {
+//   return allCategories.map((cat) => {
+//     if (cat.Icon !== MedicinePillIcon) {
+//       return cat;
+//     }
+
+//     const seed = cat.label
+//       .split("")
+//       .reduce((acc, char) => acc + char.charCodeAt(0), 0);
+//     const index = seed % EXPANDED_MEDICINE_ICON_POOL.length;
+
+//     return {
+//       ...cat,
+//       Icon: EXPANDED_MEDICINE_ICON_POOL[index],
+//       bg: EXPANDED_MEDICINE_BG_POOL[index],
+//     };
+//   });
+// };
+
+const resolveCategoryVisual = (
+  bgName?: string,
+  iconName?: string
+) => {
+  // If explicit background or icon names are provided, map them to components.
+  const mapBg = (name: string) => {
+    switch (name) {
+      case "bubbleIconBlue":
+        return BubbleIconBlue;
+      case "bubbleIconPurple":
+        return BubbleIconPurple;
+      case "bubbleIconOrange":
+        return BubbleIconOrange;
+      case "bubbleIconYellow":
+        return BubbleIconYellow;
+      default:
+        // Fallback to default background component.
+        return BlueBannerIcon;
     }
+  };
 
-    const seed = cat.label
-      .split("")
-      .reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    const index = seed % EXPANDED_MEDICINE_ICON_POOL.length;
+  const mapIcon = (name: string) => {
+    switch (name) {
+      case "ThermometerIcon":
+        return ThermometerIcon;
+      case "GlucoseIcon":
+        return GlucoseIcon;
+      case "HeartCheckIcon":
+        return HeartCheckIcon;
+      case "VitaminIcon":
+        return VitaminIcon;
+      case "MedicinePillIcon":
+        return MedicinePillIcon;
+      default:
+        // Fallback to a generic icon.
+        return MedicinePillIcon;
+    }
+  };
 
-    return {
-      ...cat,
-      Icon: EXPANDED_MEDICINE_ICON_POOL[index],
-      bg: EXPANDED_MEDICINE_BG_POOL[index],
-    };
-  });
-};
-
-const resolveCategoryVisual = (label: string, categoryType?: string) => {
-  const normalized = label.toLowerCase();
-  const normalizedType = (categoryType || "").toLowerCase();
-
-  if (
-    normalized.includes("prescription") ||
-    normalized.includes("otc") ||
-    normalized.includes("medical") ||
-    normalized.includes("device") ||
-    normalized.includes("surgical") ||
-    normalized.includes("disposable") ||
-    normalizedType.includes("medicine") ||
-    normalized.includes("medicine") ||
-    normalized.includes("medic") ||
-    normalized.includes("drug") ||
-    normalized.includes("tablet") ||
-    normalized.includes("capsule")
-  ) {
-    return { bg: "#DCFCE7", Icon: MedicinePillIcon };
+  if (bgName) {
+    const bgComponent = mapBg(bgName);
+    const iconComponent = iconName ? mapIcon(iconName) : MedicinePillIcon;
+    return { bg: bgComponent, Icon: iconComponent };
   }
 
-  if (normalized.includes("fever") || normalized.includes("pain") || normalized.includes("analges")) {
-    return { bg: "#FDE8E8", Icon: ThermometerIcon };
-  }
-  if (normalized.includes("diabet") || normalized.includes("sugar") || normalized.includes("glucose")) {
-    return { bg: "#DBEAFE", Icon: GlucoseIcon };
-  }
-  if (normalized.includes("heart") || normalized.includes("card") || normalized.includes("bp") || normalized.includes("pressure")) {
-    return { bg: "#FFE4E9", Icon: HeartCheckIcon };
-  }
-  if (normalized.includes("vitamin") || normalized.includes("supplement") || normalized.includes("nutrition")) {
-    return { bg: "#FEF9EC", Icon: VitaminIcon };
-  }
-  if (normalized.includes("cold") || normalized.includes("flu") || normalized.includes("respir")) {
-    return { bg: "#E0F2FE", Icon: ThermometerIcon };
-  }
-  if (normalized.includes("kid") || normalized.includes("baby") || normalized.includes("child")) {
-    return { bg: "#F3E8FF", Icon: VitaminIcon };
-  }
-  if (normalized.includes("skin") || normalized.includes("derma") || normalized.includes("beauty")) {
-    return { bg: "#FCE7F3", Icon: HeartCheckIcon };
-  }
+  // // Existing heuristic based on label content.
+  // const normalized = label.toLowerCase();
+  // const normalizedType = (categoryType || "").toLowerCase();
 
-  const stableIndex = label
-    .split("")
-    .reduce((acc, char) => acc + char.charCodeAt(0), 0) % DEFAULT_CATS.length;
-  const fallback = DEFAULT_CATS[stableIndex];
-  return { bg: fallback.bg, Icon: fallback.Icon };
+  // if (
+  //   normalized.includes("prescription") ||
+  //   normalized.includes("otc") ||
+  //   normalized.includes("medical") ||
+  //   normalized.includes("device") ||
+  //   normalized.includes("surgical") ||
+  //   normalized.includes("disposable") ||
+  //   normalizedType.includes("medicine") ||
+  //   normalized.includes("medicine") ||
+  //   normalized.includes("medic") ||
+  //   normalized.includes("drug") ||
+  //   normalized.includes("tablet") ||
+  //   normalized.includes("capsule")
+  // ) {
+  //   return { bg: BlueBannerIcon, Icon: MedicinePillIcon };
+  // }
+
+  // if (normalized.includes("fever") || normalized.includes("pain") || normalized.includes("analges")) {
+  //   return { bg: BlueBannerIcon, Icon: ThermometerIcon };
+  // }
+  // if (normalized.includes("diabet") || normalized.includes("sugar") || normalized.includes("glucose")) {
+  //   return { bg: BlueBannerIcon, Icon: GlucoseIcon };
+  // }
+  // if (normalized.includes("heart") || normalized.includes("card") || normalized.includes("bp") || normalized.includes("pressure")) {
+  //   return { bg: BlueBannerIcon, Icon: HeartCheckIcon };
+  // }
+  // if (normalized.includes("vitamin") || normalized.includes("supplement") || normalized.includes("nutrition")) {
+  //   return { bg: BlueBannerIcon, Icon: VitaminIcon };
+  // }
+  // if (normalized.includes("cold") || normalized.includes("flu") || normalized.includes("respir")) {
+  //   return { bg: BlueBannerIcon, Icon: ThermometerIcon };
+  // }
+  // if (normalized.includes("kid") || normalized.includes("baby") || normalized.includes("child")) {
+  //   return { bg: BlueBannerIcon, Icon: VitaminIcon };
+  // }
+  // if (normalized.includes("skin") || normalized.includes("derma") || normalized.includes("beauty")) {
+  //   return { bg: BlueBannerIcon, Icon: HeartCheckIcon };
+  // }
+
+  // const stableIndex = label
+  //   .split("")
+  //   .reduce((acc, char) => acc + char.charCodeAt(0), 0) % DEFAULT_CATS.length;
+  // const fallback = DEFAULT_CATS[stableIndex];
+  return { bg: BlueBannerIcon, Icon: MedicinePillIcon };
+
 };
 
 /* ═══════════════════════════════════════
@@ -282,7 +339,9 @@ export default function Home() {
           })
           .map((cat) => {
             const label = (cat.categoryName || cat.name || "").trim();
-            const visual = resolveCategoryVisual(label, cat.categoryType);
+            const background = cat.background? cat.background: "bubbleIconBlue";
+            const icon = cat.icon? cat.icon: "HeartCheckIcon"; 
+            const visual = resolveCategoryVisual(background, icon);
             const imageUrl = cat.logoUrl || cat.iconUrl || cat.imageUrl || cat.thumbnailUrl || cat.categoryLogoUrl || cat.image || null;
 
             return {
@@ -365,7 +424,9 @@ export default function Home() {
     navigate(`/products/${encodeURIComponent(category)}`);
   };
 
-  const normalizedCategories = useMemo(() => buildExpandedCategories(categories), [categories]);
+  // const normalizedCategories = useMemo(() => buildExpandedCategories(categories), [categories]);
+  const normalizedCategories = useMemo(() => categories, [categories]);
+
   const visibleCategories = showAllCategories ? normalizedCategories : normalizedCategories.slice(0, 4);
 
   return (
@@ -374,7 +435,7 @@ export default function Home() {
       style={{ height: "844px", background: "#F7F8FA", fontFamily: "'Inter', system-ui, sans-serif" }}
     >
       {/* STATUS BAR */}
-      <div
+      {/* <div
         className="flex justify-between items-center px-7 pt-4 pb-1 text-white text-[12px] font-semibold"
         style={{ background: "hsl(var(--primary))" }}
       >
@@ -397,23 +458,23 @@ export default function Home() {
             <path d="M24 4.5v4a2 2 0 0 0 0-4z" fill="white" fillOpacity="0.4" />
           </svg>
         </div>
-      </div>
+      </div> */}
 
     {/* HEADER — rounded bottom corners, floats above white card */}
-      <div className="px-5 pt-2 pb-10" style={{ background: "hsl(var(--primary))", borderBottomLeftRadius: 32, borderBottomRightRadius: 32, position: "relative", zIndex: 10 }}>
+      <div className="px-5 pt-2 pb-5" style={{ background: "hsl(var(--primary))", borderBottomLeftRadius: 16, borderBottomRightRadius: 16, position: "relative", zIndex: 10 }}>
         {/* Location row */}
         <div className="flex justify-between items-center mb-3">
           <button
             onClick={() => setAddressOpen(true)}
             className="flex items-center gap-1.5 text-white text-[12.5px]"
           >
-            <HeaderLocationPinIcon />
-            <span className="opacity-80">Deliver: Home - <span className="font-semibold text-white">{deliveryLocation}</span></span>
-            <ChevronDownIcon />
+            <MarkerPinIcon width={20} height={20}/>
+            <span className="truncate max-w-[220px]" title={deliveryLocation}>Deliver: Home - <span className="text-white">{deliveryLocation}</span></span>
+            <ChevronDownIcon/>
           </button>
           <div className="flex gap-2">
             <button className="w-8 h-8 rounded-full bg-white bg-opacity-20 flex items-center justify-center">
-              <OutlineHeartIcon />
+              <HeartWhite width={18} height={18}/>
             </button>
             <button className="w-8 h-8 rounded-full bg-white bg-opacity-20 flex items-center justify-center relative">
               <BellIcon />
@@ -423,7 +484,7 @@ export default function Home() {
         </div>
 
         {/* Title */}
-        <h1 className="text-white text-[22px] font-bold mb-3">What do you need?</h1>
+        <div className="mb-3 text-[20px] text-white">What do you need?</div>
 
         {/* Search bar */}
         <button
@@ -455,38 +516,41 @@ export default function Home() {
           {/* ── CATEGORIES ── */}
           <div className="px-5 pt-14">
             <div className="flex justify-between items-center mb-4">
-              <span className="text-[16px] font-bold text-gray-900">Categories</span>
+              <span className="text-[16px] font-bold text-gray-600">Categories</span>
               <button
                 type="button"
                 onClick={() => setShowAllCategories((prev) => !prev)}
-                className="text-[13px] font-semibold px-3 py-1 rounded-full"
+                className="text-[13px] font-semibold px-3 py-1 rounded-2xl"
                 style={{ color: "hsl(var(--primary))", border: `1.5px solid hsl(var(--primary))` }}
               >
                 {showAllCategories ? "Show Less" : "View All"}
               </button>
             </div>
             <div className="grid grid-cols-4 gap-3">
-              {visibleCategories.map((cat) => (
-                <button key={cat.id} className="flex flex-col items-center gap-2" onClick={() => handleNavigate(cat.label)}>
-                  <div
-                    className="rounded-full flex items-center justify-center"
-                    style={{
-                      width: 72,
-                      height: 72,
-                      background: cat.bg,
-                    }}
-                  >
-                    <cat.Icon />
-                  </div>
-                  {/* Text label in white rounded pill with subtle border */}
-                  <span
-                    className="text-[12px] text-gray-800 font-medium text-center bg-white px-3 py-1 rounded-full whitespace-nowrap"
-                    style={{ border: "1px solid #E5E7EB" }}
-                  >
-                    {cat.label}
-                  </span>
-                </button>
-              ))}
+              {visibleCategories.map((cat) => {
+                const BgComponent = cat.bg;
+                return (
+                  <button key={cat.id} className="flex flex-col items-center gap-2" onClick={() => handleNavigate(cat.label)}>
+                    {/* {typeof cat.bg === "string" ? (
+                      <div className="rounded-full flex items-center justify-center" style={{ width: 72, height: 72, background: cat.bg }}>
+                        <cat.Icon />
+                      </div>
+                    ) : ( */}
+                      <div className="relative rounded-full flex items-center justify-center" style={{ width: 72, height: 72 }}>
+                        <BgComponent className="absolute inset-0 w-full h-full" />
+                        <cat.Icon />
+                      </div>
+                    {/* )} */}
+                    {/* Text label in white rounded pill with subtle border */}
+                    <span
+                      className="text-[12px] text-gray-800 font-medium text-center bg-white px-3 py-1 rounded-full whitespace-nowrap"
+                      style={{ border: "1px solid #E5E7EB" }}
+                    >
+                      {cat.label}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
           </div>
@@ -494,7 +558,7 @@ export default function Home() {
 
           {/* ── QUICK ACTIONS ── */}
           <div className="px-5 pt-6">
-            <span className="text-[16px] font-bold text-gray-900 block mb-4">Quick Actions</span>
+            <span className="text-[16px] font-bold text-gray-600 block mb-4">Quick Actions</span>
             <div className="flex gap-3">
               {ACTIONS.map((a) => (
                 <button
@@ -502,16 +566,9 @@ export default function Home() {
                   onClick={() => a.path && navigate(a.path)}
                   className="flex-1 flex flex-col items-center py-2"
                 >
-                  <div
-                    className="rounded-full flex items-center justify-center mb-2.5"
-                    style={{
-                      width: 72,
-                      height: 72,
-                      background: a.bg,
-                      boxShadow: "0 4px 16px rgba(0,0,0,0.07)",
-                    }}
-                  >
-                    <a.Illus />
+                  <div className="relative rounded-full flex items-center justify-center" style={{ width: 72, height: 72 }}>
+                    <a.bg className="absolute inset-0 w-full h-full" />
+                    <a.Illus className="absolute inset-0 w-full h-full object-contain" />
                   </div>
                   <span
                     className="text-[11.5px] font-semibold text-center leading-snug whitespace-pre-line"
@@ -529,11 +586,11 @@ export default function Home() {
         {/* ── NEARBY PHARMACIES ── */}
         <div className="px-5 pt-6">
           <div className="flex justify-between items-center mb-3">
-            <span className="text-[16px] font-bold text-gray-900">Nearby Pharmacies</span>
+            <span className="text-[16px] font-bold text-gray-600">Nearby Pharmacies</span>
             <button
               type="button"
               onClick={() => setShowAllNearbyPharmacies((prev) => !prev)}
-              className="text-[13px] font-semibold px-3 py-1 rounded-full"
+              className="text-[13px] font-semibold px-3 py-1 rounded-2xl"
               style={{ color: "hsl(var(--primary))", border: `1.5px solid hsl(var(--primary))` }}
             >
               {showAllNearbyPharmacies ? "Show Less" : "View All"}
@@ -595,16 +652,8 @@ export default function Home() {
           <div className="flex gap-3 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
 
             {/* Express Delivery card — blue */}
-            <div
-              className="flex-shrink-0 relative rounded-2xl overflow-hidden"
-              style={{
-                width: 308,
-                height: 100,
-                backgroundImage: `url(${blueBannerSvg})`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
-            >
+            <div className="flex-shrink-0 relative rounded-2xl overflow-hidden" style={{ width: 308, height: 100 }}>
+              <BlueBannerIcon width={308} height={100} className="absolute inset-0 w-full h-full" />
               <div className="absolute inset-0 px-4 py-3 flex flex-col justify-center">
                 <p className="font-bold text-[15px] leading-tight" style={{ color: "#0F52BA" }}>
                   Express Delivery&nbsp;<span className="font-bold">(2 hrs)</span>
@@ -618,22 +667,11 @@ export default function Home() {
                 alt="scooter"
                 className="absolute right-0 bottom-0 h-[88px] object-contain pointer-events-none"
               />
-              <div className="absolute bottom-3" style={{ right: 96 }}>
-                <RedPinIcon />
-              </div>
             </div>
 
             {/* Orange wallet card */}
-            <div
-              className="flex-shrink-0 relative rounded-2xl overflow-hidden"
-              style={{
-                width: 308,
-                height: 100,
-                backgroundImage: `url(${orangeBannerSvg})`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
-            >
+            <div className="flex-shrink-0 relative rounded-2xl overflow-hidden" style={{ width: 308, height: 100 }}>
+              <OrangeBannerIcon className="absolute inset-0 w-full h-full" />
               <div className="absolute inset-0 px-4 py-3 flex flex-col justify-center">
                 <p className="font-bold text-[15px] leading-tight text-white">
                   Open Wallet
