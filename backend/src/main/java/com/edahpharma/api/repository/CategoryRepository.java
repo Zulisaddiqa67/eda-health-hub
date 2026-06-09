@@ -24,6 +24,8 @@ public class CategoryRepository {
                 .parentId(rs.getString("parent_id"))
                 .categoryType(rs.getString("category_type"))
                 .description(rs.getString("description"))
+                .icon(rs.getString("icon"))
+                .background(rs.getString("background"))
                 .isActive(rs.getBoolean("is_active"))
                 .approvalStatus(rs.getString("approval_status"))
                 .createdByRole(rs.getString("created_by_role"))
@@ -46,13 +48,13 @@ public class CategoryRepository {
     public Category save(Category category) {
         if (category.getCategoryId() == null) {
             category.setCategoryId(java.util.UUID.randomUUID().toString());
-            String sql = "INSERT INTO categories (category_id, category_name, parent_id, category_type, description, is_active, approval_status, created_by_role, created_by_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            jdbcTemplate.update(sql, category.getCategoryId(), category.getCategoryName(), category.getParentId(), category.getCategoryType(), category.getDescription(), category.getIsActive(), 
+            String sql = "INSERT INTO categories (category_id, category_name, parent_id, category_type, description, icon, background, is_active, approval_status, created_by_role, created_by_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            jdbcTemplate.update(sql, category.getCategoryId(), category.getCategoryName(), category.getParentId(), category.getCategoryType(), category.getDescription(), category.getIcon(), category.getBackground(), category.getIsActive(), 
                 category.getApprovalStatus() != null ? category.getApprovalStatus() : "APPROVED", 
                 category.getCreatedByRole(), category.getCreatedById());
         } else {
-            String sql = "UPDATE categories SET category_name = ?, parent_id = ?, category_type = ?, description = ?, is_active = ?, approval_status = ? WHERE category_id = ?";
-            jdbcTemplate.update(sql, category.getCategoryName(), category.getParentId(), category.getCategoryType(), category.getDescription(), category.getIsActive(), category.getApprovalStatus(), category.getCategoryId());
+            String sql = "UPDATE categories SET category_name = ?, parent_id = ?, category_type = ?, description = ?, icon = ?, background = ?, is_active = ?, approval_status = ? WHERE category_id = ?";
+            jdbcTemplate.update(sql, category.getCategoryName(), category.getParentId(), category.getCategoryType(), category.getDescription(), category.getIcon(), category.getBackground(), category.getIsActive(), category.getApprovalStatus(), category.getCategoryId());
         }
         return category;
     }

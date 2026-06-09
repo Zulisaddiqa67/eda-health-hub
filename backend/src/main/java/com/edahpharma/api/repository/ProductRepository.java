@@ -6,6 +6,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -118,6 +119,7 @@ public class ProductRepository {
                      COALESCE(chain_inv.min_stocks, 0) AS min_stocks
                  FROM products p
                  LEFT JOIN categories c ON c.category_id = p.category_id
+                 LEFT JOIN categories pc ON pc.category_id = c.parent_id
                  JOIN (
                   SELECT product_id,
                       SUM(available_stocks) AS total_stock,
@@ -130,6 +132,86 @@ public class ProductRepository {
                  ) chain_inv ON chain_inv.product_id = p.product_id
                  """;
 
+            private static final String BRANCH_SELECT = """
+                 SELECT p.product_id,
+                     p.product_name,
+                     p.product_sku,
+                     p.product_type,
+                     p.category_id,
+                     c.category_name,
+                     p.brand_name,
+                     p.manufacturer,
+                     p.active_salt,
+                     p.salt_strength,
+                     p.dosage_form,
+                     p.pack_size,
+                     p.description,
+                     p.image_url,
+                     p.file_id,
+                     p.is_prescription_required,
+                     p.status,
+                     p.created_at,
+                     p.updated_at,
+                     p.created_by,
+                     COALESCE(branch_inv.total_stock, 0) AS stock_quantity,
+                     branch_inv.min_price AS min_price,
+                     branch_inv.max_price AS max_price,
+                     COALESCE(branch_inv.min_stocks, 0) AS min_stocks
+                 FROM products p
+                 LEFT JOIN categories c ON c.category_id = p.category_id
+                 LEFT JOIN categories pc ON pc.category_id = c.parent_id
+                 JOIN (
+                  SELECT item_id AS product_id,
+                      SUM(stocks) AS total_stock,
+                      MIN(price) AS min_price,
+                      MAX(price) AS max_price,
+                      MIN(min_stock) AS min_stocks
+                  FROM branches_stock_price
+                  WHERE branch_id = ? AND item_type = 'PRODUCT'
+                  GROUP BY item_id
+                 ) branch_inv ON branch_inv.product_id = p.product_id
+                 """;
+
+            private static final String BRANCH_IDS_SELECT = """
+                 SELECT p.product_id,
+                     p.product_name,
+                     p.product_sku,
+                     p.product_type,
+                     p.category_id,
+                     c.category_name,
+                     p.brand_name,
+                     p.manufacturer,
+                     p.active_salt,
+                     p.salt_strength,
+                     p.dosage_form,
+                     p.pack_size,
+                     p.description,
+                     p.image_url,
+                     p.file_id,
+                     p.is_prescription_required,
+                     p.status,
+                     p.created_at,
+                     p.updated_at,
+                     p.created_by,
+                     COALESCE(branch_inv.total_stock, 0) AS stock_quantity,
+                     branch_inv.min_price AS min_price,
+                     branch_inv.max_price AS max_price,
+                     COALESCE(branch_inv.min_stocks, 0) AS min_stocks
+                 FROM products p
+                 LEFT JOIN categories c ON c.category_id = p.category_id
+                 LEFT JOIN categories pc ON pc.category_id = c.parent_id
+                 JOIN (
+                  SELECT item_id AS product_id,
+                      SUM(stocks) AS total_stock,
+                      MIN(price) AS min_price,
+                      MAX(price) AS max_price,
+                      MIN(min_stock) AS min_stocks
+                  FROM branches_stock_price
+                  WHERE branch_id IN (%s) AND item_type = 'PRODUCT'
+                  GROUP BY item_id
+                 ) branch_inv ON branch_inv.product_id = p.product_id
+                 """;
+
     public List<Product> findAll() {
         String sql = BASE_SELECT + " ORDER BY p.updated_at DESC";
         return jdbcTemplate.query(sql, rowMapper);
@@ -138,6 +220,51 @@ public class ProductRepository {
     public List<Product> findAllByChainId(String chainId) {
         String sql = CHAIN_SELECT + " ORDER BY p.updated_at DESC";
         return jdbcTemplate.query(sql, rowMapper, chainId);
+    }
+
+    public List<Product> findAllByBranchId(String branchId) {
+        String sql = BRANCH_SELECT + " ORDER BY p.updated_at DESC";
+        return jdbcTemplate.query(sql, rowMapper, branchId);
+    }
+
+    public List<Product> findAllByBranchIdAndCategory(String branchId, String categoryName) {
+        String sql = BRANCH_SELECT + " WHERE (LOWER(c.category_name) LIKE ? OR LOWER(pc.category_name) LIKE ? OR LOWER(p.product_type) LIKE ? OR LOWER(p.brand_name) LIKE ?) ORDER BY p.updated_at DESC";
+        String normalizedCategory = categoryName == null ? "" : "%" + categoryName.trim().toLowerCase() + "%";
+        return jdbcTemplate.query(sql, rowMapper, branchId, normalizedCategory, normalizedCategory, normalizedCategory, normalizedCategory);
+    }
+
+    public List<Product> findAllByBranchIds(List<String> branchIds) {
+        if (branchIds == null || branchIds.isEmpty()) {
+            return List.of();
+        }
+        String placeholders = String.join(",", Collections.nCopies(branchIds.size(), "?"));
+        String sql = String.format(BRANCH_IDS_SELECT, placeholders) + " ORDER BY p.updated_at DESC";
+        return jdbcTemplate.query(sql, rowMapper, branchIds.toArray());
+    }
+
+    public List<Product> findAllByBranchIdsAndCategory(List<String> branchIds, String categoryName) {
+        if (branchIds == null || branchIds.isEmpty()) {
+            return List.of();
+        }
+        String placeholders = String.join(",", Collections.nCopies(branchIds.size(), "?"));
+        String sql = String.format(BRANCH_IDS_SELECT, placeholders) + " WHERE (LOWER(c.category_name) LIKE ? OR LOWER(pc.category_name) LIKE ? OR LOWER(p.product_type) LIKE ? OR LOWER(p.brand_name) LIKE ?) ORDER BY p.updated_at DESC";
+        String normalizedCategory = categoryName == null ? "" : "%" + categoryName.trim().toLowerCase() + "%";
+        Object[] params = new Object[branchIds.size() + 4];
+        int index = 0;
+        for (String branchId : branchIds) {
+            params[index++] = branchId;
+        }
+        params[index++] = normalizedCategory;
+        params[index++] = normalizedCategory;
+        params[index++] = normalizedCategory;
+        params[index] = normalizedCategory;
+        return jdbcTemplate.query(sql, rowMapper, params);
+    }
+
+    public List<Product> findAllByChainIdAndCategory(String chainId, String categoryName) {
+        String sql = CHAIN_SELECT + " WHERE (LOWER(c.category_name) LIKE ? OR LOWER(pc.category_name) LIKE ? OR LOWER(p.product_type) LIKE ? OR LOWER(p.brand_name) LIKE ?) ORDER BY p.updated_at DESC";
+        String normalizedCategory = categoryName == null ? "" : "%" + categoryName.trim().toLowerCase() + "%";
+        return jdbcTemplate.query(sql, rowMapper, chainId, normalizedCategory, normalizedCategory, normalizedCategory, normalizedCategory);
     }
 
     public Optional<Product> findById(String id) {
