@@ -72,6 +72,92 @@ public class ProductService {
         return searchProducts(query, safeLimit);
     }
 
+    public List<ProductResponse> getNearbyProducts(java.math.BigDecimal latitude, java.math.BigDecimal longitude, double radiusMeters, int limit, String category, String branchId) {
+        if (latitude == null || longitude == null) {
+            return List.of();
+        }
+
+        int safeLimit = Math.max(1, Math.min(limit, 100));
+        double safeRadius = radiusMeters > 0 ? radiusMeters : 25000;
+        int branchLimit = Math.max(1, Math.min(safeLimit, 10));
+
+        if (branchId != null && !branchId.isBlank()) {
+            Branch selectedBranch = branchRepository.findById(branchId).orElse(null);
+            if (selectedBranch == null) {
+                return List.of();
+            }
+
+            List<Product> products = category == null || category.trim().isEmpty()
+                    ? productRepository.findAllByBranchId(branchId)
+                    : productRepository.findAllByBranchIdAndCategory(branchId, category.trim());
+
+            List<ProductResponse> responses = products.stream()
+                    .limit(safeLimit)
+                    .map(this::mapToResponse)
+                    .collect(Collectors.toList());
+
+            for (ProductResponse response : responses) {
+                response.setBranchId(selectedBranch.getBranchId());
+                response.setBranchName(selectedBranch.getBranchName());
+            }
+
+            return responses;
+        }
+
+        List<Branch> branches = branchRepository.findNearby(latitude, longitude, safeRadius, branchLimit);
+        if (branches.isEmpty()) {
+            return List.of();
+        }
+
+        List<String> branchIds = branches.stream()
+                .map(Branch::getBranchId)
+                .filter(id -> id != null && !id.isBlank())
+                .toList();
+        if (branchIds.isEmpty()) {
+            return List.of();
+        }
+
+        List<Product> products = category == null || category.trim().isEmpty()
+                ? productRepository.findAllByBranchIds(branchIds)
+                : productRepository.findAllByBranchIdsAndCategory(branchIds, category.trim());
+
+        List<ProductResponse> responses = products.stream()
+                .limit(safeLimit)
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+
+        // For aggregated results across multiple nearby branches, attach the specific
+        // branch that provides the best (lowest) price for each product when possible.
+        for (ProductResponse response : responses) {
+            try {
+                java.util.List<com.edahpharma.api.model.BranchStockPrice> branchPrices = branchStockPriceRepository.findByItemIdAndItemType(response.getProductId(), "PRODUCT");
+                java.util.Optional<com.edahpharma.api.model.BranchStockPrice> best = branchPrices.stream()
+                        .filter(bp -> bp.getBranchId() != null && branchIds.contains(bp.getBranchId()))
+                        .filter(bp -> bp.getPrice() != null)
+                        .min(java.util.Comparator.comparing(com.edahpharma.api.model.BranchStockPrice::getPrice));
+
+                if (best.isPresent()) {
+                    String srcBranchId = best.get().getBranchId();
+                    com.edahpharma.api.model.Branch b = branchRepository.findById(srcBranchId).orElse(null);
+                    response.setBranchId(b != null ? b.getBranchId() : srcBranchId);
+                    response.setBranchName(b != null ? b.getBranchName() : srcBranchId);
+                    // If branch-specific price exists, prefer showing that price
+                    if (best.get().getPrice() != null) {
+                        response.setPrice(best.get().getPrice());
+                    }
+                } else {
+                    response.setBranchId(null);
+                    response.setBranchName("All pharmacies");
+                }
+            } catch (Exception ex) {
+                response.setBranchId(null);
+                response.setBranchName("All pharmacies");
+            }
+        }
+
+        return responses;
+    }
+
     public List<ProductBranchStockRequest> getBranchPricingByItemId(String itemId) {
         if (itemId == null || itemId.isBlank()) {
             return List.of();

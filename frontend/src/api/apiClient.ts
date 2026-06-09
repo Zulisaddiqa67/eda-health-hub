@@ -11,6 +11,9 @@ const getApiBaseCandidates = () => {
 
   if (BASE_URL) {
     candidates.push(BASE_URL);
+  } else {
+    // Prefer same-origin /api calls when frontend is served behind a proxy.
+    candidates.push("");
   }
 
   if (typeof window !== "undefined") {

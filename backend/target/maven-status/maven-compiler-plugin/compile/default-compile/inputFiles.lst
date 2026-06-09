@@ -94,4 +94,5 @@
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/service/OrderService.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/service/OtpService.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/service/ProductService.java
+/home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/util/ConfigUtil.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/util/UuidUtil.java

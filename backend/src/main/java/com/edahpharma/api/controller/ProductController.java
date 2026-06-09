@@ -4,6 +4,7 @@ import com.edahpharma.api.dto.product.ProductRequest;
 import com.edahpharma.api.dto.product.ProductResponse;
 import com.edahpharma.api.dto.product.ProductBranchStockRequest;
 import com.edahpharma.api.service.ProductService;
+import com.edahpharma.api.util.ConfigUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +19,7 @@ import java.util.List;
 public class ProductController {
 
     private final ProductService productService;
+    private final ConfigUtil configUtil;
 
     @GetMapping
     public ResponseEntity<List<ProductResponse>> getAllProducts() {
@@ -56,6 +58,19 @@ public class ProductController {
         return ResponseEntity.ok(productService.fetchProducts(query, limit));
     }
 
+    @GetMapping("/nearby")
+    public ResponseEntity<List<ProductResponse>> getNearbyProducts(
+            @RequestParam java.math.BigDecimal latitude,
+            @RequestParam java.math.BigDecimal longitude,
+            @RequestParam(value = "limit", defaultValue = "20") int limit,
+            @RequestParam(value = "radiusMeters", defaultValue = "25000") double radiusMeters,
+            @RequestParam(value = "category", required = false) String category,
+            @RequestParam(value = "branchId", required = false) String branchId
+    ) {
+        double safeRadius = resolveNearbyRadiusMeters(radiusMeters);
+        return ResponseEntity.ok(productService.getNearbyProducts(latitude, longitude, safeRadius, limit, category, branchId));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> getProductById(@PathVariable String id) {
         return ResponseEntity.ok(productService.getProductById(id));
@@ -80,6 +95,18 @@ public class ProductController {
     public ResponseEntity<Void> updateBranchPricing(@PathVariable String id, @RequestBody java.util.List<ProductBranchStockRequest> branchPricing) {
         productService.updateBranchPricing(id, branchPricing);
         return ResponseEntity.noContent().build();
+    }
+
+    private double resolveNearbyRadiusMeters(double requestedRadiusMeters) {
+        String configuredRadiusKm = configUtil.getSpecificConfig("PHARMA_RADIUS_CIRCLE_IN_KM", "value");
+        if (configuredRadiusKm != null && !configuredRadiusKm.isBlank()) {
+            try {
+                return new java.math.BigDecimal(configuredRadiusKm.trim()).multiply(java.math.BigDecimal.valueOf(1000)).doubleValue();
+            } catch (NumberFormatException ignored) {
+                // Fall back to the requested value if config is malformed.
+            }
+        }
+        return requestedRadiusMeters > 0 ? requestedRadiusMeters : 25000;
     }
 
     @DeleteMapping("/{id}")
