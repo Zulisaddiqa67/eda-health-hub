@@ -161,7 +161,7 @@ const resolveCategoryVisual = (
         return BubbleIconYellow;
       default:
         // Fallback to default background component.
-        return BlueBannerIcon;
+        return BubbleIconOrange;
     }
   };
 
@@ -693,11 +693,11 @@ export default function Home() {
         </div>
 
         {/* ── EXPRESS DELIVERY ── */}
-        <div className="px-4 pt-4 pb-4">
+        <div className="px-4 pt-4">
           <div className="flex gap-3 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
 
             {/* Express Delivery card — blue */}
-            <div className="flex-shrink-0 relative rounded-2xl overflow-hidden" style={{ width: 308, height: 100 }}>
+            <div className="flex-shrink-0 relative rounded-3xl overflow-hidden" style={{ width: 308, height: 100 }}>
               <BlueBannerIcon width={308} height={100} className="absolute inset-0 w-full h-full" />
               <div className="absolute inset-0 px-4 py-3 flex flex-col justify-center">
                 <p className="font-bold text-[15px] leading-tight" style={{ color: "#0F52BA" }}>

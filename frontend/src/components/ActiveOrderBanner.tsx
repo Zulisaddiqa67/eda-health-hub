@@ -11,7 +11,7 @@ const ActiveOrderBanner = ({ fixed = true }: { fixed?: boolean }) => {
   return (
     <div className={`${fixed ? "fixed md:hidden z-40" : "absolute z-30"} bottom-20 left-0 right-0 px-4 pb-3`}>
       <div
-        className="max-w-2xl mx-auto flex items-center justify-between gap-3 rounded-3xl px-5 py-3.5"
+        className="max-w-2xl mx-auto flex items-center justify-between gap-3 rounded-3xl px-5 py-1"
         style={{ 
           background: "#E6F4FE", 
           border: "1.5px solid #BFE0FD", 
@@ -28,7 +28,7 @@ const ActiveOrderBanner = ({ fixed = true }: { fixed?: boolean }) => {
         </div>
         <button
           onClick={() => navigate("/track-order")}
-          className="shrink-0 px-4 py-2 rounded-full bg-white text-[12px] font-bold flex items-center gap-1 transition-all hover:bg-gray-50"
+          className="shrink-0 px-2 py-1  rounded-full bg-white text-[12px] font-bold flex items-center transition-all hover:bg-gray-50"
           style={{ 
             color: "#0091FF",
             border: "1px solid #BFE0FD",
