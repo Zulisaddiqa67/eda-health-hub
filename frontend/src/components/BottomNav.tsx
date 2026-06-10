@@ -277,7 +277,7 @@ export default function BottomNav({
                           : "scale(1)",
                         transition:
                           "transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1)",
-                        color: active ? "#FFFFFF" : "#4B5563",
+                        color: active ? "hsl(var(--primary))" : "#4B5563",
                       }}
                     >
                       <TabIcon id={item.id} active={active} />
