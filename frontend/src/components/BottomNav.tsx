@@ -303,9 +303,9 @@ export default function BottomNav({
                     <span
                       className="text-[10px] font-semibold"
                       style={{
-                        color: active ? "#FFFFFF" : "#6B7280",
+                        color: active ? "hsl(var(--primary))" : "#6B7280",
                         textShadow: active
-                          ? "0 1px 2px rgba(0,0,0,0.18)"
+                          ? "0 1px 0 rgba(255,255,255,0.7)"
                           : "none",
                         transition: "color 400ms ease",
                       }}
