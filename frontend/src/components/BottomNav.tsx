@@ -227,9 +227,12 @@ export default function BottomNav({
                   className="w-full h-full rounded-full"
                   style={{
                     background:
-                      "linear-gradient(180deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.85) 100%)",
+                      "linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(225,240,255,0.55) 45%, rgba(190,220,245,0.45) 100%)",
                     boxShadow:
-                      "0 8px 22px -6px hsl(var(--primary) / 0.55), inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -2px 4px rgba(0,0,0,0.12)",
+                      "0 8px 22px -6px rgba(120,170,210,0.45), 0 0 18px rgba(255,255,255,0.6), inset 0 1px 0 rgba(255,255,255,1), inset 0 -2px 6px rgba(160,200,230,0.35), inset 0 0 12px rgba(255,255,255,0.55)",
+                    border: "1px solid rgba(255,255,255,0.85)",
+                    backdropFilter: "blur(10px)",
+                    WebkitBackdropFilter: "blur(10px)",
                   }}
                 />
               </div>
