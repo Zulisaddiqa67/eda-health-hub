@@ -560,8 +560,8 @@ export default function Home() {
         >
           {/* ── CATEGORIES ── */}
           <div className="px-5 pt-14">
-            <div className="flex justify-between items-center mb-4">
-              <span className="text-[16px] font-bold text-gray-600">Categories</span>
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-[16px] font-bold text-gray-700">Categories</span>
               <button
                 type="button"
                 onClick={() => setShowAllCategories((prev) => !prev)}
@@ -603,7 +603,7 @@ export default function Home() {
 
           {/* ── QUICK ACTIONS ── */}
           <div className="px-5 pt-6">
-            <span className="text-[16px] font-bold text-gray-600 block mb-4">Quick Actions</span>
+            <span className="text-[16px] font-bold text-gray-700 block mb-2">Quick Actions</span>
             <div className="flex gap-3">
               {ACTIONS.map((a) => (
                 <button
@@ -611,7 +611,7 @@ export default function Home() {
                   onClick={() => a.path && navigate(a.path)}
                   className="flex-1 flex flex-col items-center py-2"
                 >
-                  <div className="relative rounded-full flex items-center justify-center" style={{ width: 72, height: 72 }}>
+                  <div className="relative rounded-full flex items-center justify-center" style={{ width: 80, height: 80 }}>
                     <a.bg className="absolute inset-0 w-full h-full" />
                     <a.Illus className="absolute inset-0 w-full h-full object-contain" />
                   </div>
@@ -631,7 +631,7 @@ export default function Home() {
         {/* ── NEARBY PHARMACIES ── */}
         <div className="px-5 pt-6">
           <div className="flex justify-between items-center mb-3">
-            <span className="text-[16px] font-bold text-gray-600">Nearby Pharmacies</span>
+            <span className="text-[16px] font-bold text-gray-700">Nearby Pharmacies</span>
             <button
               type="button"
               onClick={() => setShowAllNearbyPharmacies((prev) => !prev)}
