@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import {
   HomeNavIcon,
   HealthNavIcon,
@@ -57,6 +58,44 @@ export default function BottomNav({
   const resolvedActiveTab = activeTab || getActiveTabFromPath(location.pathname);
   const activeIndex = TABS.findIndex((t) => t.id === resolvedActiveTab);
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [pill, setPill] = useState({ x: 0, w: 0 });
+  const [prevIndex, setPrevIndex] = useState(activeIndex);
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  const measure = () => {
+    const el = tabRefs.current[activeIndex];
+    const c = containerRef.current;
+    if (!el || !c) return;
+    const er = el.getBoundingClientRect();
+    const cr = c.getBoundingClientRect();
+    setPill({ x: er.left - cr.left, w: er.width });
+  };
+
+  useEffect(() => {
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (containerRef.current) ro.observe(containerRef.current);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeIndex]);
+
+  useEffect(() => {
+    if (prevIndex !== activeIndex) {
+      setIsAnimating(true);
+      const t = setTimeout(() => {
+        setIsAnimating(false);
+        setPrevIndex(activeIndex);
+      }, 620);
+      return () => clearTimeout(t);
+    }
+  }, [activeIndex, prevIndex]);
+
   const handleTabClick = (tabId: string) => {
     if (onChange) {
       onChange(tabId);
@@ -69,27 +108,47 @@ export default function BottomNav({
     }
   };
 
+  // Liquid stretch: when moving, the pill stretches between prev and current
+  const prevEl = tabRefs.current[prevIndex];
+  const currEl = tabRefs.current[activeIndex];
+  let liquidX = pill.x;
+  let liquidW = pill.w;
+  if (isAnimating && prevEl && currEl && containerRef.current) {
+    const cr = containerRef.current.getBoundingClientRect();
+    const pr = prevEl.getBoundingClientRect();
+    const ar = currEl.getBoundingClientRect();
+    const left = Math.min(pr.left, ar.left) - cr.left;
+    const right = Math.max(pr.right, ar.right) - cr.left;
+    liquidX = left;
+    liquidW = right - left;
+  }
+
   return (
     <>
-      {/* SVG filter for liquid glass distortion */}
+      {/* SVG filter for goo / liquid metaball effect */}
       <svg className="absolute w-0 h-0" aria-hidden="true">
         <defs>
-          <filter id="liquid-glass" x="-20%" y="-20%" width="140%" height="140%">
+          <filter id="liquid-goo">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+            <feColorMatrix
+              in="blur"
+              mode="matrix"
+              values="1 0 0 0 0
+                      0 1 0 0 0
+                      0 0 1 0 0
+                      0 0 0 22 -11"
+              result="goo"
+            />
+            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+          </filter>
+          <filter id="liquid-distort">
             <feTurbulence
               type="fractalNoise"
-              baseFrequency="0.012 0.012"
+              baseFrequency="0.015"
               numOctaves="2"
-              seed="7"
-              result="noise"
+              seed="3"
             />
-            <feGaussianBlur in="noise" stdDeviation="2" result="softNoise" />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="softNoise"
-              scale="8"
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
+            <feDisplacementMap in="SourceGraphic" scale="6" />
           </filter>
         </defs>
       </svg>
@@ -102,93 +161,120 @@ export default function BottomNav({
       >
         <div
           className="relative pointer-events-auto"
-          style={{
-            width: "calc(100% - 28px)",
-            maxWidth: 460,
-          }}
+          style={{ width: "calc(100% - 28px)", maxWidth: 460 }}
         >
-          {/* Outer glow */}
+          {/* Outer ambient shadow */}
           <div
             aria-hidden
-            className="absolute inset-0 rounded-[36px] pointer-events-none"
+            className="absolute inset-0 rounded-full pointer-events-none"
             style={{
               boxShadow:
-                "0 24px 60px -16px rgba(15, 23, 42, 0.35), 0 8px 24px -8px rgba(15, 23, 42, 0.18)",
+                "0 28px 60px -18px rgba(15, 23, 42, 0.45), 0 10px 24px -10px rgba(15, 23, 42, 0.22)",
             }}
           />
 
-          {/* Glass capsule */}
+          {/* Glass pill capsule (iOS 26 Phone style) */}
           <div
-            className="relative overflow-hidden rounded-[36px]"
+            ref={containerRef}
+            className="relative overflow-hidden rounded-full"
             style={{
               background:
-                "linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.25) 50%, rgba(255,255,255,0.45) 100%)",
-              backdropFilter: "blur(22px) saturate(180%)",
-              WebkitBackdropFilter: "blur(22px) saturate(180%)",
-              border: "1px solid rgba(255,255,255,0.55)",
+                "linear-gradient(180deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0.55) 100%)",
+              backdropFilter: "blur(28px) saturate(200%)",
+              WebkitBackdropFilter: "blur(28px) saturate(200%)",
+              border: "1px solid rgba(255,255,255,0.7)",
               boxShadow:
-                "inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(255,255,255,0.25), inset 0 0 30px rgba(255,255,255,0.18)",
+                "inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(0,0,0,0.05), inset 0 0 24px rgba(255,255,255,0.2)",
             }}
           >
-            {/* Liquid distortion layer */}
+            {/* refracted color wash */}
             <div
               aria-hidden
-              className="absolute inset-0 opacity-60 pointer-events-none"
+              className="absolute inset-0 opacity-50 pointer-events-none"
               style={{
                 background:
-                  "radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,0.6), transparent 60%), radial-gradient(120% 80% at 80% 100%, rgba(255,255,255,0.4), transparent 60%)",
-                filter: "url(#liquid-glass)",
-                mixBlendMode: "screen",
+                  "radial-gradient(60% 100% at 10% 0%, hsl(var(--primary) / 0.18), transparent 60%), radial-gradient(60% 100% at 95% 100%, rgba(99,102,241,0.18), transparent 60%)",
+                filter: "url(#liquid-distort)",
               }}
             />
 
-            {/* Specular highlight on top edge */}
+            {/* Specular top edge */}
             <div
               aria-hidden
-              className="absolute left-6 right-6 top-0 h-px pointer-events-none"
+              className="absolute left-8 right-8 top-0 h-px pointer-events-none"
               style={{
                 background:
-                  "linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent)",
+                  "linear-gradient(90deg, transparent, rgba(255,255,255,1), transparent)",
               }}
             />
 
-            {/* Liquid active pill indicator */}
-            {activeIndex >= 0 && (
+            {/* Liquid sliding pill (with goo stretch) */}
+            <div
+              aria-hidden
+              className="absolute inset-y-0 pointer-events-none"
+              style={{ filter: "url(#liquid-goo)" }}
+            >
               <div
-                className="absolute top-1.5 bottom-1.5 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] pointer-events-none"
+                className="absolute top-1.5 bottom-1.5"
                 style={{
-                  width: `calc((100% - 12px) / ${TABS.length})`,
-                  left: `calc(6px + ((100% - 12px) / ${TABS.length}) * ${activeIndex})`,
+                  left: liquidX,
+                  width: liquidW,
+                  transition:
+                    "left 580ms cubic-bezier(0.7, -0.2, 0.2, 1.4), width 580ms cubic-bezier(0.7, -0.2, 0.2, 1.4)",
                 }}
               >
                 <div
-                  className="w-full h-full rounded-[28px]"
+                  className="w-full h-full rounded-full"
                   style={{
                     background:
-                      "linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.65))",
+                      "linear-gradient(180deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.85) 100%)",
                     boxShadow:
-                      "0 6px 18px -6px hsl(var(--primary) / 0.45), inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(0,0,0,0.05)",
-                    border: "1px solid rgba(255,255,255,0.8)",
+                      "0 8px 22px -6px hsl(var(--primary) / 0.55), inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -2px 4px rgba(0,0,0,0.12)",
                   }}
                 />
               </div>
-            )}
+            </div>
+
+            {/* Pill specular highlight (rides on top of liquid) */}
+            <div
+              className="absolute top-1.5 bottom-1.5 pointer-events-none"
+              style={{
+                left: pill.x,
+                width: pill.w,
+                transition:
+                  "left 520ms cubic-bezier(0.34, 1.56, 0.64, 1), width 520ms cubic-bezier(0.34, 1.56, 0.64, 1)",
+              }}
+            >
+              <div
+                className="absolute left-3 right-3 top-1 h-1/3 rounded-full"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(255,255,255,0.55), transparent)",
+                }}
+              />
+            </div>
 
             {/* Tabs */}
             <div className="relative flex items-center px-1.5 py-2">
-              {TABS.map((item) => {
+              {TABS.map((item, idx) => {
                 const active = item.id === resolvedActiveTab;
                 const badge = item.id === "cart" ? cartBadge : 0;
                 return (
                   <button
                     key={item.id}
+                    ref={(el) => (tabRefs.current[idx] = el)}
                     onClick={() => handleTabClick(item.id)}
-                    className="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 relative transition-transform active:scale-90"
+                    className="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 relative transition-transform active:scale-90"
                   >
                     <div
-                      className="relative transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+                      className="relative"
                       style={{
-                        transform: active ? "translateY(-2px) scale(1.05)" : "none",
+                        transform: active
+                          ? "translateY(-1px) scale(1.08)"
+                          : "scale(1)",
+                        transition:
+                          "transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1)",
+                        color: active ? "#FFFFFF" : "#4B5563",
                       }}
                     >
                       <TabIcon id={item.id} active={active} />
@@ -197,14 +283,14 @@ export default function BottomNav({
                           className="absolute -top-1.5 -right-2 flex items-center justify-center text-white font-bold"
                           style={{
                             background:
-                              "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.85))",
+                              "linear-gradient(135deg, #FF3B30, #FF6B5A)",
                             borderRadius: 999,
                             minWidth: 16,
                             height: 16,
                             fontSize: 9,
                             paddingInline: 4,
                             border: "1.5px solid rgba(255,255,255,0.95)",
-                            boxShadow: "0 2px 6px hsl(var(--primary) / 0.4)",
+                            boxShadow: "0 2px 6px rgba(255,59,48,0.45)",
                           }}
                         >
                           {badge}
@@ -212,12 +298,13 @@ export default function BottomNav({
                       )}
                     </div>
                     <span
-                      className="text-[10px] font-semibold transition-colors duration-300"
+                      className="text-[10px] font-semibold"
                       style={{
-                        color: active ? "hsl(var(--primary))" : "#6B7280",
+                        color: active ? "#FFFFFF" : "#6B7280",
                         textShadow: active
-                          ? "0 1px 0 rgba(255,255,255,0.6)"
+                          ? "0 1px 2px rgba(0,0,0,0.18)"
                           : "none",
+                        transition: "color 400ms ease",
                       }}
                     >
                       {item.label}
