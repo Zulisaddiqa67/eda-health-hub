@@ -118,6 +118,7 @@ interface UiCategory {
 
 interface NearbyPharmacy {
   id: string;
+  branchId: string;
   name: string;
   distance: string;
   time: string;
@@ -431,12 +432,14 @@ export default function Home() {
         }
 
         const mapped = payload.map((branch, index) => {
+          const branchId = String(branch.branchId || branch.branch_id || branch.id || branch.email || `branch-${index}`);
           const distanceKm = branch.distanceKm ?? branch.distance_km;
           const etaMinutes = branch.etaMinutes ?? branch.eta_minutes;
           const status = branch.status || branch.branch_status || "";
 
           return {
-            id: String(branch.branchId || branch.branch_id || branch.id || branch.email || `branch-${index}`),
+            id: branchId,
+            branchId,
             name: branch.branchName || branch.branch_name || branch.email || "Unknown Branch",
             distance: distanceKm != null ? `${Number(distanceKm).toFixed(1)} km` : "Nearby",
             time: etaMinutes != null ? `${etaMinutes} min` : "15 min",
@@ -652,7 +655,7 @@ export default function Home() {
                 key={p.id}
                 className="bg-white rounded-2xl px-4 py-3 flex items-center gap-3 text-left"
                 style={{ boxShadow: "0 2px 10px rgba(0,0,0,0.06)", border: "1px solid #F3F4F6" }}
-                onClick={() => handleBranchNavigate(p.id)}
+                onClick={() => handleBranchNavigate(p.branchId)}
               >
                 <div
                   className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"

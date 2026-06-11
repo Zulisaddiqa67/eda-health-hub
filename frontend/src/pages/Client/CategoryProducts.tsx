@@ -28,6 +28,7 @@ interface Product {
   description?: string;
   discountPrice?: number;
   branchName?: string;
+  branchId?: string;
 }
 
 interface BranchOption {
@@ -70,12 +71,9 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
   const activeBranchOption = branchOptions.find((branch) => branch.branchId === activeBranchId);
   const activeBranchLabel = activeBranchId ? activeBranchOption?.branchName ?? selectedBranch : "All nearby pharmacies";
 
-  useEffect(() => {
-    const branchId = searchParams.get("branchId") ?? "";
-    if (branchId && branchId !== activeBranchId) {
-      setActiveBranchId(branchId);
-    }
-  }, [searchParams, activeBranchId]);
+  const listingKey = (p: Product) => `${p.productId}::${p.branchId ?? p.branchName ?? ""}`;
+
+  // Sync selectedBranch label when activeBranchId or branchOptions change
   useEffect(() => {
     if (activeBranchId) {
       const activeOption = branchOptions.find((option) => option.branchId === activeBranchId);
@@ -87,15 +85,14 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
     }
   }, [activeBranchId, branchOptions]);
 
-  // Load category label if we have a category ID
+  // Load category label
   useEffect(() => {
     async function loadCategoryLabel() {
       if (!categoryId || categoryId === "all") {
         setCategoryLabel("All products");
         return;
       }
-      
-      // Check if categoryId looks like a UUID
+
       const isUUID = /^[a-f0-9\-]{36}$/i.test(categoryId);
       if (!isUUID) {
         setCategoryLabel(categoryId);
@@ -119,7 +116,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
     loadCategoryLabel();
   }, [categoryId]);
 
-
+  // Main data fetch — reads branchId directly from URL to avoid race condition
   useEffect(() => {
     async function loadNearbyProducts() {
       setLoading(true);
@@ -150,13 +147,27 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
           localStorage.setItem("client_coordinates", `${latitude},${longitude}`);
         }
 
-        const params = new URLSearchParams({
+        // ✅ Read branchId directly from URL — don't rely on activeBranchId state
+        const urlBranchId = searchParams.get("branchId") ?? activeBranchId ?? "";
+
+        // Sync activeBranchId state if URL has a value and state doesn't yet
+        if (urlBranchId && urlBranchId !== activeBranchId) {
+          setActiveBranchId(urlBranchId);
+        }
+
+        const queryParams = new URLSearchParams({
           latitude: String(latitude),
           longitude: String(longitude),
           limit: "30",
         });
+
         if (categoryId && categoryId !== "all") {
-          params.set("category", categoryId);
+          queryParams.set("category", categoryId);
+        }
+
+        // ✅ Use urlBranchId instead of activeBranchId so first render is correct
+        if (urlBranchId) {
+          queryParams.set("branchId", urlBranchId);
         }
 
         const branchResponse = await fetch(`/api/v1/branches/nearby?latitude=${latitude}&longitude=${longitude}&limit=8`);
@@ -170,11 +181,16 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
               }))
               .filter((option) => option.branchId.trim() !== "");
 
-            const uniqueOptions = [{ branchId: "", branchName: "All" }, ...options.filter((option, index, self) => self.findIndex((o) => o.branchId === option.branchId) === index)];
+            const uniqueOptions = [
+              { branchId: "", branchName: "All" },
+              ...options.filter((option, index, self) =>
+                self.findIndex((o) => o.branchId === option.branchId) === index
+              ),
+            ];
             setBranchOptions(uniqueOptions);
 
-            if (activeBranchId) {
-              const activeOption = uniqueOptions.find((option) => option.branchId === activeBranchId);
+            if (urlBranchId) {
+              const activeOption = uniqueOptions.find((option) => option.branchId === urlBranchId);
               if (activeOption) {
                 setSelectedBranch(activeOption.branchName);
               }
@@ -184,22 +200,20 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
           }
         }
 
-        if (activeBranchId) {
-          params.set("branchId", activeBranchId);
-        }
-
-        const response = await fetch(`/api/v1/products/nearby?${params.toString()}`);
+        const response = await fetch(`/api/v1/products/nearby?${queryParams.toString()}`);
         if (!response.ok) {
           throw new Error(`Unable to load products: ${response.statusText}`);
         }
 
         const data: Product[] = await response.json();
         setProducts(data);
-        if (!activeBranchId) {
+
+        if (!urlBranchId) {
           setSelectedBranch(data[0]?.branchName ?? selectedBranch);
         }
-        setQuantities(Object.fromEntries(data.map((product) => [product.productId, 0])));
-        setFavorites(Object.fromEntries(data.map((product) => [product.productId, false])));
+
+        setQuantities(Object.fromEntries(data.map((product) => [listingKey(product), 0])));
+        setFavorites(Object.fromEntries(data.map((product) => [listingKey(product), false])));
       } catch (error) {
         setProducts([]);
         setSelectedBranch("");
@@ -210,7 +224,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
     }
 
     loadNearbyProducts();
-  }, [categoryId, activeBranchId]);
+  }, [categoryId, activeBranchId, searchParams]); // ✅ searchParams added as dependency
 
   const handleBack = onBack ?? (() => navigate(-1));
   const handleProductTap = onProductTap ?? ((product: Product) => navigate(`/product/${encodeURIComponent(product.productId)}`));
@@ -260,9 +274,9 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
         </div>
       </div>
 
-      {/* FILTER CHIPS — horizontally scrollable */}
-   <div className="flex items-center gap-2 px-4 pb-3 overflow-x-auto no-scrollbar">
-        <button  onClick={() => setFilterOpen(true)} className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-300 text-[12px] font-medium text-gray-600 bg-white">
+      {/* FILTER CHIPS */}
+      <div className="flex items-center gap-2 px-4 pb-3 overflow-x-auto no-scrollbar">
+        <button onClick={() => setFilterOpen(true)} className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-300 text-[12px] font-medium text-gray-600 bg-white">
           <FilterIcon />
           Filter
         </button>
@@ -287,6 +301,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
         ))}
       </div>
 
+      {/* BRANCH PILLS */}
       <div className="px-4 pb-2">
         <p className="text-[12px] text-gray-500 mb-2">Select a pharmacy to filter</p>
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
@@ -295,7 +310,15 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
             return (
               <button
                 key={branch.branchId || branch.branchName}
-                onClick={() => { setActiveBranchId(branch.branchId); setSelectedBranch(branch.branchName); }}
+                onClick={() => {
+                  setActiveBranchId(branch.branchId);
+                  setSelectedBranch(branch.branchName);
+                  if (branch.branchId) {
+                    setSearchParams({ branchId: branch.branchId });
+                  } else {
+                    setSearchParams({});
+                  }
+                }}
                 className="flex-shrink-0 px-3 py-1.5 rounded-full text-[12px] font-medium"
                 style={isActive
                   ? { background: "hsl(var(--primary))", color: "white", border: `1.5px solid hsl(var(--primary))` }
@@ -309,14 +332,17 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
         </div>
       </div>
 
-      <div className="mx-4 mb-2 px-3 py-2.5 rounded-xl" style={{ background: "#FFFBEB", border: "1px solid #FDE68A" }}>
-        <p className="text-[12px] font-semibold" style={{ color: "#92400E", margin: 0 }}>
-          {activeBranchId ? `Showing selected pharmacy prices` : "Showing all nearby pharmacy prices"}
-        </p>
-        <p className="text-[12px]" style={{ color: "#B45309", margin: "2px 0 0" }}>
-          {activeBranchLabel ? `${activeBranchId ? "Selected pharmacy" : "All pharmacies"}: ${activeBranchLabel}` : "Using your current location"}
-        </p>
-      </div>
+      {/* INFO BANNER */}
+      {products.length === 0 && (
+        <div className="mx-4 mb-2 px-3 py-2.5 rounded-xl" style={{ background: "#FFFBEB", border: "1px solid #FDE68A" }}>
+          <p className="text-[12px] font-semibold" style={{ color: "#92400E", margin: 0 }}>
+            {activeBranchId ? "No Product found in the " + activeBranchLabel : "No Product found near your location"}
+          </p>
+          <p className="text-[12px]" style={{ color: "#B45309", margin: "2px 0 0" }}>
+            Try selecting a different pharmacy or check back later.
+          </p>
+        </div>
+      )}
 
       <div className="px-4 pb-2">
         <span className="text-[13px] text-gray-500 font-medium">
@@ -354,11 +380,12 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
           )}
 
           {!loading && products.map((product) => {
-            const qty = quantities[product.productId] ?? 0;
-            const fav = favorites[product.productId] ?? false;
+            const listingId = listingKey(product);
+            const qty = quantities[listingId] ?? 0;
+            const fav = favorites[listingId] ?? false;
             return (
               <div
-                key={product.productId}
+                key={listingId}
                 className="bg-white rounded-2xl overflow-hidden flex flex-col cursor-pointer"
                 style={{ boxShadow: "0 2px 12px rgba(0,0,0,0.08)", border: "1px solid #F3F4F6" }}
                 onClick={() => handleProductTap(product)}
@@ -366,7 +393,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
                 <div className="relative bg-gray-50 flex items-center justify-center" style={{ height: 130 }}>
                   <button
                     className="absolute top-2 right-2 z-10"
-                    onClick={(e) => { e.stopPropagation(); toggleFav(product.productId); }}
+                    onClick={(e) => { e.stopPropagation(); toggleFav(listingId); }}
                   >
                     <HeartIcon filled={fav} />
                   </button>
@@ -410,7 +437,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
                       >
                         <button
                           className="text-white font-bold text-[14px] w-5 h-5 flex items-center justify-center"
-                          onClick={(e) => { e.stopPropagation(); removeFromCart(product.productId); }}
+                          onClick={(e) => { e.stopPropagation(); removeFromCart(listingId); }}
                         >
                           −
                         </button>
@@ -419,7 +446,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
                         </span>
                         <button
                           className="text-white font-bold text-[14px] w-5 h-5 flex items-center justify-center"
-                          onClick={(e) => { e.stopPropagation(); addToCart(product.productId); }}
+                          onClick={(e) => { e.stopPropagation(); addToCart(listingId); }}
                         >
                           +
                         </button>
@@ -428,7 +455,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
                       <button
                         className="w-7 h-7 rounded-full flex items-center justify-center text-white"
                         style={{ background: "hsl(var(--primary))" }}
-                        onClick={(e) => { e.stopPropagation(); addToCart(product.productId); }}
+                        onClick={(e) => { e.stopPropagation(); addToCart(listingId); }}
                       >
                         <PlusPlusIcon />
                       </button>

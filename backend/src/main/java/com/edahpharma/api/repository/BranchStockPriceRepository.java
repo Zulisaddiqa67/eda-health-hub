@@ -7,6 +7,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -99,6 +100,22 @@ public class BranchStockPriceRepository {
 
     public List<BranchStockPrice> findByItemIdAndItemType(String itemId, String itemType) {
         return findByItemId(itemId, itemType);
+    }
+
+    public List<BranchStockPrice> findByBranchIdsAndItemType(List<String> branchIds, String itemType) {
+        if (branchIds == null || branchIds.isEmpty()) {
+            return List.of();
+        }
+        String placeholders = String.join(",", Collections.nCopies(branchIds.size(), "?"));
+        String sql = "SELECT * FROM branches_stock_price WHERE branch_id IN (" + placeholders + ")" +
+                " AND item_type = ? AND status = 'ACTIVE'";
+        Object[] params = new Object[branchIds.size() + 1];
+        int index = 0;
+        for (String branchId : branchIds) {
+            params[index++] = branchId;
+        }
+        params[index] = itemType;
+        return jdbcTemplate.query(sql, rowMapper, params);
     }
 
     public void deleteByItemIdAndType(String itemId, String itemType) {

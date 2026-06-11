@@ -138,50 +138,78 @@ public class ProductService {
             return List.of();
         }
 
-        List<Product> products;
-        if (categoryIds != null && !categoryIds.isEmpty()) {
-            products = productRepository.findAllByBranchIdsAndCategoryIds(branchIds, categoryIds);
-        } else {
-            products = category == null || category.trim().isEmpty()
-                    ? productRepository.findAllByBranchIds(branchIds)
-                    : productRepository.findAllByBranchIdsAndCategory(branchIds, category.trim());
-        }
+        List<com.edahpharma.api.model.BranchStockPrice> branchPrices = branchStockPriceRepository.findByBranchIdsAndItemType(branchIds, "PRODUCT");
+        List<ProductResponse> responses = new ArrayList<>();
 
-        List<ProductResponse> responses = products.stream()
-                .limit(safeLimit)
-                .map(this::mapToResponse)
-                .collect(Collectors.toList());
+        for (com.edahpharma.api.model.BranchStockPrice branchPrice : branchPrices) {
+            if (branchPrice.getItemId() == null || branchPrice.getItemId().isBlank() || branchPrice.getBranchId() == null || branchPrice.getBranchId().isBlank()) {
+                continue;
+            }
+            Optional<Product> productOpt = productRepository.findById(branchPrice.getItemId());
+            if (productOpt.isEmpty()) {
+                continue;
+            }
+            Product product = productOpt.get();
+            if (!matchesCategory(product, category, categoryIds)) {
+                continue;
+            }
 
-        // For aggregated results across multiple nearby branches, attach the specific
-        // branch that provides the best (lowest) price for each product when possible.
-        for (ProductResponse response : responses) {
-            try {
-                java.util.List<com.edahpharma.api.model.BranchStockPrice> branchPrices = branchStockPriceRepository.findByItemIdAndItemType(response.getProductId(), "PRODUCT");
-                java.util.Optional<com.edahpharma.api.model.BranchStockPrice> best = branchPrices.stream()
-                        .filter(bp -> bp.getBranchId() != null && branchIds.contains(bp.getBranchId()))
-                        .filter(bp -> bp.getPrice() != null)
-                        .min(java.util.Comparator.comparing(com.edahpharma.api.model.BranchStockPrice::getPrice));
-
-                if (best.isPresent()) {
-                    String srcBranchId = best.get().getBranchId();
-                    com.edahpharma.api.model.Branch b = branchRepository.findById(srcBranchId).orElse(null);
-                    response.setBranchId(b != null ? b.getBranchId() : srcBranchId);
-                    response.setBranchName(b != null ? b.getBranchName() : srcBranchId);
-                    // If branch-specific price exists, prefer showing that price
-                    if (best.get().getPrice() != null) {
-                        response.setPrice(best.get().getPrice());
-                    }
-                } else {
-                    response.setBranchId(null);
-                    response.setBranchName("All pharmacies");
-                }
-            } catch (Exception ex) {
-                response.setBranchId(null);
-                response.setBranchName("All pharmacies");
+            Branch branch = branchRepository.findById(branchPrice.getBranchId()).orElse(null);
+            ProductResponse response = ProductResponse.builder()
+                    .productId(product.getProductId())
+                    .productName(product.getProductName())
+                    .productSku(product.getProductSku())
+                    .productType(product.getProductType())
+                    .categoryId(product.getCategoryId())
+                    .categoryName(product.getCategoryName())
+                    .brandName(product.getBrandName())
+                    .manufacturer(product.getManufacturer())
+                    .activeSalt(product.getActiveSalt())
+                    .saltStrength(product.getSaltStrength())
+                    .dosageForm(product.getDosageForm())
+                    .packSize(product.getPackSize())
+                    .description(product.getDescription())
+                    .fileId(product.getFileId())
+                    .price(branchPrice.getPrice() != null ? branchPrice.getPrice() : product.getPrice())
+                    .minPrice(branchPrice.getPrice() != null ? branchPrice.getPrice() : product.getMinPrice())
+                    .maxPrice(branchPrice.getPrice() != null ? branchPrice.getPrice() : product.getMaxPrice())
+                    .discountPrice(product.getDiscountPrice())
+                    .stockQuantity(branchPrice.getStocks())
+                    .minStockLevel(branchPrice.getMinStock())
+                    .imageUrl(product.getImageUrl())
+                    .imageUrls(productRepository.findImageUrls(product.getProductId()))
+                    .barcode(product.getProductSku())
+                    .isPrescriptionRequired(product.getIsPrescriptionRequired())
+                    .status(product.getStatus())
+                    .branchId(branchPrice.getBranchId())
+                    .branchName(branch != null ? branch.getBranchName() : branchPrice.getBranchId())
+                    .createdBy(product.getCreatedBy())
+                    .createdAt(product.getCreatedAt())
+                    .updatedAt(product.getUpdatedAt())
+                    .build();
+            responses.add(response);
+            if (responses.size() >= safeLimit) {
+                break;
             }
         }
 
         return responses;
+    }
+
+    private boolean matchesCategory(Product product, String category, List<String> categoryIds) {
+        if (product == null) {
+            return false;
+        }
+        if (categoryIds != null && !categoryIds.isEmpty()) {
+            return product.getCategoryId() != null && categoryIds.contains(product.getCategoryId());
+        }
+        if (category == null || category.trim().isEmpty()) {
+            return true;
+        }
+        String normalized = category.trim().toLowerCase();
+        return (product.getCategoryName() != null && product.getCategoryName().toLowerCase().contains(normalized))
+                || (product.getProductType() != null && product.getProductType().toLowerCase().contains(normalized))
+                || (product.getBrandName() != null && product.getBrandName().toLowerCase().contains(normalized));
     }
 
     public List<ProductBranchStockRequest> getBranchPricingByItemId(String itemId) {
