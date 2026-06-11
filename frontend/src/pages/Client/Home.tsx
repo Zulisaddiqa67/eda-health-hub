@@ -465,8 +465,12 @@ export default function Home() {
     };
   }, [clientCoordinates, showAllNearbyPharmacies]);
 
-  const handleNavigate = (category: string) => {
-    navigate(`/products/${encodeURIComponent(category)}`);
+  const handleNavigate = (categoryId: string, categoryLabel?: string) => {
+    navigate(`/products/${encodeURIComponent(categoryId)}`);
+  };
+
+  const handleBranchNavigate = (branchId: string) => {
+    navigate(`/products/all?branchId=${encodeURIComponent(branchId)}`);
   };
 
   // const normalizedCategories = useMemo(() => buildExpandedCategories(categories), [categories]);
@@ -575,7 +579,7 @@ export default function Home() {
               {visibleCategories.map((cat) => {
                 const BgComponent = cat.bg;
                 return (
-                  <button key={cat.id} className="flex flex-col items-center gap-2" onClick={() => handleNavigate(cat.label)}>
+                  <button key={cat.id} className="flex flex-col items-center gap-2" onClick={() => handleNavigate(cat.id, cat.label)}>
                     {/* {typeof cat.bg === "string" ? (
                       <div className="rounded-full flex items-center justify-center" style={{ width: 72, height: 72, background: cat.bg }}>
                         <cat.Icon />
@@ -643,10 +647,12 @@ export default function Home() {
           </div>
           <div className="flex flex-col gap-2.5">
             {nearbyPharmacies.map((p) => (
-              <div
+              <button
+                type="button"
                 key={p.id}
-                className="bg-white rounded-2xl px-4 py-3 flex items-center gap-3"
+                className="bg-white rounded-2xl px-4 py-3 flex items-center gap-3 text-left"
                 style={{ boxShadow: "0 2px 10px rgba(0,0,0,0.06)", border: "1px solid #F3F4F6" }}
+                onClick={() => handleBranchNavigate(p.id)}
               >
                 <div
                   className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
@@ -678,7 +684,7 @@ export default function Home() {
                     <span className="text-[11px] text-gray-500">{p.time}</span>
                   </div>
                 </div>
-              </div>
+              </button>
             ))}
             {nearbyPharmacies.length === 0 && (
               <div

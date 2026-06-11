@@ -71,6 +71,19 @@ public class ProductController {
         return ResponseEntity.ok(productService.getNearbyProducts(latitude, longitude, safeRadius, limit, category, branchId));
     }
 
+    @GetMapping("/by-category")
+    public ResponseEntity<List<ProductResponse>> getProductsByCategory(
+            @RequestParam java.math.BigDecimal latitude,
+            @RequestParam java.math.BigDecimal longitude,
+            @RequestParam(value = "categoryId") String categoryId,
+            @RequestParam(value = "limit", defaultValue = "20") int limit,
+            @RequestParam(value = "radiusMeters", defaultValue = "25000") double radiusMeters,
+            @RequestParam(value = "branchId", required = false) String branchId
+    ) {
+        double safeRadius = resolveNearbyRadiusMeters(radiusMeters);
+        return ResponseEntity.ok(productService.getNearbyProducts(latitude, longitude, safeRadius, limit, categoryId, branchId));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> getProductById(@PathVariable String id) {
         return ResponseEntity.ok(productService.getProductById(id));
