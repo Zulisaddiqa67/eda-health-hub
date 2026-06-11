@@ -268,10 +268,13 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
         <button onClick={handleBack} className="flex-shrink-0 p-1">
           <BackArrowIcon />
         </button>
-        <div className="flex-1 flex items-center gap-2 px-4 py-2.5 rounded-full bg-gray-100">
+        <button
+          onClick={() => navigate("/search")}
+          className="flex-1 flex items-center gap-2 px-4 py-2.5 rounded-full bg-gray-100 text-left"
+        >
           <MiniSearchIcon />
           <span className="text-[13px] text-gray-400 select-none">Search medicines, vitamins...</span>
-        </div>
+        </button>
       </div>
 
       {/* FILTER CHIPS */}
