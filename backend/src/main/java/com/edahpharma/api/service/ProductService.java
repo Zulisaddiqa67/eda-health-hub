@@ -14,6 +14,7 @@ import com.edahpharma.api.model.Product;
 import com.edahpharma.api.model.StockLedgerEntry;
 import com.edahpharma.api.repository.BranchRepository;
 import com.edahpharma.api.repository.BranchStockPriceRepository;
+import com.edahpharma.api.repository.CategoryRepository;
 import com.edahpharma.api.repository.ChainProductDetailsRepository;
 import com.edahpharma.api.repository.ProductRepository;
 import com.edahpharma.api.repository.StockLedgerRepository;
@@ -38,6 +39,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final BranchRepository branchRepository;
     private final BranchStockPriceRepository branchStockPriceRepository;
+    private final CategoryRepository categoryRepository;
     private final ChainProductDetailsRepository chainProductDetailsRepository;
     private final StockLedgerRepository stockLedgerRepository;
     private final UserRepository userRepository;
@@ -81,15 +83,34 @@ public class ProductService {
         double safeRadius = radiusMeters > 0 ? radiusMeters : 25000;
         int branchLimit = Math.max(1, Math.min(safeLimit, 10));
 
+        // Resolve category to category IDs (including subcategories)
+        List<String> categoryIds = null;
+        if (category != null && !category.trim().isEmpty()) {
+            String categoryStr = category.trim();
+            // Try to find category by ID first (UUID format), then by name
+            if (categoryStr.matches("[a-f0-9\\-]{36}")) {
+                // Looks like a UUID, treat as category ID
+                categoryIds = categoryRepository.findAllCategoryIdsWithSubcategories(categoryStr);
+            } else {
+                // Treat as category name - keep existing behavior
+                categoryIds = null; // Will use the old category name filtering
+            }
+        }
+
         if (branchId != null && !branchId.isBlank()) {
             Branch selectedBranch = branchRepository.findById(branchId).orElse(null);
             if (selectedBranch == null) {
                 return List.of();
             }
 
-            List<Product> products = category == null || category.trim().isEmpty()
-                    ? productRepository.findAllByBranchId(branchId)
-                    : productRepository.findAllByBranchIdAndCategory(branchId, category.trim());
+            List<Product> products;
+            if (categoryIds != null && !categoryIds.isEmpty()) {
+                products = productRepository.findAllByBranchIdAndCategoryIds(branchId, categoryIds);
+            } else {
+                products = category == null || category.trim().isEmpty()
+                        ? productRepository.findAllByBranchId(branchId)
+                        : productRepository.findAllByBranchIdAndCategory(branchId, category.trim());
+            }
 
             List<ProductResponse> responses = products.stream()
                     .limit(safeLimit)
@@ -117,9 +138,14 @@ public class ProductService {
             return List.of();
         }
 
-        List<Product> products = category == null || category.trim().isEmpty()
-                ? productRepository.findAllByBranchIds(branchIds)
-                : productRepository.findAllByBranchIdsAndCategory(branchIds, category.trim());
+        List<Product> products;
+        if (categoryIds != null && !categoryIds.isEmpty()) {
+            products = productRepository.findAllByBranchIdsAndCategoryIds(branchIds, categoryIds);
+        } else {
+            products = category == null || category.trim().isEmpty()
+                    ? productRepository.findAllByBranchIds(branchIds)
+                    : productRepository.findAllByBranchIdsAndCategory(branchIds, category.trim());
+        }
 
         List<ProductResponse> responses = products.stream()
                 .limit(safeLimit)

@@ -549,4 +549,64 @@ public class ProductRepository {
         jdbcTemplate.update("DELETE FROM branches_stock_price WHERE item_id = ? AND item_type = 'PRODUCT'", id);
         jdbcTemplate.update("DELETE FROM products WHERE product_id = ?", id);
     }
+
+    /**
+     * Find all products by branch ID and category IDs (including subcategories)
+     */
+    public List<Product> findAllByBranchIdAndCategoryIds(String branchId, List<String> categoryIds) {
+        if (categoryIds == null || categoryIds.isEmpty()) {
+            return findAllByBranchId(branchId);
+        }
+        String placeholders = String.join(",", Collections.nCopies(categoryIds.size(), "?"));
+        String sql = BRANCH_SELECT + " WHERE p.category_id IN (" + placeholders + ") ORDER BY p.updated_at DESC";
+        Object[] params = new Object[categoryIds.size() + 1];
+        params[0] = branchId;
+        int index = 1;
+        for (String categoryId : categoryIds) {
+            params[index++] = categoryId;
+        }
+        return jdbcTemplate.query(sql, rowMapper, params);
+    }
+
+    /**
+     * Find all products by branch IDs and category IDs (including subcategories)
+     */
+    public List<Product> findAllByBranchIdsAndCategoryIds(List<String> branchIds, List<String> categoryIds) {
+        if (branchIds == null || branchIds.isEmpty()) {
+            return List.of();
+        }
+        if (categoryIds == null || categoryIds.isEmpty()) {
+            return findAllByBranchIds(branchIds);
+        }
+        String branchPlaceholders = String.join(",", Collections.nCopies(branchIds.size(), "?"));
+        String categoryPlaceholders = String.join(",", Collections.nCopies(categoryIds.size(), "?"));
+        String sql = String.format(BRANCH_IDS_SELECT, branchPlaceholders) + " WHERE p.category_id IN (" + categoryPlaceholders + ") ORDER BY p.updated_at DESC";
+        Object[] params = new Object[branchIds.size() + categoryIds.size()];
+        int index = 0;
+        for (String branchId : branchIds) {
+            params[index++] = branchId;
+        }
+        for (String categoryId : categoryIds) {
+            params[index++] = categoryId;
+        }
+        return jdbcTemplate.query(sql, rowMapper, params);
+    }
+
+    /**
+     * Find all products by chain ID and category IDs (including subcategories)
+     */
+    public List<Product> findAllByChainIdAndCategoryIds(String chainId, List<String> categoryIds) {
+        if (categoryIds == null || categoryIds.isEmpty()) {
+            return findAllByChainId(chainId);
+        }
+        String placeholders = String.join(",", Collections.nCopies(categoryIds.size(), "?"));
+        String sql = CHAIN_SELECT + " WHERE p.category_id IN (" + placeholders + ") ORDER BY p.updated_at DESC";
+        Object[] params = new Object[categoryIds.size() + 1];
+        params[0] = chainId;
+        int index = 1;
+        for (String categoryId : categoryIds) {
+            params[index++] = categoryId;
+        }
+        return jdbcTemplate.query(sql, rowMapper, params);
+    }
 }

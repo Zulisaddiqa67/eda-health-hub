@@ -6,8 +6,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 @RequiredArgsConstructor
@@ -89,5 +94,39 @@ public class CategoryRepository {
 
     public void deleteById(String id) {
         jdbcTemplate.update("DELETE FROM categories WHERE category_id = ?", id);
+    }
+
+    /**
+     * Get all category IDs including the specified category and all its subcategories (recursive)
+     */
+    public List<String> findAllCategoryIdsWithSubcategories(String parentCategoryId) {
+        String sql = "WITH RECURSIVE category_tree AS (" +
+                "  SELECT category_id FROM categories WHERE category_id = ? " +
+                "  UNION ALL " +
+                "  SELECT c.category_id FROM categories c " +
+                "  INNER JOIN category_tree ct ON c.parent_id = ct.category_id " +
+                ") " +
+                "SELECT category_id FROM category_tree";
+        try {
+            return jdbcTemplate.queryForList(sql, String.class, parentCategoryId);
+        } catch (Exception e) {
+            // Fallback to recursive Java traversal if the database does not support CTEs.
+            Set<String> categoryIds = new HashSet<>();
+            Deque<String> queue = new ArrayDeque<>();
+            categoryIds.add(parentCategoryId);
+            queue.add(parentCategoryId);
+
+            while (!queue.isEmpty()) {
+                String currentId = queue.poll();
+                List<Category> children = findByParentId(currentId);
+                for (Category child : children) {
+                    if (child.getCategoryId() != null && categoryIds.add(child.getCategoryId())) {
+                        queue.add(child.getCategoryId());
+                    }
+                }
+            }
+
+            return new ArrayList<>(categoryIds);
+        }
     }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import BottomNav from "../../components/BottomNav";
 import FilterSortSheet, { FilterState } from "../../components/FilterSortSheet";
 import {
@@ -49,13 +49,15 @@ const FILTERS = ["Moov", "Panadol", "Tigreat", "Nurofen", "Brufen"];
 export default function CategoryProducts({ category, onBack, onProductTap, onCartTap }: Props) {
   const navigate = useNavigate();
   const params = useParams<{ category?: string }>();
-  const categoryName = (category ?? params.category ?? "").trim();
+  const categoryId = (category ?? params.category ?? "").trim();
+  const [categoryLabel, setCategoryLabel] = useState<string>("");
   const [products, setProducts] = useState<Product[]>([]);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   const [branchOptions, setBranchOptions] = useState<BranchOption[]>([{ branchId: "", branchName: "All" }]);
   const [activeBranchId, setActiveBranchId] = useState("");
-  const [activeFilter, setActiveFilter] = useState(categoryName);
+  const [activeFilter, setActiveFilter] = useState<string>("");
+  const [searchParams, setSearchParams] = useSearchParams();
   const [navTab, setNavTab] = useState("home");
   const [loading, setLoading] = useState(true);
 
@@ -67,6 +69,55 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
 
   const activeBranchOption = branchOptions.find((branch) => branch.branchId === activeBranchId);
   const activeBranchLabel = activeBranchId ? activeBranchOption?.branchName ?? selectedBranch : "All nearby pharmacies";
+
+  useEffect(() => {
+    const branchId = searchParams.get("branchId") ?? "";
+    if (branchId && branchId !== activeBranchId) {
+      setActiveBranchId(branchId);
+    }
+  }, [searchParams, activeBranchId]);
+  useEffect(() => {
+    if (activeBranchId) {
+      const activeOption = branchOptions.find((option) => option.branchId === activeBranchId);
+      if (activeOption) {
+        setSelectedBranch(activeOption.branchName);
+      }
+    } else {
+      setSelectedBranch(branchOptions[1]?.branchName ?? "");
+    }
+  }, [activeBranchId, branchOptions]);
+
+  // Load category label if we have a category ID
+  useEffect(() => {
+    async function loadCategoryLabel() {
+      if (!categoryId || categoryId === "all") {
+        setCategoryLabel("All products");
+        return;
+      }
+      
+      // Check if categoryId looks like a UUID
+      const isUUID = /^[a-f0-9\-]{36}$/i.test(categoryId);
+      if (!isUUID) {
+        setCategoryLabel(categoryId);
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/v1/categories/${encodeURIComponent(categoryId)}`);
+        if (res.ok) {
+          const data: any = await res.json();
+          const label = data.categoryName || data.category_name || categoryId;
+          setCategoryLabel(label);
+        } else {
+          setCategoryLabel(categoryId);
+        }
+      } catch {
+        setCategoryLabel(categoryId);
+      }
+    }
+
+    loadCategoryLabel();
+  }, [categoryId]);
 
 
   useEffect(() => {
@@ -104,8 +155,8 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
           longitude: String(longitude),
           limit: "30",
         });
-        if (categoryName) {
-          params.set("category", categoryName);
+        if (categoryId && categoryId !== "all") {
+          params.set("category", categoryId);
         }
 
         const branchResponse = await fetch(`/api/v1/branches/nearby?latitude=${latitude}&longitude=${longitude}&limit=8`);
@@ -122,7 +173,12 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
             const uniqueOptions = [{ branchId: "", branchName: "All" }, ...options.filter((option, index, self) => self.findIndex((o) => o.branchId === option.branchId) === index)];
             setBranchOptions(uniqueOptions);
 
-            if (!activeBranchId) {
+            if (activeBranchId) {
+              const activeOption = uniqueOptions.find((option) => option.branchId === activeBranchId);
+              if (activeOption) {
+                setSelectedBranch(activeOption.branchName);
+              }
+            } else {
               setSelectedBranch(uniqueOptions[1]?.branchName ?? "");
             }
           }
@@ -139,7 +195,9 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
 
         const data: Product[] = await response.json();
         setProducts(data);
-        setSelectedBranch(data[0]?.branchName ?? selectedBranch);
+        if (!activeBranchId) {
+          setSelectedBranch(data[0]?.branchName ?? selectedBranch);
+        }
         setQuantities(Object.fromEntries(data.map((product) => [product.productId, 0])));
         setFavorites(Object.fromEntries(data.map((product) => [product.productId, false])));
       } catch (error) {
@@ -152,7 +210,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
     }
 
     loadNearbyProducts();
-  }, [categoryName, activeBranchId]);
+  }, [categoryId, activeBranchId]);
 
   const handleBack = onBack ?? (() => navigate(-1));
   const handleProductTap = onProductTap ?? ((product: Product) => navigate(`/product/${encodeURIComponent(product.productId)}`));
@@ -214,7 +272,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
           style={{ border: `1.5px solid hsl(var(--primary))`, color: "hsl(var(--primary))", background: "#F0FDF9" }}
           onClick={() => setActiveFilter("")}
         >
-          {activeFilter || categoryName || "All"}
+          {activeFilter || categoryLabel || "All"}
           <CloseCrossIcon />
         </button>
 
@@ -237,7 +295,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
             return (
               <button
                 key={branch.branchId || branch.branchName}
-                onClick={() => setActiveBranchId(branch.branchId)}
+                onClick={() => { setActiveBranchId(branch.branchId); setSelectedBranch(branch.branchName); }}
                 className="flex-shrink-0 px-3 py-1.5 rounded-full text-[12px] font-medium"
                 style={isActive
                   ? { background: "hsl(var(--primary))", color: "white", border: `1.5px solid hsl(var(--primary))` }
