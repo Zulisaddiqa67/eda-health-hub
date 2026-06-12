@@ -484,8 +484,8 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
             setNavTab(t);
           }
         }}
-        bgColor="#F9FAFB"
-        fixed={false}
+        // bgColor="#F9FAFB"
+        // fixed={false}
       />
 
       <FilterSortSheet

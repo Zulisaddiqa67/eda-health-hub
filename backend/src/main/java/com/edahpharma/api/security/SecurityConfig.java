@@ -54,6 +54,12 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/products/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/branches/**").hasAnyRole("CLIENT", "CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN")
                         
+                        // Recent searches for authenticated users
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/recent-searches").authenticated()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/recent-searches/**").authenticated()
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/recent-searches").authenticated()
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/recent-searches/**").authenticated()
+                        
                         // Hierarchical RBAC
                         .requestMatchers("/api/v1/client/**").hasAnyRole("CLIENT", "SUPER_ADMIN")
                         .requestMatchers("/api/v1/branch/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN")

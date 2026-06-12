@@ -10,6 +10,7 @@
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/controller/OrderController.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/controller/OtpController.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/controller/ProductController.java
+/home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/controller/RecentSearchController.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/controller/ScheduleController.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/controller/UserController.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/dto/auth/AuthenticationRequest.java
@@ -73,6 +74,7 @@
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/repository/MedicineRepository.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/repository/OrderRepository.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/repository/ProductRepository.java
+/home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/repository/RecentSearchRepository.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/repository/ScheduleRepository.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/repository/StockLedgerRepository.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/repository/UserOtpRepository.java
@@ -94,5 +96,6 @@
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/service/OrderService.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/service/OtpService.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/service/ProductService.java
+/home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/service/RecentSearchService.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/util/ConfigUtil.java
 /home/etn/Edha-pharma/edhapharma/backend/src/main/java/com/edahpharma/api/util/UuidUtil.java
