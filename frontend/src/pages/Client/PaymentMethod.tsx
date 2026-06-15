@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   VisaIcon,
@@ -11,7 +11,7 @@ import {
   CheckboxCheckIcon
 } from "../../components/Icons";
 import DeliveryAddress from "./DeliveryAddress";
-
+import apiFetch from "../../api/apiClient";
 
 interface Props {
   onBack?: () => void;
@@ -29,6 +29,62 @@ export default function PaymentMethod({ onBack }: Props) {
   const handleBack = onBack ?? (() => navigate(-1));
   const [selected, setSelected] = useState(1);
   const [addressOpen, setAddressOpen] = useState(false);
+  const [deliveryAddress, setDeliveryAddress] = useState("Locating your address...");
+
+  const loadAddress = async () => {
+    // 1. Try selected address in localStorage
+    const storedSelected = localStorage.getItem("selected_delivery_address");
+    if (storedSelected) {
+      try {
+        const parsed = JSON.parse(storedSelected);
+        if (parsed && parsed.address) {
+          setDeliveryAddress(parsed.address);
+          return;
+        }
+      } catch {}
+    }
+
+    // 2. Fallback: fetch from database
+    try {
+      const res = await apiFetch("/api/v1/addresses");
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          const first = data[0];
+          const parts = [];
+          if (first.building) parts.push(`Building ${first.building}`);
+          if (first.floor) parts.push(`Floor ${first.floor}`);
+          if (first.apt) parts.push(`Apt ${first.apt}`);
+          if (first.street) parts.push(first.street);
+          if (first.area) parts.push(first.area);
+          if (first.city) parts.push(first.city);
+          const addressStr = parts.filter(Boolean).join(", ");
+          setDeliveryAddress(addressStr);
+          return;
+        }
+      }
+    } catch {}
+
+    // 3. Fallback: geolocation
+    const cached = localStorage.getItem("client_location_label");
+    if (cached) {
+      setDeliveryAddress(cached);
+    } else {
+      setDeliveryAddress("No address selected");
+    }
+  };
+
+  useEffect(() => {
+    loadAddress();
+
+    const handleAddressChanged = () => {
+      loadAddress();
+    };
+    window.addEventListener("address_changed", handleAddressChanged);
+    return () => {
+      window.removeEventListener("address_changed", handleAddressChanged);
+    };
+  }, []);
 
   const handlePlaceOrder = () => {
     const selectedMethod = PAYMENT_METHODS.find((m) => m.id === selected);
@@ -36,7 +92,7 @@ export default function PaymentMethod({ onBack }: Props) {
       state: {
         orderNumber: `ORD-${Math.floor(10000 + Math.random() * 90000)}`,
         paymentMethod: selectedMethod ? selectedMethod.label : "Payment Card",
-        address: "123 Main Street, Downtown, 10001",
+        address: deliveryAddress,
         eta: "30-45 minutes"
       }
     });
@@ -85,16 +141,16 @@ export default function PaymentMethod({ onBack }: Props) {
 
         {/* DELIVERY ADDRESS */}
         <div className="mx-4 mt-4 px-4 py-3 rounded-2xl bg-white flex items-center justify-between" style={{ boxShadow: "0 1px 6px rgba(0,0,0,0.06)" }}>
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-9 h-9 rounded-full" style={{ background: "#E8F8F3" }}>
+          <div className="flex items-center gap-3 flex-1 min-w-0">
+            <div className="flex items-center justify-center w-9 h-9 rounded-full flex-shrink-0" style={{ background: "#E8F8F3" }}>
               <AddressPinIcon />
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <p style={{ fontSize: 13, fontWeight: 600, color: "#1C1C1E", margin: 0 }}>Delivery Address</p>
-              <p style={{ fontSize: 12, color: "#9CA3AF", margin: 0 }}>123 Main Street, Downtown, 10001</p>
+              <p className="truncate" style={{ fontSize: 12, color: "#9CA3AF", margin: 0 }} title={deliveryAddress}>{deliveryAddress}</p>
             </div>
           </div>
-          <button onClick={() => setAddressOpen(true)} style={{ fontSize: 13, fontWeight: 600, color: "hsl(var(--primary))" }}>Change</button>
+          <button onClick={() => setAddressOpen(true)} className="ml-2 flex-shrink-0" style={{ fontSize: 13, fontWeight: 600, color: "hsl(var(--primary))" }}>Change</button>
         </div>
 
         {/* PAYMENT METHODS HEADER */}

@@ -60,6 +60,10 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/recent-searches").authenticated()
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/recent-searches/**").authenticated()
                         
+                        // Client addresses endpoints
+                        .requestMatchers("/api/v1/addresses").authenticated()
+                        .requestMatchers("/api/v1/addresses/**").authenticated()
+                        
                         // Hierarchical RBAC
                         .requestMatchers("/api/v1/client/**").hasAnyRole("CLIENT", "SUPER_ADMIN")
                         .requestMatchers("/api/v1/branch/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN")

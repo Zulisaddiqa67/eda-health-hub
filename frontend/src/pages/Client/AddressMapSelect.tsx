@@ -30,6 +30,39 @@ export default function AddressMapSelect() {
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async ({ coords }) => {
+          const newPos = { lat: coords.latitude, lng: coords.longitude };
+          setPos(newPos);
+          try {
+            const response = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${coords.latitude}&lon=${coords.longitude}`
+            );
+            if (response.ok) {
+              const data = await response.json();
+              if (data && data.display_name) {
+                setAddress(data.display_name);
+              } else {
+                const city = data.address?.city || data.address?.town || data.address?.village || data.address?.state || "Current location";
+                const area = data.address?.road || data.address?.suburb || data.address?.neighbourhood;
+                setAddress(area ? `${city}, ${area}` : city);
+              }
+            }
+          } catch (e) {
+            console.error("Reverse geocoding error", e);
+            setAddress(`${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)}`);
+          }
+        },
+        (error) => {
+          console.warn("Geolocation error in map select", error);
+        },
+        { timeout: 8000, enableHighAccuracy: true }
+      );
+    }
+  }, []);
+
+  useEffect(() => {
     if (!query.trim() || query.length < 2) {
       setSuggestions([]);
       return;
@@ -182,7 +215,14 @@ export default function AddressMapSelect() {
           Confirm Address
         </button>
       </div>
-      {detailsOpen && <AddressDetails onClose={() => setDetailsOpen(false)} />}
+      {detailsOpen && (
+        <AddressDetails
+          onClose={() => {
+            setDetailsOpen(false);
+            navigate(-1);
+          }}
+        />
+      )}
     </div>
   );
 }

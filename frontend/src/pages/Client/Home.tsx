@@ -265,14 +265,62 @@ export default function Home() {
   });
   const [nearbyPharmacies, setNearbyPharmacies] = useState<NearbyPharmacy[]>([]);
 
-  useEffect(() => {
-    let isMounted = true;
-
+  const loadDeliveryAddress = async (isMounted: boolean) => {
     const setLocation = (value: string) => {
-      if (!isMounted) return;
-      setDeliveryLocation(value);
+      if (isMounted) setDeliveryLocation(value);
     };
 
+    // 1. Check if user manually selected an address in DeliveryAddress.tsx
+    const storedSelected = localStorage.getItem("selected_delivery_address");
+    if (storedSelected) {
+      try {
+        const addrObj = JSON.parse(storedSelected);
+        if (addrObj && addrObj.address) {
+          setLocation(`${addrObj.label} - ${addrObj.address}`);
+          if (addrObj.latitude && addrObj.longitude) {
+            const nextCoords = { latitude: Number(addrObj.latitude), longitude: Number(addrObj.longitude) };
+            if (isMounted) setClientCoordinates(nextCoords);
+            localStorage.setItem(CLIENT_COORDINATES_CACHE_KEY, JSON.stringify(nextCoords));
+          }
+          return;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // 2. Otherwise, fetch saved addresses from database API
+    try {
+      const res = await apiFetch("/api/v1/addresses");
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          const first = data[0];
+          const parts = [];
+          if (first.building) parts.push(`Building ${first.building}`);
+          if (first.floor) parts.push(`Floor ${first.floor}`);
+          if (first.apt) parts.push(`Apt ${first.apt}`);
+          if (first.street) parts.push(first.street);
+          if (first.area) parts.push(first.area);
+          if (first.city) parts.push(first.city);
+          const addressStr = parts.filter(Boolean).join(", ");
+          
+          const label = first.label || (first.type === "home" ? "Home" : first.type === "work" ? "Work" : "Other");
+          setLocation(`${label} - ${addressStr}`);
+
+          if (first.latitude && first.longitude) {
+            const nextCoords = { latitude: Number(first.latitude), longitude: Number(first.longitude) };
+            if (isMounted) setClientCoordinates(nextCoords);
+            localStorage.setItem(CLIENT_COORDINATES_CACHE_KEY, JSON.stringify(nextCoords));
+          }
+          return;
+        }
+      }
+    } catch (err) {
+      console.error("Error fetching addresses in Home.tsx", err);
+    }
+
+    // 3. Fallback to geolocation if no address is configured/retrieved
     const cachedLocation = localStorage.getItem(LOCATION_CACHE_KEY);
     if (cachedLocation) {
       setLocation(cachedLocation);
@@ -302,14 +350,14 @@ export default function Home() {
           const label = area ? `${city}, ${area}` : city;
 
           const nextCoordinates = { latitude: coords.latitude, longitude: coords.longitude };
-          setClientCoordinates(nextCoordinates);
+          if (isMounted) setClientCoordinates(nextCoordinates);
           localStorage.setItem(CLIENT_COORDINATES_CACHE_KEY, JSON.stringify(nextCoordinates));
           setLocation(label);
           localStorage.setItem(LOCATION_CACHE_KEY, label);
         } catch {
           const fallback = `${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)}`;
           const nextCoordinates = { latitude: coords.latitude, longitude: coords.longitude };
-          setClientCoordinates(nextCoordinates);
+          if (isMounted) setClientCoordinates(nextCoordinates);
           localStorage.setItem(CLIENT_COORDINATES_CACHE_KEY, JSON.stringify(nextCoordinates));
           setLocation(fallback);
           localStorage.setItem(LOCATION_CACHE_KEY, fallback);
@@ -322,9 +370,20 @@ export default function Home() {
       },
       { timeout: 10000, enableHighAccuracy: true }
     );
+  };
+
+  useEffect(() => {
+    let isMounted = true;
+    loadDeliveryAddress(isMounted);
+
+    const handleAddressChanged = () => {
+      loadDeliveryAddress(isMounted);
+    };
+    window.addEventListener("address_changed", handleAddressChanged);
 
     return () => {
       isMounted = false;
+      window.removeEventListener("address_changed", handleAddressChanged);
     };
   }, []);
 
@@ -521,7 +580,7 @@ export default function Home() {
             className="flex items-center gap-1.5 text-white text-[12.5px]"
           >
             <MarkerPinIcon width={20} height={20}/>
-            <span className="truncate max-w-[220px]" title={deliveryLocation}>Deliver: Home - <span className="text-white">{deliveryLocation}</span></span>
+            <span className="truncate max-w-[220px]" title={deliveryLocation}>Deliver: <span className="text-white">{deliveryLocation}</span></span>
             <ChevronDownIcon/>
           </button>
           <div className="flex gap-2">

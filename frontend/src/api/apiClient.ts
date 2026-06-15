@@ -55,7 +55,7 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
     const url = `${base}${path}`;
     try {
       const response = await fetch(url, requestInit);
-      if (response.status === 401) {
+      if (response.status === 401 || response.status === 403) {
         // Only redirect if user was already authenticated (token exists)
         // This prevents redirecting on failed login attempts
         const hasToken = localStorage.getItem("token");
