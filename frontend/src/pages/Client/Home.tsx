@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
 import BottomNav from "../../components/BottomNav";
 import apiFetch from "../../api/apiClient";
 
@@ -624,8 +625,31 @@ export default function Home() {
             zIndex: 1,
           }}
         >
+          {/* ── INCOMPLETE PROFILE BANNER ── */}
+          {!localStorage.getItem("profile_completed") && (
+            <div className="px-5 pt-10 pb-2">
+              <button
+                type="button"
+                onClick={() => navigate("/complete-profile")}
+                className="w-full flex items-center justify-between px-4 py-3 rounded-2xl text-left transition-opacity active:opacity-80"
+                style={{ background: "#FFFBF0", border: "1.5px solid #F59E0B" }}
+              >
+                <div>
+                  <p className="text-[13px] font-bold text-[#B45309] mb-0.5">Incomplete Profile</p>
+                  <p
+                    className="text-[12px] text-[#D97706] font-medium"
+                    style={{ textDecoration: "underline", textDecorationColor: "#F59E0B" }}
+                  >
+                    Complete your profile for a better experience
+                  </p>
+                </div>
+                <ChevronRight size={18} color="#D97706" className="flex-shrink-0 ml-2" />
+              </button>
+            </div>
+          )}
+
           {/* ── CATEGORIES ── */}
-          <div className="px-5 pt-14">
+          <div className={`px-5 ${!localStorage.getItem("profile_completed") ? "pt-4" : "pt-14"}`}>
             <div className="flex justify-between items-center mb-2">
               <span className="text-[16px] font-bold text-gray-700">Categories</span>
               <button
