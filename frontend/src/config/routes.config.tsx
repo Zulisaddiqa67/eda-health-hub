@@ -28,6 +28,7 @@ import Health from "../pages/Client/Health.tsx";
 import DeliveryAddress from "../pages/Client/DeliveryAddress.tsx";
 import AddressMapSelect from "../pages/Client/AddressMapSelect.tsx";
 import AddressDetails from "../pages/Client/AddressDetails.tsx";
+import CompleteProfile from "../pages/Client/CompleteProfile.tsx";
 
 // Auth & Public
 import Login from "../pages/Login";
@@ -230,6 +231,12 @@ export const APP_ROUTES: AppRoute[] = [
   {
     path: "/delivery-address/form",
     element: <AddressDetails />,
+    isPublic: false,
+    allowedRoles: ["CLIENT", "SUPER_ADMIN"],
+  },
+  {
+    path: "/complete-profile",
+    element: <CompleteProfile />,
     isPublic: false,
     allowedRoles: ["CLIENT", "SUPER_ADMIN"],
   },
