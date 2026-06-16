@@ -21,6 +21,8 @@ services:
       - DB_PASSWORD=${DB_PASSWORD}
       - JWT_SECRET=${JWT_SECRET}
       - NODE_ENV=production
+    volumes:
+      - ./backend/uploads:/opt/uploads
     networks:
       - eda-network
 
