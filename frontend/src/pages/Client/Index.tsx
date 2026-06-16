@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { MapPin, Heart, Bell, Search, Mic, Thermometer, Droplet, Pill, Upload, Stethoscope, PhoneCall, Star, Clock, Truck, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -27,8 +28,80 @@ const fadeUp = {
   visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.06, duration: 0.35, ease: "easeOut" } }),
 };
 
+const LOCATION_CACHE_KEY = "client_location_label";
+
+interface ReverseGeocodeResponse {
+  address?: {
+    city?: string;
+    town?: string;
+    village?: string;
+    suburb?: string;
+    neighbourhood?: string;
+    road?: string;
+    state?: string;
+  };
+}
+
 const Index = () => {
   const navigate = useNavigate();
+  const [deliveryLocation, setDeliveryLocation] = useState("Locating your address...");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const setLocation = (value: string) => {
+      if (!isMounted) return;
+      setDeliveryLocation(value);
+    };
+
+    const cachedLocation = localStorage.getItem(LOCATION_CACHE_KEY);
+    if (cachedLocation) {
+      setLocation(cachedLocation);
+    }
+
+    if (!navigator.geolocation) {
+      if (!cachedLocation) {
+        setLocation("Location unavailable");
+      }
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        try {
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${coords.latitude}&lon=${coords.longitude}`
+          );
+
+          if (!response.ok) {
+            throw new Error("Reverse geocoding failed");
+          }
+
+          const data: ReverseGeocodeResponse = await response.json();
+          const city = data.address?.city || data.address?.town || data.address?.village || data.address?.state || "Current location";
+          const area = data.address?.road || data.address?.suburb || data.address?.neighbourhood;
+          const label = area ? `${city}, ${area}` : city;
+
+          setLocation(label);
+          localStorage.setItem(LOCATION_CACHE_KEY, label);
+        } catch {
+          const fallback = `${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)}`;
+          setLocation(fallback);
+          localStorage.setItem(LOCATION_CACHE_KEY, fallback);
+        }
+      },
+      () => {
+        if (!cachedLocation) {
+          setLocation("Enable location to personalize delivery");
+        }
+      },
+      { timeout: 10000, enableHighAccuracy: true }
+    );
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   return (
     <AppLayout title="Home" subtitle="What do you need?">
@@ -44,7 +117,7 @@ const Index = () => {
           <div className="flex items-center justify-between mb-5">
             <button className="flex items-center gap-1.5 text-sm font-medium opacity-95">
               <MapPin size={16} />
-              <span>Deliver: Home – Riyadh, Olaya 1001</span>
+              <span>Deliver: Home - {deliveryLocation}</span>
               <ChevronRight size={14} />
             </button>
             <div className="flex items-center gap-2">

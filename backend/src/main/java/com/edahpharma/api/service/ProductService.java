@@ -14,6 +14,7 @@ import com.edahpharma.api.model.Product;
 import com.edahpharma.api.model.StockLedgerEntry;
 import com.edahpharma.api.repository.BranchRepository;
 import com.edahpharma.api.repository.BranchStockPriceRepository;
+import com.edahpharma.api.repository.CategoryRepository;
 import com.edahpharma.api.repository.ChainProductDetailsRepository;
 import com.edahpharma.api.repository.ProductRepository;
 import com.edahpharma.api.repository.StockLedgerRepository;
@@ -38,6 +39,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final BranchRepository branchRepository;
     private final BranchStockPriceRepository branchStockPriceRepository;
+    private final CategoryRepository categoryRepository;
     private final ChainProductDetailsRepository chainProductDetailsRepository;
     private final StockLedgerRepository stockLedgerRepository;
     private final UserRepository userRepository;
@@ -70,6 +72,144 @@ public class ProductService {
                     .collect(Collectors.toList());
         }
         return searchProducts(query, safeLimit);
+    }
+
+    public List<ProductResponse> getNearbyProducts(java.math.BigDecimal latitude, java.math.BigDecimal longitude, double radiusMeters, int limit, String category, String branchId) {
+        if (latitude == null || longitude == null) {
+            return List.of();
+        }
+
+        int safeLimit = Math.max(1, Math.min(limit, 100));
+        double safeRadius = radiusMeters > 0 ? radiusMeters : 25000;
+        int branchLimit = Math.max(1, Math.min(safeLimit, 10));
+
+        // Resolve category to category IDs (including subcategories)
+        List<String> categoryIds = null;
+        if (category != null && !category.trim().isEmpty()) {
+            String categoryStr = category.trim();
+            // Try to find category by ID first (UUID format), then by name
+            if (categoryStr.matches("[a-f0-9\\-]{36}")) {
+                // Looks like a UUID, treat as category ID
+                categoryIds = categoryRepository.findAllCategoryIdsWithSubcategories(categoryStr);
+            } else {
+                // Treat as category name - keep existing behavior
+                categoryIds = null; // Will use the old category name filtering
+            }
+        }
+
+        if (branchId != null && !branchId.isBlank()) {
+            Branch selectedBranch = branchRepository.findById(branchId).orElse(null);
+            if (selectedBranch == null) {
+                return List.of();
+            }
+
+            List<Product> products;
+            if (categoryIds != null && !categoryIds.isEmpty()) {
+                products = productRepository.findAllByBranchIdAndCategoryIds(branchId, categoryIds);
+            } else {
+                products = category == null || category.trim().isEmpty()
+                        ? productRepository.findAllByBranchId(branchId)
+                        : productRepository.findAllByBranchIdAndCategory(branchId, category.trim());
+            }
+
+            List<ProductResponse> responses = products.stream()
+                    .limit(safeLimit)
+                    .map(this::mapToResponse)
+                    .collect(Collectors.toList());
+
+            for (ProductResponse response : responses) {
+                response.setBranchId(selectedBranch.getBranchId());
+                response.setBranchName(selectedBranch.getBranchName());
+            }
+
+            return responses;
+        }
+
+        List<Branch> branches = branchRepository.findNearby(latitude, longitude, safeRadius, branchLimit);
+        if (branches.isEmpty()) {
+            return List.of();
+        }
+
+        List<String> branchIds = branches.stream()
+                .map(Branch::getBranchId)
+                .filter(id -> id != null && !id.isBlank())
+                .toList();
+        if (branchIds.isEmpty()) {
+            return List.of();
+        }
+
+        List<com.edahpharma.api.model.BranchStockPrice> branchPrices = branchStockPriceRepository.findByBranchIdsAndItemType(branchIds, "PRODUCT");
+        List<ProductResponse> responses = new ArrayList<>();
+
+        for (com.edahpharma.api.model.BranchStockPrice branchPrice : branchPrices) {
+            if (branchPrice.getItemId() == null || branchPrice.getItemId().isBlank() || branchPrice.getBranchId() == null || branchPrice.getBranchId().isBlank()) {
+                continue;
+            }
+            Optional<Product> productOpt = productRepository.findById(branchPrice.getItemId());
+            if (productOpt.isEmpty()) {
+                continue;
+            }
+            Product product = productOpt.get();
+            if (!matchesCategory(product, category, categoryIds)) {
+                continue;
+            }
+
+            Branch branch = branchRepository.findById(branchPrice.getBranchId()).orElse(null);
+            ProductResponse response = ProductResponse.builder()
+                    .productId(product.getProductId())
+                    .productName(product.getProductName())
+                    .productSku(product.getProductSku())
+                    .productType(product.getProductType())
+                    .categoryId(product.getCategoryId())
+                    .categoryName(product.getCategoryName())
+                    .brandName(product.getBrandName())
+                    .manufacturer(product.getManufacturer())
+                    .activeSalt(product.getActiveSalt())
+                    .saltStrength(product.getSaltStrength())
+                    .dosageForm(product.getDosageForm())
+                    .packSize(product.getPackSize())
+                    .description(product.getDescription())
+                    .fileId(product.getFileId())
+                    .price(branchPrice.getPrice() != null ? branchPrice.getPrice() : product.getPrice())
+                    .minPrice(branchPrice.getPrice() != null ? branchPrice.getPrice() : product.getMinPrice())
+                    .maxPrice(branchPrice.getPrice() != null ? branchPrice.getPrice() : product.getMaxPrice())
+                    .discountPrice(product.getDiscountPrice())
+                    .stockQuantity(branchPrice.getStocks())
+                    .minStockLevel(branchPrice.getMinStock())
+                    .imageUrl(product.getImageUrl())
+                    .imageUrls(productRepository.findImageUrls(product.getProductId()))
+                    .barcode(product.getProductSku())
+                    .isPrescriptionRequired(product.getIsPrescriptionRequired())
+                    .status(product.getStatus())
+                    .branchId(branchPrice.getBranchId())
+                    .branchName(branch != null ? branch.getBranchName() : branchPrice.getBranchId())
+                    .createdBy(product.getCreatedBy())
+                    .createdAt(product.getCreatedAt())
+                    .updatedAt(product.getUpdatedAt())
+                    .build();
+            responses.add(response);
+            if (responses.size() >= safeLimit) {
+                break;
+            }
+        }
+
+        return responses;
+    }
+
+    private boolean matchesCategory(Product product, String category, List<String> categoryIds) {
+        if (product == null) {
+            return false;
+        }
+        if (categoryIds != null && !categoryIds.isEmpty()) {
+            return product.getCategoryId() != null && categoryIds.contains(product.getCategoryId());
+        }
+        if (category == null || category.trim().isEmpty()) {
+            return true;
+        }
+        String normalized = category.trim().toLowerCase();
+        return (product.getCategoryName() != null && product.getCategoryName().toLowerCase().contains(normalized))
+                || (product.getProductType() != null && product.getProductType().toLowerCase().contains(normalized))
+                || (product.getBrandName() != null && product.getBrandName().toLowerCase().contains(normalized));
     }
 
     public List<ProductBranchStockRequest> getBranchPricingByItemId(String itemId) {

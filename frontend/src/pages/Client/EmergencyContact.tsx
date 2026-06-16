@@ -6,7 +6,7 @@ import { useState } from "react";
 const HOTLINES = [
   { id: 1, label: "Police", sub: "Tap to call 911", Icon: Shield, color: "#3B82F6", bg: "#EFF6FF" },
   { id: 2, label: "Fire Department", sub: "Tap to call 911", Icon: Flame, color: "#EF4444", bg: "#FEF2F2" },
-  { id: 3, label: "Ambulance", sub: "Tap to call 911", Icon: Cross, color: "#10B981", bg: "#ECFDF5" },
+  { id: 3, label: "Ambulance", sub: "Tap to call 911", Icon: Cross, color: "#00B887", bg: "#E6F7F2" },
 ];
 
 const HOSPITALS = [
@@ -128,14 +128,14 @@ export default function EmergencyContact() {
         <div className="px-4 pt-5">
           <div
             className="bg-white rounded-2xl p-4"
-            style={{ border: "1px solid #D1FAE5" }}
+            style={{ border: "1px solid #B2E8D9" }}
           >
             <div className="flex items-center gap-2 mb-2">
               <div
                 className="w-7 h-7 rounded-lg flex items-center justify-center"
-                style={{ background: "#ECFDF5" }}
+                style={{ background: "#E6F7F2" }}
               >
-                <Shield size={15} color="#10B981" />
+                <Shield size={15} color="#00B887" />
               </div>
               <span className="text-[13.5px] font-bold text-gray-900">Safety & Privacy</span>
             </div>
@@ -168,12 +168,14 @@ export default function EmergencyContact() {
         activeTab={tab}
         onChange={(t) => {
           if (t === "home") return navigate("/");
+          if (t === "health") return navigate("/health");
           if (t === "cart") return navigate("/cart");
           if (t === "orders") return navigate("/orders");
           if (t === "profile") return navigate("/profile");
           setTab(t);
         }}
         bgColor="#FFFFFF"
+        fixed={false}
       />
     </div>
   );

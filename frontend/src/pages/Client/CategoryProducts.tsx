@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import type { Product } from "./ProductDetail";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import BottomNav from "../../components/BottomNav";
+import FilterSortSheet, { FilterState } from "../../components/FilterSortSheet";
+import { useCart } from "../../context/CartContext";
 import {
-  AdolBox,
-  SolpadeineBox,
-  DrKidsBox,
-  TylenolBox,
   BackArrowIcon,
   MiniSearchIcon,
   FilterIcon,
@@ -16,7 +13,29 @@ import {
   PlusPlusIcon
 } from "../../components/Icons";
 
-const G = "#00B887";
+interface Product {
+  productId: string;
+  productName: string;
+  brandName?: string;
+  categoryName?: string;
+  price?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  imageUrl?: string;
+  variant?: string;
+  rxRequired?: boolean;
+  status?: string;
+  stockQuantity?: number;
+  description?: string;
+  discountPrice?: number;
+  branchName?: string;
+  branchId?: string;
+}
+
+interface BranchOption {
+  branchId: string;
+  branchName: string;
+}
 
 interface Props {
   category?: string;
@@ -25,137 +44,217 @@ interface Props {
   onCartTap?: () => void;
 }
 
-const FILTERS = ["Moov", "Panadol", "Tigreat", "Nurofen", "Brufen"];
+export const PRODUCTS: Product[] = [];
 
-export const PRODUCTS: (Product & { cartQty: number; favorited: boolean })[] = [
-  {
-    id: 1,
-    name: "Adol caplets plus 500",
-    fullName: "Adol Caplets Plus 500mg",
-    variant: "24 tablets",
-    brand: "GSK Consumer",
-    rating: 4.6,
-    reviews: 268,
-    price: 12.20,
-    originalPrice: null,
-    discount: null,
-    badge: "Best seller",
-    badgeColor: "#2563EB",
-    inStock: true,
-    rxRequired: false,
-    cartQty: 2,
-    favorited: false,
-    Image: AdolBox,
-    description: "Adol provides effective relief from mild to moderate pain including headaches, migraines, dental pain, back pain and period pain. It also reduces fever.",
-    ingredients: ["Paracetamol 500mg"],
-    warnings: "Do not exceed the stated dose. Keep out of reach of children. Consult your doctor if symptoms persist.",
-  },
-  {
-    id: 2,
-    name: "Solpadeine",
-    fullName: "Solpadeine 500mg",
-    variant: "Soluble 20 tablets",
-    brand: "NadaCare",
-    rating: 4.8,
-    reviews: 378,
-    price: 18.00,
-    originalPrice: 22.99,
-    discount: 17,
-    badge: "Rx Required",
-    badgeColor: "#DC2626",
-    inStock: true,
-    rxRequired: true,
-    cartQty: 0,
-    favorited: true,
-    Image: SolpadeineBox,
-    description: "Panadol Extra provides effective relief from pain and discomfort. Contains paracetamol and caffeine for enhanced pain relief. Suitable for headaches, migraines, dental pain, and period pain.",
-    ingredients: ["Paracetamol 500mg", "Caffeine 65mg"],
-    warnings: "Do not exceed the stated dose. Keep out of reach of children. Consult your doctor if symptoms persist.",
-  },
-  {
-    id: 3,
-    name: "DrKids pain+Fever",
-    fullName: "DrKids Pain + Fever 250mg",
-    variant: "24 tablets",
-    brand: "DrKids Pharma",
-    rating: 4.6,
-    reviews: 268,
-    price: 12.20,
-    originalPrice: 13.15,
-    discount: null,
-    badge: null,
-    badgeColor: null,
-    inStock: true,
-    rxRequired: false,
-    cartQty: 0,
-    favorited: false,
-    Image: DrKidsBox,
-    description: "DrKids Pain + Fever is specially formulated for children to relieve pain and reduce fever quickly and effectively. Gentle on the stomach.",
-    ingredients: ["Paracetamol 250mg"],
-    warnings: "Keep out of reach of children. Follow dosage instructions carefully. Do not give to children under 2 years.",
-  },
-  {
-    id: 4,
-    name: "Tylenol",
-    fullName: "Tylenol Pain + Fever 500mg",
-    variant: "Soluble 20 tablets",
-    brand: "Johnson & Johnson",
-    rating: 4.7,
-    reviews: 378,
-    price: 18.00,
-    originalPrice: 27.35,
-    discount: null,
-    badge: "Out of stock",
-    badgeColor: "#DC2626",
-    inStock: false,
-    rxRequired: false,
-    cartQty: 0,
-    favorited: true,
-    Image: TylenolBox,
-    description: "Tylenol Pain + Fever provides fast and effective relief from pain and fever. Cherry flavored soluble tablets make them easy to take for the whole family.",
-    ingredients: ["Paracetamol 500mg"],
-    warnings: "Do not exceed the stated dose. Keep out of reach of children. Consult your doctor if symptoms persist.",
-  },
-];
+const FILTERS = ["Moov", "Panadol", "Tigreat", "Nurofen", "Brufen"];
 
 export default function CategoryProducts({ category, onBack, onProductTap, onCartTap }: Props) {
   const navigate = useNavigate();
   const params = useParams<{ category?: string }>();
-  const categoryName = category ?? params.category ?? "";
-  const [quantities, setQuantities] = useState<Record<number, number>>(
-    Object.fromEntries(PRODUCTS.map((p) => [p.id, p.cartQty]))
-  );
-  const [favorites, setFavorites] = useState<Record<number, boolean>>(
-    Object.fromEntries(PRODUCTS.map((p) => [p.id, p.favorited]))
-  );
-  const [activeFilter, setActiveFilter] = useState(categoryName);
-  const [activePharmacy, setActivePharmacy] = useState("MediPlus Pharmacy");
+  const categoryId = (category ?? params.category ?? "").trim();
+  const [categoryLabel, setCategoryLabel] = useState<string>("");
+  const [products, setProducts] = useState<Product[]>([]);
+  const { cartItems, addToCart: ctxAddToCart, updateQuantity: ctxUpdateQuantity } = useCart();
+  const [favorites, setFavorites] = useState<Record<string, boolean>>({});
+  const [branchOptions, setBranchOptions] = useState<BranchOption[]>([{ branchId: "", branchName: "All" }]);
+  const [activeBranchId, setActiveBranchId] = useState("");
+  const [activeFilter, setActiveFilter] = useState<string>("");
+  const [searchParams, setSearchParams] = useSearchParams();
   const [navTab, setNavTab] = useState("home");
   const [loading, setLoading] = useState(true);
 
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [filters, setFilters] = useState<FilterState>({ sortBy: "", offerTypes: [], delivery: [] });
+
+  const [selectedBranch, setSelectedBranch] = useState<string>("");
+  const [errorMessage, setErrorMessage] = useState<string>("");
+
+  const activeBranchOption = branchOptions.find((branch) => branch.branchId === activeBranchId);
+  const activeBranchLabel = activeBranchId ? activeBranchOption?.branchName ?? selectedBranch : "All nearby pharmacies";
+
+  const listingKey = (p: Product) => `${p.productId}::${p.branchId ?? p.branchName ?? ""}`;
+
+  // Sync selectedBranch label when activeBranchId or branchOptions change
   useEffect(() => {
-    setLoading(true);
-    const t = setTimeout(() => setLoading(false), 900);
-    return () => clearTimeout(t);
-  }, [categoryName]);
+    if (activeBranchId) {
+      const activeOption = branchOptions.find((option) => option.branchId === activeBranchId);
+      if (activeOption) {
+        setSelectedBranch(activeOption.branchName);
+      }
+    } else {
+      setSelectedBranch(branchOptions[1]?.branchName ?? "");
+    }
+  }, [activeBranchId, branchOptions]);
+
+  // Load category label
+  useEffect(() => {
+    async function loadCategoryLabel() {
+      if (!categoryId || categoryId === "all") {
+        setCategoryLabel("All products");
+        return;
+      }
+
+      const isUUID = /^[a-f0-9\-]{36}$/i.test(categoryId);
+      if (!isUUID) {
+        setCategoryLabel(categoryId);
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/v1/categories/${encodeURIComponent(categoryId)}`);
+        if (res.ok) {
+          const data: any = await res.json();
+          const label = data.categoryName || data.category_name || categoryId;
+          setCategoryLabel(label);
+        } else {
+          setCategoryLabel(categoryId);
+        }
+      } catch {
+        setCategoryLabel(categoryId);
+      }
+    }
+
+    loadCategoryLabel();
+  }, [categoryId]);
+
+  // Main data fetch — reads branchId directly from URL to avoid race condition
+  useEffect(() => {
+    async function loadNearbyProducts() {
+      setLoading(true);
+      setErrorMessage("");
+      try {
+        const savedCoords = localStorage.getItem("client_coordinates");
+        let latitude: number | null = null;
+        let longitude: number | null = null;
+
+        if (savedCoords) {
+          const coords = savedCoords.split(",").map((p) => Number(p.trim()));
+          if (coords.length === 2 && !Number.isNaN(coords[0]) && !Number.isNaN(coords[1])) {
+            latitude = coords[0];
+            longitude = coords[1];
+          }
+        }
+
+        if (latitude === null || longitude === null) {
+          if (!navigator.geolocation) {
+            throw new Error("Location is not available in this browser.");
+          }
+
+          const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, { maximumAge: 10000, timeout: 10000 });
+          });
+          latitude = position.coords.latitude;
+          longitude = position.coords.longitude;
+          localStorage.setItem("client_coordinates", `${latitude},${longitude}`);
+        }
+
+        // ✅ Read branchId directly from URL — don't rely on activeBranchId state
+        const urlBranchId = searchParams.get("branchId") ?? activeBranchId ?? "";
+
+        // Sync activeBranchId state if URL has a value and state doesn't yet
+        if (urlBranchId && urlBranchId !== activeBranchId) {
+          setActiveBranchId(urlBranchId);
+        }
+
+        const queryParams = new URLSearchParams({
+          latitude: String(latitude),
+          longitude: String(longitude),
+          limit: "30",
+        });
+
+        if (categoryId && categoryId !== "all") {
+          queryParams.set("category", categoryId);
+        }
+
+        // ✅ Use urlBranchId instead of activeBranchId so first render is correct
+        if (urlBranchId) {
+          queryParams.set("branchId", urlBranchId);
+        }
+
+        const branchResponse = await fetch(`/api/v1/branches/nearby?latitude=${latitude}&longitude=${longitude}&limit=8`);
+        if (branchResponse.ok) {
+          const branches = await branchResponse.json();
+          if (Array.isArray(branches) && branches.length > 0) {
+            const options: BranchOption[] = branches
+              .map((branch) => ({
+                branchId: branch.branchId || branch.branch_id || "",
+                branchName: branch.branchName || branch.branch_name || "Unknown Branch",
+              }))
+              .filter((option) => option.branchId.trim() !== "");
+
+            const uniqueOptions = [
+              { branchId: "", branchName: "All" },
+              ...options.filter((option, index, self) =>
+                self.findIndex((o) => o.branchId === option.branchId) === index
+              ),
+            ];
+            setBranchOptions(uniqueOptions);
+
+            if (urlBranchId) {
+              const activeOption = uniqueOptions.find((option) => option.branchId === urlBranchId);
+              if (activeOption) {
+                setSelectedBranch(activeOption.branchName);
+              }
+            } else {
+              setSelectedBranch(uniqueOptions[1]?.branchName ?? "");
+            }
+          }
+        }
+
+        const response = await fetch(`/api/v1/products/nearby?${queryParams.toString()}`);
+        if (!response.ok) {
+          throw new Error(`Unable to load products: ${response.statusText}`);
+        }
+
+        const data: Product[] = await response.json();
+        setProducts(data);
+
+        if (!urlBranchId) {
+          setSelectedBranch(data[0]?.branchName ?? selectedBranch);
+        }
+
+        setFavorites(Object.fromEntries(data.map((product) => [listingKey(product), false])));
+      } catch (error) {
+        setProducts([]);
+        setSelectedBranch("");
+        setErrorMessage(error instanceof Error ? error.message : "Could not load products.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadNearbyProducts();
+  }, [categoryId, activeBranchId, searchParams]); // ✅ searchParams added as dependency
 
   const handleBack = onBack ?? (() => navigate(-1));
-  const handleProductTap = onProductTap ?? ((product: Product) => navigate(`/product/${product.id}`));
+  const handleProductTap = onProductTap ?? ((product: Product) => navigate(`/product/${encodeURIComponent(product.productId)}`));
   const handleCartTap = onCartTap ?? (() => navigate("/cart"));
 
-  const addToCart = (id: number) =>
-    setQuantities((q) => ({ ...q, [id]: (q[id] || 0) + 1 }));
-  const removeFromCart = (id: number) =>
-    setQuantities((q) => ({ ...q, [id]: Math.max(0, (q[id] || 0) - 1) }));
-  const toggleFav = (id: number) =>
-    setFavorites((f) => ({ ...f, [id]: !f[id] }));
+  const handleAddToCart = (product: Product) => {
+    ctxAddToCart({
+      id: product.productId,
+      name: product.productName,
+      price: product.price ?? product.minPrice ?? 0,
+      branchId: product.branchId || "",
+      branchName: product.branchName || "Unknown Pharmacy",
+      distance: "Nearby",
+      quantity: 1,
+      format: product.variant || "",
+      requiresPrescription: product.rxRequired || false,
+      imageUrl: product.imageUrl
+    });
+  };
+  const handleRemoveFromCart = (product: Product) => {
+    ctxUpdateQuantity(product.productId, product.branchId || "", -1);
+  };
+  const toggleFav = (id: string) =>
+    setFavorites((current) => ({ ...current, [id]: !current[id] }));
 
   return (
     <div
       className="relative flex flex-col bg-white"
       style={{ height: "844px", fontFamily: "'Inter', system-ui, sans-serif" }}
     >
-      {/* STATUS BAR */}
       <div className="flex justify-between items-center px-7 pt-4 pb-1 text-black text-[12px] font-semibold bg-white">
         <span>9:41</span>
         <div className="flex items-center gap-1.5">
@@ -178,42 +277,35 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
         </div>
       </div>
 
-      {/* HEADER — back + search */}
       <div className="flex items-center gap-3 px-4 pt-2 pb-3 bg-white">
         <button onClick={handleBack} className="flex-shrink-0 p-1">
           <BackArrowIcon />
         </button>
-        <div
-          className="flex-1 flex items-center gap-2 px-4 py-2.5 rounded-full bg-gray-100"
+        <button
+          onClick={() => navigate("/search")}
+          className="flex-1 flex items-center gap-2 px-4 py-2.5 rounded-full bg-gray-100 text-left"
         >
           <MiniSearchIcon />
           <span className="text-[13px] text-gray-400 select-none">Search medicines, vitamins...</span>
-        </div>
+        </button>
       </div>
 
-      {/* FILTER CHIPS — horizontally scrollable */}
-      <div
-        className="flex items-center gap-2 px-4 pb-3 overflow-x-auto no-scrollbar"
-      >
-        {/* Filter button */}
-        <button
-          className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-300 text-[12px] font-medium text-gray-600 bg-white"
-        >
+      {/* FILTER CHIPS */}
+      <div className="flex items-center gap-2 px-4 pb-3 overflow-x-auto no-scrollbar">
+        <button onClick={() => setFilterOpen(true)} className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-300 text-[12px] font-medium text-gray-600 bg-white">
           <FilterIcon />
           Filter
         </button>
 
-        {/* Active chip — green */}
         <button
           className="flex-shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-semibold"
-          style={{ border: `1.5px solid ${G}`, color: G, background: "#F0FDF9" }}
+          style={{ border: `1.5px solid hsl(var(--primary))`, color: "hsl(var(--primary))", background: "#F0FDF9" }}
           onClick={() => setActiveFilter("")}
         >
-          {activeFilter || category}
+          {activeFilter || categoryLabel || "All"}
           <CloseCrossIcon />
         </button>
 
-        {/* Inactive chips */}
         {FILTERS.map((f) => (
           <button
             key={f}
@@ -225,53 +317,62 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
         ))}
       </div>
 
-      {/* PHARMACY FILTER */}
+      {/* BRANCH PILLS */}
       <div className="px-4 pb-2">
         <p className="text-[12px] text-gray-500 mb-2">Select a pharmacy to filter</p>
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          {["All", "MediPlus Pharmacy", "Nahda Pharmacy", "Quick Pharma", "City Pharmacy"].map((p) => {
-            const isActive = activePharmacy === p;
+          {branchOptions.map((branch) => {
+            const isActive = activeBranchId === branch.branchId;
             return (
               <button
-                key={p}
-                onClick={() => setActivePharmacy(p)}
+                key={branch.branchId || branch.branchName}
+                onClick={() => {
+                  setActiveBranchId(branch.branchId);
+                  setSelectedBranch(branch.branchName);
+                  if (branch.branchId) {
+                    setSearchParams({ branchId: branch.branchId });
+                  } else {
+                    setSearchParams({});
+                  }
+                }}
                 className="flex-shrink-0 px-3 py-1.5 rounded-full text-[12px] font-medium"
                 style={isActive
-                  ? { background: G, color: "white", border: `1.5px solid ${G}` }
+                  ? { background: "hsl(var(--primary))", color: "white", border: `1.5px solid hsl(var(--primary))` }
                   : { background: "white", color: "#374151", border: "1.5px solid #E5E7EB" }
                 }
               >
-                {p}
+                {branch.branchName}
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* PHARMACY AVAILABILITY BANNER */}
-      {activePharmacy !== "All" && (
-        <div
-          className="mx-4 mb-2 px-3 py-2.5 rounded-xl"
-          style={{ background: "#FFFBEB", border: "1px solid #FDE68A" }}
-        >
+      {/* INFO BANNER */}
+      {products.length === 0 && (
+        <div className="mx-4 mb-2 px-3 py-2.5 rounded-xl" style={{ background: "#FFFBEB", border: "1px solid #FDE68A" }}>
           <p className="text-[12px] font-semibold" style={{ color: "#92400E", margin: 0 }}>
-            Not available in {activePharmacy}
+            {activeBranchId ? "No Product found in the " + activeBranchLabel : "No Product found near your location"}
           </p>
           <p className="text-[12px]" style={{ color: "#B45309", margin: "2px 0 0" }}>
-            Available from other pharmacies
+            Try selecting a different pharmacy or check back later.
           </p>
         </div>
       )}
 
-      {/* RESULT COUNT */}
       <div className="px-4 pb-2">
-        <span className="text-[13px] text-gray-500 font-medium">10 results found</span>
+        <span className="text-[13px] text-gray-500 font-medium">
+          {loading ? "Loading products..." : `${products.length} product${products.length === 1 ? "" : "s"} found`}
+        </span>
       </div>
 
-      {/* PRODUCT GRID */}
-      <div
-        className="flex-1 overflow-y-auto px-3 pb-28 no-scrollbar"
-      >
+      <div className="flex-1 overflow-y-auto px-3 pb-28 no-scrollbar">
+        {errorMessage ? (
+          <div className="rounded-2xl bg-red-50 border border-red-100 px-4 py-5 mx-2 mb-4 text-sm text-red-700">
+            {errorMessage}
+          </div>
+        ) : null}
+
         <div className="grid grid-cols-2 gap-3">
           {loading && Array.from({ length: 6 }).map((_, i) => (
             <div key={`sk-${i}`} className="bg-white rounded-2xl overflow-hidden border border-gray-100" style={{ boxShadow: "0 2px 12px rgba(0,0,0,0.06)" }}>
@@ -287,105 +388,74 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
               </div>
             </div>
           ))}
-          {!loading && PRODUCTS.map((product) => {
-            const qty = quantities[product.id] ?? 0;
-            const fav = favorites[product.id];
+
+          {!loading && products.length === 0 && (
+            <div className="col-span-2 rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-600">
+              No products found for this category near your location.
+            </div>
+          )}
+
+          {!loading && products.map((product) => {
+            const listingId = listingKey(product);
+            const qty = cartItems.find(
+              (item) => String(item.id) === String(product.productId) && String(item.branchId) === String(product.branchId)
+            )?.quantity ?? 0;
+            const fav = favorites[listingId] ?? false;
             return (
               <div
-                key={product.id}
+                key={listingId}
                 className="bg-white rounded-2xl overflow-hidden flex flex-col cursor-pointer"
                 style={{ boxShadow: "0 2px 12px rgba(0,0,0,0.08)", border: "1px solid #F3F4F6" }}
                 onClick={() => handleProductTap(product)}
               >
-                {/* Image area */}
                 <div className="relative bg-gray-50 flex items-center justify-center" style={{ height: 130 }}>
-                  {/* Badge top-left */}
-                  {product.badge && (
-                    <div
-                      className="absolute top-2 left-2 px-2 py-0.5 rounded-md text-white text-[10px] font-bold z-10"
-                      style={{ background: product.badgeColor! }}
-                    >
-                      {product.badge}
-                    </div>
-                  )}
-                  {/* Heart top-right */}
                   <button
                     className="absolute top-2 right-2 z-10"
-                    onClick={() => toggleFav(product.id)}
+                    onClick={(e) => { e.stopPropagation(); toggleFav(listingId); }}
                   >
                     <HeartIcon filled={fav} />
                   </button>
-                  {/* Product image */}
-                  <div style={{ opacity: product.inStock ? 1 : 0.45 }}>
-                    <product.Image />
-                  </div>
+                  {product.imageUrl ? (
+                    <img
+                      src={product.imageUrl}
+                      alt={product.productName}
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gray-100 flex items-center justify-center text-sm text-gray-400">
+                      No image
+                    </div>
+                  )}
                 </div>
 
-                {/* Pagination dots */}
-                <div className="flex justify-center gap-1 pt-2">
-                  <div className="w-3 h-1 rounded-full" style={{ background: G }} />
-                  <div className="w-1 h-1 rounded-full bg-gray-200" />
-                  <div className="w-1 h-1 rounded-full bg-gray-200" />
-                </div>
-
-                {/* Info */}
                 <div className="px-3 pt-2 pb-3 flex flex-col gap-1 flex-1">
-                  {/* Delivery time */}
-                  <p className="text-[11px] text-gray-400">
-                    Get in <span className="font-bold" style={{ color: "#EF4444" }}>40 Mins</span>
-                  </p>
-                  {/* Name */}
-                  <p className="text-[13px] font-bold text-gray-900 leading-tight">{product.name}</p>
-                  {/* Variant */}
-                  <p className="text-[11px] text-gray-400">{product.variant}</p>
-                  {/* Stars */}
+                  <p className="text-[11px] text-gray-400">Available near you — <span className="font-medium text-gray-700">{product.branchName ?? activeBranchLabel}</span></p>
+                  <p className="text-[13px] font-bold text-gray-900 leading-tight">{product.productName}</p>
+                  <p className="text-[11px] text-gray-400">{product.variant || product.categoryName || product.brandName || ""}</p>
                   <div className="flex items-center gap-1">
                     <MiniStarIcon />
-                    <span className="text-[11px] font-semibold text-gray-700">{product.rating}</span>
-                    <span className="text-[11px] text-gray-400">({product.reviews})</span>
+                    <span className="text-[11px] font-semibold text-gray-700">{product.price ? product.price.toFixed(2) : "--"}</span>
+                    {product.brandName && <span className="text-[11px] text-gray-400">{product.brandName}</span>}
                   </div>
 
-                  {/* Price + action */}
                   <div className="flex items-center justify-between mt-1">
                     <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[14px] font-bold" style={{ color: G }}>
-                          SAR {product.price.toFixed(2)}
-                        </span>
-                        {product.discount && (
-                          <span
-                            className="text-[10px] font-bold"
-                            style={{ color: G }}
-                          >
-                            {product.discount}% off
-                          </span>
-                        )}
-                      </div>
-                      {product.originalPrice && (
-                        <span className="text-[11px] text-gray-400 line-through">
-                          {product.originalPrice.toFixed(2)}
-                        </span>
+                      <span className="text-[14px] font-bold" style={{ color: "hsl(var(--primary))" }}>
+                        SAR {product.price?.toFixed(2) ?? "0.00"}
+                      </span>
+                      {product.discountPrice && (
+                        <span className="text-[11px] text-gray-400 line-through ml-1">SAR {product.discountPrice.toFixed(2)}</span>
                       )}
                     </div>
-
-                    {/* Cart control */}
-                    {!product.inStock ? (
-                      <button
-                        className="w-7 h-7 rounded-full flex items-center justify-center"
-                        style={{ background: "#E5E7EB" }}
-                        disabled
-                      >
-                        <PlusPlusIcon stroke="#9CA3AF" />
-                      </button>
-                    ) : qty > 0 ? (
+                    {qty > 0 ? (
                       <div
                         className="flex items-center gap-2 rounded-full px-2 py-1"
-                        style={{ background: G }}
+                        style={{ background: "hsl(var(--primary))" }}
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
                           className="text-white font-bold text-[14px] w-5 h-5 flex items-center justify-center"
-                          onClick={(e) => { e.stopPropagation(); removeFromCart(product.id); }}
+                          onClick={(e) => { e.stopPropagation(); handleRemoveFromCart(product); }}
                         >
                           −
                         </button>
@@ -394,7 +464,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
                         </span>
                         <button
                           className="text-white font-bold text-[14px] w-5 h-5 flex items-center justify-center"
-                          onClick={(e) => { e.stopPropagation(); addToCart(product.id); }}
+                          onClick={(e) => { e.stopPropagation(); handleAddToCart(product); }}
                         >
                           +
                         </button>
@@ -402,8 +472,8 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
                     ) : (
                       <button
                         className="w-7 h-7 rounded-full flex items-center justify-center text-white"
-                        style={{ background: G }}
-                        onClick={(e) => { e.stopPropagation(); addToCart(product.id); }}
+                        style={{ background: "hsl(var(--primary))" }}
+                        onClick={(e) => { e.stopPropagation(); handleAddToCart(product); }}
                       >
                         <PlusPlusIcon />
                       </button>
@@ -416,7 +486,29 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
         </div>
       </div>
 
-      <BottomNav activeTab={navTab} onChange={(t) => { if (t === "cart") { handleCartTap(); } else { setNavTab(t); } }} bgColor="#F9FAFB" />
+      <BottomNav
+        activeTab={navTab}
+        onChange={(t) => {
+          if (t === "cart") {
+            handleCartTap();
+          } else {
+            if (t === "home") navigate("/");
+            else if (t === "health") navigate("/health");
+            else if (t === "orders") navigate("/orders");
+            else if (t === "profile") navigate("/profile");
+            setNavTab(t);
+          }
+        }}
+        // bgColor="#F9FAFB"
+        // fixed={false}
+      />
+
+      <FilterSortSheet
+        open={filterOpen}
+        onClose={() => setFilterOpen(false)}
+        initial={filters}
+        onApply={setFilters}
+      />
     </div>
   );
 }

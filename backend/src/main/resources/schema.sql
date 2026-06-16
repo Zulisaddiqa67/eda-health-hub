@@ -332,4 +332,27 @@ CREATE TABLE `users` (
   KEY `idx_user_chain` (`branch_chain_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
+--
+-- Table structure for table `client_addresses`
+--
+DROP TABLE IF EXISTS `client_addresses`;
+CREATE TABLE `client_addresses` (
+  `id` VARCHAR(36) NOT NULL,
+  `client_id` VARCHAR(36) NOT NULL,
+  `type` VARCHAR(50) NOT NULL,
+  `label` VARCHAR(255) DEFAULT NULL,
+  `street` VARCHAR(255) NOT NULL,
+  `building` VARCHAR(100) DEFAULT NULL,
+  `floor` VARCHAR(50) DEFAULT NULL,
+  `apt` VARCHAR(50) DEFAULT NULL,
+  `area` VARCHAR(255) NOT NULL,
+  `city` VARCHAR(255) DEFAULT NULL,
+  `latitude` VARCHAR(45) DEFAULT NULL,
+  `longitude` VARCHAR(45) DEFAULT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_client_addresses_client` FOREIGN KEY (`client_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
 SET FOREIGN_KEY_CHECKS=1;

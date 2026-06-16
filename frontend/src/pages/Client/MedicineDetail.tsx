@@ -165,7 +165,7 @@ const MedicineDetail = () => {
                 </span>
               )}
               {discountPct && (
-                <Badge className="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[11px] font-bold px-2 py-0.5 rounded-md">
+                <Badge className="bg-[#E6F7F2] text-[#00B887] border border-[#00B887]/20 text-[11px] font-bold px-2 py-0.5 rounded-md">
                   {discountPct}% Off
                 </Badge>
               )}
@@ -173,8 +173,8 @@ const MedicineDetail = () => {
 
             {/* Stock */}
             <div className="flex items-center gap-2 text-sm">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <span className="font-bold text-emerald-600">In Stock</span>
+              <span className="w-2 h-2 rounded-full bg-[#00B887]" />
+              <span className="font-bold" style={{ color: "#00B887" }}>In Stock</span>
               <span className="text-muted-foreground">·</span>
               <Clock size={13} className="text-muted-foreground" />
               <span className="text-muted-foreground font-medium">Ships within 40 mins</span>
@@ -285,7 +285,7 @@ const MedicineDetail = () => {
                     <p className="text-xs text-muted-foreground mt-1">{medicine.reviews?.toLocaleString()} reviews</p>
                   </div>
                   <div className="flex-1 text-sm text-muted-foreground font-medium flex items-center gap-2">
-                    <CheckCircle2 size={14} className="text-emerald-500" />
+                    <CheckCircle2 size={14} style={{ color: "#00B887" }} />
                     Verified customer ratings
                   </div>
                 </div>

@@ -6,8 +6,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 @RequiredArgsConstructor
@@ -24,6 +29,8 @@ public class CategoryRepository {
                 .parentId(rs.getString("parent_id"))
                 .categoryType(rs.getString("category_type"))
                 .description(rs.getString("description"))
+                .icon(rs.getString("icon"))
+                .background(rs.getString("background"))
                 .isActive(rs.getBoolean("is_active"))
                 .approvalStatus(rs.getString("approval_status"))
                 .createdByRole(rs.getString("created_by_role"))
@@ -46,13 +53,13 @@ public class CategoryRepository {
     public Category save(Category category) {
         if (category.getCategoryId() == null) {
             category.setCategoryId(java.util.UUID.randomUUID().toString());
-            String sql = "INSERT INTO categories (category_id, category_name, parent_id, category_type, description, is_active, approval_status, created_by_role, created_by_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            jdbcTemplate.update(sql, category.getCategoryId(), category.getCategoryName(), category.getParentId(), category.getCategoryType(), category.getDescription(), category.getIsActive(), 
+            String sql = "INSERT INTO categories (category_id, category_name, parent_id, category_type, description, icon, background, is_active, approval_status, created_by_role, created_by_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            jdbcTemplate.update(sql, category.getCategoryId(), category.getCategoryName(), category.getParentId(), category.getCategoryType(), category.getDescription(), category.getIcon(), category.getBackground(), category.getIsActive(), 
                 category.getApprovalStatus() != null ? category.getApprovalStatus() : "APPROVED", 
                 category.getCreatedByRole(), category.getCreatedById());
         } else {
-            String sql = "UPDATE categories SET category_name = ?, parent_id = ?, category_type = ?, description = ?, is_active = ?, approval_status = ? WHERE category_id = ?";
-            jdbcTemplate.update(sql, category.getCategoryName(), category.getParentId(), category.getCategoryType(), category.getDescription(), category.getIsActive(), category.getApprovalStatus(), category.getCategoryId());
+            String sql = "UPDATE categories SET category_name = ?, parent_id = ?, category_type = ?, description = ?, icon = ?, background = ?, is_active = ?, approval_status = ? WHERE category_id = ?";
+            jdbcTemplate.update(sql, category.getCategoryName(), category.getParentId(), category.getCategoryType(), category.getDescription(), category.getIcon(), category.getBackground(), category.getIsActive(), category.getApprovalStatus(), category.getCategoryId());
         }
         return category;
     }
@@ -87,5 +94,39 @@ public class CategoryRepository {
 
     public void deleteById(String id) {
         jdbcTemplate.update("DELETE FROM categories WHERE category_id = ?", id);
+    }
+
+    /**
+     * Get all category IDs including the specified category and all its subcategories (recursive)
+     */
+    public List<String> findAllCategoryIdsWithSubcategories(String parentCategoryId) {
+        String sql = "WITH RECURSIVE category_tree AS (" +
+                "  SELECT category_id FROM categories WHERE category_id = ? " +
+                "  UNION ALL " +
+                "  SELECT c.category_id FROM categories c " +
+                "  INNER JOIN category_tree ct ON c.parent_id = ct.category_id " +
+                ") " +
+                "SELECT category_id FROM category_tree";
+        try {
+            return jdbcTemplate.queryForList(sql, String.class, parentCategoryId);
+        } catch (Exception e) {
+            // Fallback to recursive Java traversal if the database does not support CTEs.
+            Set<String> categoryIds = new HashSet<>();
+            Deque<String> queue = new ArrayDeque<>();
+            categoryIds.add(parentCategoryId);
+            queue.add(parentCategoryId);
+
+            while (!queue.isEmpty()) {
+                String currentId = queue.poll();
+                List<Category> children = findByParentId(currentId);
+                for (Category child : children) {
+                    if (child.getCategoryId() != null && categoryIds.add(child.getCategoryId())) {
+                        queue.add(child.getCategoryId());
+                    }
+                }
+            }
+
+            return new ArrayList<>(categoryIds);
+        }
     }
 }

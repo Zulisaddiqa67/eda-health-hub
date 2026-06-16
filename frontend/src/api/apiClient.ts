@@ -4,24 +4,23 @@
 
 // Use VITE_API_URL when provided.
 // Otherwise, try host-aware candidates first to avoid localhost-only failures.
-const BASE_URL = import.meta.env.VITE_API_URL || "";
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost";
+const PORT = import.meta.env.VITE_PORT || "8080";
 
 const getApiBaseCandidates = () => {
   const candidates: string[] = [];
-
-  if (BASE_URL) {
-    candidates.push(BASE_URL);
-  }
-
+  
   if (typeof window !== "undefined") {
     const { protocol, hostname } = window.location;
-    candidates.push(`${protocol}//${hostname}:8081`);
-    candidates.push(`${protocol}//${hostname}:8080`);
+    candidates.push(`${protocol}//${hostname}:${PORT}`);
+  }
+
+  if (BASE_URL) {
+    candidates.push(`${BASE_URL}`);
   }
 
   // Keep localhost fallbacks for local development.
-  candidates.push("http://localhost:8081");
-  candidates.push("http://localhost:8080");
+  //candidates.push(`${BASE_URL}`);
 
   // De-duplicate while preserving order.
   return [...new Set(candidates)];
@@ -56,7 +55,7 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
     const url = `${base}${path}`;
     try {
       const response = await fetch(url, requestInit);
-      if (response.status === 401) {
+      if (response.status === 401 || response.status === 403) {
         // Only redirect if user was already authenticated (token exists)
         // This prevents redirecting on failed login attempts
         const hasToken = localStorage.getItem("token");

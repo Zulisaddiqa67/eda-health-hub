@@ -189,11 +189,13 @@ const Profile = () => {
         activeTab={navTab} 
         onChange={(t) => {
           if (t === "home") return navigate("/");
+          if (t === "health") return navigate("/health");
           if (t === "cart") return navigate("/cart");
           if (t === "orders") return navigate("/orders");
           if (t === "profile") return navigate("/profile");
         }}
         bgColor="white"
+        fixed={false}
       />
     </div>
   );

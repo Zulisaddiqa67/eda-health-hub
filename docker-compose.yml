@@ -8,7 +8,7 @@ services:
     container_name: eda-health-hub-dev
     ports:
       - "3000:3000"   # Frontend
-      - "8081:8080"   # Backend (mapped to 8081 as per your command)
+      - "8080:8080"   # Backend (mapped to 8081 as per your command)
       - "3600:3600"   # Extra service port
       - "3600:3600"   # Extra service port
     environment:
@@ -25,6 +25,7 @@ services:
       - ./frontend:/app/frontend
       - ./backend:/app/backend
       - ./dev-start.sh:/app/dev-start.sh
+      - ./.env:/app/.env
       # Prevent local node_modules from overwriting container node_modules
       - /app/frontend/node_modules
       - /app/backend/target
