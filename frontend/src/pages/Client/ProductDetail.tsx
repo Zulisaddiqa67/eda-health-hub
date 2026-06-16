@@ -30,6 +30,8 @@ export interface Product {
   ingredients?: string[];
   warnings?: string;
   imageUrl?: string;
+  branchId?: string | number;
+  branchName?: string;
 }
 
 interface Props {
@@ -84,6 +86,8 @@ export default function ProductDetail({ product: initialProduct, onBack, onNavig
           ingredients: [],
           warnings: "Follow package instructions and consult your physician if symptoms persist.",
           imageUrl: data.imageUrl,
+          branchId: data.branchId || "1",
+          branchName: data.branchName || "Unknown Pharmacy",
         });
       } catch (fetchError) {
         setError(fetchError instanceof Error ? fetchError.message : "Unable to load product.");
@@ -114,19 +118,18 @@ export default function ProductDetail({ product: initialProduct, onBack, onNavig
   }
 
   const handleAddToCart = () => {
-    for (let i = 0; i < qty; i++) {
-      addToCart({
-        id: product.productId,
-        name: product.productName,
-        price: product.price ?? 0,
-        branchId: 1,
-        branchName: product.brandName ?? "",
-        distance: "1.2 km",
-        quantity: 1,
-        format: product.variant ?? "",
-        requiresPrescription: product.rxRequired ?? false,
-      });
-    }
+    addToCart({
+      id: product.productId,
+      name: product.productName,
+      price: product.price ?? 0,
+      branchId: product.branchId || "1",
+      branchName: product.branchName || "Unknown Pharmacy",
+      distance: "1.2 km",
+      quantity: qty,
+      format: product.variant ?? "",
+      requiresPrescription: product.rxRequired ?? false,
+      imageUrl: product.imageUrl,
+    });
     toast.success(`${qty} × ${product.productName} added to cart`);
     navigate("/cart");
   };

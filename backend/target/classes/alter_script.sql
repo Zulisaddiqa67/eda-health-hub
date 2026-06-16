@@ -53,3 +53,23 @@ CREATE TABLE IF NOT EXISTS `client_addresses` (
   PRIMARY KEY (`id`),
   CONSTRAINT `fk_client_addresses_client` FOREIGN KEY (`client_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+
+CREATE TABLE carts (
+    user_id VARCHAR(36) NOT NULL,
+    product_id VARCHAR(36) NOT NULL,
+    pharmacy_id VARCHAR(36) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    quantity INT NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    UNIQUE KEY uk_cart_product_pharmacy (
+        user_id,
+        product_id,
+        pharmacy_id
+    ),
+    
+    INDEX idx_product_id (product_id),
+    INDEX idx_pharmacy_id (pharmacy_id)
+)ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

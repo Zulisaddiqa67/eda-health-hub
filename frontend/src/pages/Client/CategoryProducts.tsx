@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import BottomNav from "../../components/BottomNav";
 import FilterSortSheet, { FilterState } from "../../components/FilterSortSheet";
+import { useCart } from "../../context/CartContext";
 import {
   BackArrowIcon,
   MiniSearchIcon,
@@ -53,7 +54,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
   const categoryId = (category ?? params.category ?? "").trim();
   const [categoryLabel, setCategoryLabel] = useState<string>("");
   const [products, setProducts] = useState<Product[]>([]);
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const { cartItems, addToCart: ctxAddToCart, updateQuantity: ctxUpdateQuantity } = useCart();
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   const [branchOptions, setBranchOptions] = useState<BranchOption[]>([{ branchId: "", branchName: "All" }]);
   const [activeBranchId, setActiveBranchId] = useState("");
@@ -212,7 +213,6 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
           setSelectedBranch(data[0]?.branchName ?? selectedBranch);
         }
 
-        setQuantities(Object.fromEntries(data.map((product) => [listingKey(product), 0])));
         setFavorites(Object.fromEntries(data.map((product) => [listingKey(product), false])));
       } catch (error) {
         setProducts([]);
@@ -230,10 +230,23 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
   const handleProductTap = onProductTap ?? ((product: Product) => navigate(`/product/${encodeURIComponent(product.productId)}`));
   const handleCartTap = onCartTap ?? (() => navigate("/cart"));
 
-  const addToCart = (id: string) =>
-    setQuantities((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
-  const removeFromCart = (id: string) =>
-    setQuantities((current) => ({ ...current, [id]: Math.max(0, (current[id] || 0) - 1) }));
+  const handleAddToCart = (product: Product) => {
+    ctxAddToCart({
+      id: product.productId,
+      name: product.productName,
+      price: product.price ?? product.minPrice ?? 0,
+      branchId: product.branchId || "",
+      branchName: product.branchName || "Unknown Pharmacy",
+      distance: "Nearby",
+      quantity: 1,
+      format: product.variant || "",
+      requiresPrescription: product.rxRequired || false,
+      imageUrl: product.imageUrl
+    });
+  };
+  const handleRemoveFromCart = (product: Product) => {
+    ctxUpdateQuantity(product.productId, product.branchId || "", -1);
+  };
   const toggleFav = (id: string) =>
     setFavorites((current) => ({ ...current, [id]: !current[id] }));
 
@@ -384,7 +397,9 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
 
           {!loading && products.map((product) => {
             const listingId = listingKey(product);
-            const qty = quantities[listingId] ?? 0;
+            const qty = cartItems.find(
+              (item) => String(item.id) === String(product.productId) && String(item.branchId) === String(product.branchId)
+            )?.quantity ?? 0;
             const fav = favorites[listingId] ?? false;
             return (
               <div
@@ -440,7 +455,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
                       >
                         <button
                           className="text-white font-bold text-[14px] w-5 h-5 flex items-center justify-center"
-                          onClick={(e) => { e.stopPropagation(); removeFromCart(listingId); }}
+                          onClick={(e) => { e.stopPropagation(); handleRemoveFromCart(product); }}
                         >
                           −
                         </button>
@@ -449,7 +464,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
                         </span>
                         <button
                           className="text-white font-bold text-[14px] w-5 h-5 flex items-center justify-center"
-                          onClick={(e) => { e.stopPropagation(); addToCart(listingId); }}
+                          onClick={(e) => { e.stopPropagation(); handleAddToCart(product); }}
                         >
                           +
                         </button>
@@ -458,7 +473,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
                       <button
                         className="w-7 h-7 rounded-full flex items-center justify-center text-white"
                         style={{ background: "hsl(var(--primary))" }}
-                        onClick={(e) => { e.stopPropagation(); addToCart(listingId); }}
+                        onClick={(e) => { e.stopPropagation(); handleAddToCart(product); }}
                       >
                         <PlusPlusIcon />
                       </button>
