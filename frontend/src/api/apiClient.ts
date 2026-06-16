@@ -5,20 +5,22 @@
 // Use VITE_API_URL when provided.
 // Otherwise, try host-aware candidates first to avoid localhost-only failures.
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost";
-const PORT = import.meta.env.VITE_PORT || "8080";
+const PORT = import.meta.env.VITE_PORT;
+
 
 const getApiBaseCandidates = () => {
   const candidates: string[] = [];
-  
-  if (typeof window !== "undefined") {
-    const { protocol, hostname } = window.location;
-    candidates.push(`${protocol}//${hostname}:${PORT}`);
-  }
-
-  if (BASE_URL) {
+    if (BASE_URL && !PORT) {
     candidates.push(`${BASE_URL}`);
   }
-
+  if (typeof window !== "undefined") {
+    const { protocol, hostname } = window.location;
+    let SERVER_PORT = PORT;
+    if(hostname.includes("localhost")){
+      SERVER_PORT = "8080";
+    }
+    candidates.push(`${protocol}//${hostname}:${SERVER_PORT}`);
+  }
   // Keep localhost fallbacks for local development.
   //candidates.push(`${BASE_URL}`);
 
