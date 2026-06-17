@@ -13,20 +13,56 @@ interface ProfileData {
 
 function StepIndicator({ current }: { current: number }) {
   return (
-    <div className="flex items-center gap-2 justify-center mb-6">
+    <div className="flex items-center justify-center mb-6 px-4">
       {Array.from({ length: TOTAL_STEPS }).map((_, i) => {
-        const done = i < current - 1;
-        const active = i === current - 1;
+        const stepNum = i + 1;
+        const done = stepNum < current;
+        const active = stepNum === current;
+
         return (
-          <div key={i} className="flex items-center gap-2">
-            <div
-              className="rounded-full transition-all duration-300"
-              style={{
-                width: active ? 28 : done ? 22 : 8,
-                height: 8,
-                background: done || active ? "hsl(var(--primary))" : "#D1D5DB",
-              }}
-            />
+          <div key={i} className="flex items-center">
+            {/* Circle node */}
+            {done ? (
+              /* Completed — solid primary circle with checkmark */
+              <div
+                className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+                style={{ background: "hsl(var(--primary))" }}
+              >
+                <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
+                  <path d="M1.5 5L5.5 9L12.5 1" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+            ) : active ? (
+              /* Active — outer ring + inner filled circle */
+              <div
+                className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+                style={{ border: "2.5px solid hsl(var(--primary))", background: "white" }}
+              >
+                <div
+                  className="w-4 h-4 rounded-full"
+                  style={{ background: "hsl(var(--primary))" }}
+                />
+              </div>
+            ) : (
+              /* Future — empty circle with gray border */
+              <div
+                className="w-8 h-8 rounded-full flex-shrink-0"
+                style={{ border: "2px solid #D1D5DB", background: "white" }}
+              />
+            )}
+
+            {/* Connector line (not after last step) */}
+            {i < TOTAL_STEPS - 1 && (
+              <div
+                className="flex-1 mx-1"
+                style={{
+                  height: 2,
+                  width: 36,
+                  background: done ? "hsl(var(--primary))" : "#D1D5DB",
+                  borderRadius: 2,
+                }}
+              />
+            )}
           </div>
         );
       })}
