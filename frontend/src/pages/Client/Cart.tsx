@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Zap } from "lucide-react";
+import { Zap, MessageSquare, CreditCard } from "lucide-react";
+import { toast } from "react-toastify";
 import BottomNav from "../../components/BottomNav";
 import { useCart } from "../../context/CartContext";
+import { useAuth } from "../../context/AuthContext";
+
 import {
   AmoxilImg,
   PanadolImg,
@@ -25,12 +28,26 @@ interface Props {
 export default function Cart({ onBack, onCheckout }: Props) {
   const navigate = useNavigate();
   const { cartItems, updateQuantity, removeFromCart, clearCart } = useCart();
+  const { user } = useAuth();
   const [navTab, setNavTab] = useState("cart");
   const [expressOn, setExpressOn] = useState(false);
   const [promoCode, setPromoCode] = useState("");
-  
+  const [splitPayment, setSplitPayment] = useState(false);
+
   const handleBack = onBack ?? (() => navigate(-1));
   const handleCheckout = onCheckout ?? (() => navigate("/payment-method"));
+
+  const handleChatWithPharmacy = (pharmacyId: string | number) => {
+    // Dispatch custom event on window containing userId and pharmacyId
+    const chatEvent = new CustomEvent("chat_with_pharmacy", {
+      detail: {
+        userId: user?.id || "guest",
+        pharmacyId: String(pharmacyId)
+      }
+    });
+    window.dispatchEvent(chatEvent);
+  };
+
 
   // Helper to render matching mock image or dynamic database image URL
   const renderItemImage = (name: string, imageUrl?: string) => {
@@ -164,7 +181,7 @@ export default function Cart({ onBack, onCheckout }: Props) {
 
       {/* SCROLLABLE */}
       <div className="flex-1 overflow-y-auto no-scrollbar pb-32" style={{ background: "#F5F7FA" }}>
-        
+
         {/* Dynamic Branch Cart Sections */}
         {groupList.map((group) => {
           const branchSubtotal = group.items.reduce((acc, item) => acc + (item.price * item.quantity), 0);
@@ -193,7 +210,7 @@ export default function Cart({ onBack, onCheckout }: Props) {
                 {group.items.map((item, idx) => (
                   <div key={item.id} className={`flex items-center gap-3 py-3 ${idx < group.items.length - 1 ? "border-b border-gray-100" : ""}`}>
                     {renderItemImage(item.name, item.imageUrl)}
-                    
+
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <p style={{ fontSize: 13, fontWeight: 700, color: "#1C1C1E", margin: 0 }} className="truncate">
@@ -208,9 +225,9 @@ export default function Cart({ onBack, onCheckout }: Props) {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <button 
-                        onClick={() => updateQuantity(item.id, item.branchId, -1)} 
-                        className="flex items-center justify-center w-7 h-7 rounded-full transition-colors active:bg-gray-200" 
+                      <button
+                        onClick={() => updateQuantity(item.id, item.branchId, -1)}
+                        className="flex items-center justify-center w-7 h-7 rounded-full transition-colors active:bg-gray-200"
                         style={{ background: "#F3F4F6" }}
                       >
                         {item.quantity <= 1
@@ -219,9 +236,9 @@ export default function Cart({ onBack, onCheckout }: Props) {
                         }
                       </button>
                       <span style={{ fontSize: 14, fontWeight: 700, color: "#1C1C1E", minWidth: 16, textAlign: "center" }}>{item.quantity}</span>
-                      <button 
-                        onClick={() => updateQuantity(item.id, item.branchId, 1)} 
-                        className="flex items-center justify-center w-7 h-7 rounded-full text-white text-[16px] font-bold transition-all active:scale-95" 
+                      <button
+                        onClick={() => updateQuantity(item.id, item.branchId, 1)}
+                        className="flex items-center justify-center w-7 h-7 rounded-full text-white text-[16px] font-bold transition-all active:scale-95"
                         style={{ background: "hsl(var(--primary))" }}
                       >
                         +
@@ -229,6 +246,18 @@ export default function Cart({ onBack, onCheckout }: Props) {
                     </div>
                   </div>
                 ))}
+
+                {/* Chat with Pharmacy Button */}
+                <div className="flex justify-start pt-1 pb-3 pl-[60px]">
+                  <button
+                    onClick={() => handleChatWithPharmacy(group.branchId)}
+                    className="flex items-center gap-2 text-[12.5px] font-semibold transition-colors"
+                    style={{ color: "#00B887" }}
+                  >
+                    <MessageSquare size={16} />
+                    <span>Chat with Pharmacy</span>
+                  </button>
+                </div>
 
                 {/* Subtotals for this branch */}
                 <div className="border-t border-gray-100 pt-3 pb-2 space-y-1.5">
@@ -296,9 +325,9 @@ export default function Cart({ onBack, onCheckout }: Props) {
         {/* ── PROMO CODE ── */}
         <div className="mx-3 mt-3 px-4 pt-3 pb-3 rounded-2xl bg-white" style={{ boxShadow: "0 1px 6px rgba(0,0,0,0.06)" }}>
           <div className="flex items-center gap-2 mb-3">
-            <div className="flex-1 h-px" style={{ background: "hsl(var(--primary))" }} />
+            {/* <div className="flex-1 h-px" style={{ background: "hsl(var(--primary))" }} /> */}
             <p style={{ fontSize: 12, color: "#374151", fontWeight: 500, margin: 0, whiteSpace: "nowrap" }}>Got a coupon?</p>
-            <div className="flex-1 h-px" style={{ background: "hsl(var(--primary))" }} />
+            {/* <div className="flex-1 h-px" style={{ background: "hsl(var(--primary))" }} /> */}
           </div>
           <div className="flex items-center gap-2">
             <input
@@ -317,6 +346,37 @@ export default function Cart({ onBack, onCheckout }: Props) {
             </button>
           </div>
           <button style={{ fontSize: 12, color: "hsl(var(--primary))", marginTop: 8, fontWeight: 500 }}>View available coupons &amp; offers</button>
+        </div>
+
+        {/* ── SPLIT PAYMENT TOGGLE ── */}
+        <div
+          className="mx-3 mt-3 px-4 py-3 rounded-2xl flex items-center justify-between"
+          style={{ background: "#EFF6FF", border: "1px solid #BFDBFE", boxShadow: "0 1px 6px rgba(0,0,0,0.06)" }}
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-blue-100 flex-shrink-0">
+              <CreditCard size={18} className="text-[#2563EB]" />
+            </div>
+            <div>
+              <p style={{ fontSize: 13, fontWeight: 700, color: "#2563EB", margin: 0 }}>Split Payment</p>
+              <p style={{ fontSize: 11, color: "#6B7280", margin: 0 }}>Pay Your Amount Partially</p>
+            </div>
+          </div>
+          {/* Toggle */}
+          <button
+            onClick={() => setSplitPayment(!splitPayment)}
+            className="relative flex-shrink-0"
+            style={{ width: 46, height: 27 }}
+          >
+            <div
+              className="absolute inset-0 rounded-full transition-all"
+              style={{ background: splitPayment ? "#2563EB" : "#D1D5DB" }}
+            />
+            <div
+              className="absolute top-[4px] rounded-full bg-white transition-all"
+              style={{ width: 19, height: 19, left: splitPayment ? 23 : 4, boxShadow: "0 1px 4px rgba(0,0,0,0.25)" }}
+            />
+          </button>
         </div>
 
         {/* ── ORDER SUMMARY ── */}
@@ -339,6 +399,18 @@ export default function Cart({ onBack, onCheckout }: Props) {
               <span style={{ fontSize: 14, fontWeight: 700, color: "#1C1C1E" }}>Grand Total</span>
               <span style={{ fontSize: 15, fontWeight: 700, color: "hsl(var(--primary))" }}>SAR {grandTotal.toFixed(2)}</span>
             </div>
+            {splitPayment && (
+              <>
+                <div className="flex justify-between pt-2 text-[#2563EB] font-semibold" style={{ borderTop: "1px dashed #E5E7EB" }}>
+                  <span style={{ fontSize: 13 }}>Pay Now (50%)</span>
+                  <span style={{ fontSize: 13 }}>SAR {(grandTotal / 2).toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-gray-500 font-medium">
+                  <span style={{ fontSize: 13 }}>Settle Later (50%)</span>
+                  <span style={{ fontSize: 13 }}>SAR {(grandTotal / 2).toFixed(2)}</span>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
@@ -350,8 +422,11 @@ export default function Cart({ onBack, onCheckout }: Props) {
         style={{ background: "white", boxShadow: "0 -4px 20px rgba(0,0,0,0.08)", zIndex: 30 }}
       >
         <div>
-          <p style={{ fontSize: 11, color: "#9CA3AF", margin: 0 }}>Total Amount</p>
-          <p style={{ fontSize: 17, fontWeight: 700, color: "hsl(var(--primary))", margin: 0 }}>SAR {grandTotal.toFixed(2)}</p>
+          <p style={{ fontSize: 11, color: "#9CA3AF", margin: 0 }}>{splitPayment ? "Pay Now (50%)" : "Total Amount"}</p>
+          <p style={{ fontSize: 17, fontWeight: 700, color: splitPayment ? "#2563EB" : "hsl(var(--primary))", margin: 0 }}>
+            SAR {(splitPayment ? grandTotal / 2 : grandTotal).toFixed(2)}
+          </p>
+          {splitPayment && <p style={{ fontSize: 9, color: "#9CA3AF", margin: 0 }}>Remaining SAR {(grandTotal / 2).toFixed(2)} later</p>}
         </div>
         <button
           onClick={handleCheckout}
