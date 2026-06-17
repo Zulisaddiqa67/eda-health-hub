@@ -37,10 +37,13 @@ import {
   EmergencyNavIcon,
   DoctorNavIcon,
   PrescriptionNavIcon,
+  MarkerPinIconGrey,
+  DynamicIcon,
 } from "../../components/Icons";
 import DeliveryAddress from "./DeliveryAddress";
 import scottyImg from "../../components/svg/dashboard/Banner/scotty.png";
 import ActiveOrderBanner from "@/components/ActiveOrderBanner";
+import markerPinGreen from "../../components/svg/Track/marker-pin-green.svg";
 
 const DEFAULT_CATS = [
   { id: 1, label: "Fever & Pain", bg: BubbleIconOrange, Icon: ThermometerIcon },
@@ -548,31 +551,6 @@ export default function Home() {
       className="relative flex flex-col"
       style={{ height: "844px", background: "#F7F8FA", fontFamily: "'Inter', system-ui, sans-serif" }}
     >
-      {/* STATUS BAR */}
-      {/* <div
-        className="flex justify-between items-center px-7 pt-4 pb-1 text-white text-[12px] font-semibold"
-        style={{ background: "hsl(var(--primary))" }}
-      >
-        <span>9:41</span>
-        <div className="flex items-center gap-1.5">
-          <svg width="17" height="12" viewBox="0 0 17 12" fill="white">
-            <rect x="0" y="8" width="3" height="4" rx="0.5" />
-            <rect x="4.5" y="5" width="3" height="7" rx="0.5" />
-            <rect x="9" y="2" width="3" height="10" rx="0.5" />
-            <rect x="13.5" y="0" width="3" height="12" rx="0.5" />
-          </svg>
-          <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
-            <path d="M8 9.5l1.5 2.5h-3L8 9.5z" fill="white" />
-            <path d="M4.5 7A5 5 0 0 1 11.5 7" stroke="white" strokeWidth="1.4" strokeLinecap="round" />
-            <path d="M2 4.5A8 8 0 0 1 14 4.5" stroke="white" strokeWidth="1.4" strokeLinecap="round" />
-          </svg>
-          <svg width="26" height="13" viewBox="0 0 26 13" fill="none">
-            <rect x="0.5" y="0.5" width="22" height="12" rx="3.5" stroke="white" strokeOpacity="0.5" />
-            <rect x="2" y="2" width="18" height="9" rx="2" fill="white" />
-            <path d="M24 4.5v4a2 2 0 0 0 0-4z" fill="white" fillOpacity="0.4" />
-          </svg>
-        </div>
-      </div> */}
 
     {/* HEADER — rounded bottom corners, floats above white card */}
       <div className="px-5 pt-2 pb-5" style={{ background: "hsl(var(--primary))", borderBottomLeftRadius: 16, borderBottomRightRadius: 16, position: "relative", zIndex: 10 }}>
@@ -713,18 +691,13 @@ export default function Home() {
               {showAllNearbyPharmacies ? "Show Less" : "View All"}
             </button>
           </div>
-          <div className="flex flex-col gap-3">
+          <div className="flex-shrink-0 overflow-hidden relative rounded-3xl">
             {nearbyPharmacies.map((p) => (
               <button
                 type="button"
                 key={p.id}
-                className="bg-white flex items-center gap-3 text-left w-full"
-                style={{
-                  boxShadow: "0 1px 8px rgba(0,0,0,0.07)",
-                  border: "1px solid #F0F0F0",
-                  borderRadius: 16,
-                  padding: "12px 14px",
-                }}
+                className="bg-white flex items-center gap-3 text-left w-full p-4"
+                
                 onClick={() => handleBranchNavigate(p.branchId)}
               >
                 {/* Icon — rounded square */}
@@ -734,10 +707,10 @@ export default function Home() {
                     width: 46,
                     height: 46,
                     borderRadius: 12,
-                    background: "hsl(var(--primary) / 0.10)",
+                    background: "hsl(var(--primary) / 0.07)",
                   }}
                 >
-                  <PinIcon />
+                  <DynamicIcon src={markerPinGreen} width={24} height={24} alt="Location pin" />
                 </div>
 
                 {/* Content */}
@@ -748,8 +721,9 @@ export default function Home() {
                     <span
                       className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full flex-shrink-0"
                       style={{
-                        background: p.open ? "#DCFCE7" : "#FEE2E2",
+                        background: p.open ? "hsl(var(--primary) / 0.07)" : "#FEE2E2",
                         color: p.open ? "#16A34A" : "#DC2626",
+                        border: "1px solid"
                       }}
                     >
                       {p.open ? "Open" : "Closed"}
@@ -760,9 +734,7 @@ export default function Home() {
                   <div className="flex items-center gap-3">
                     {/* Distance */}
                     <div className="flex items-center gap-1">
-                      <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-                        <path d="M6.5 1C4.567 1 3 2.567 3 4.5c0 2.625 3.5 7.5 3.5 7.5S10 7.125 10 4.5C10 2.567 8.433 1 6.5 1zm0 4.75a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z" fill="#9CA3AF"/>
-                      </svg>
+                      <MarkerPinIconGrey width={13} height={13} />
                       <span className="text-[12px] text-gray-500">{p.distance}</span>
                     </div>
 
@@ -801,7 +773,7 @@ export default function Home() {
         </div>
 
         {/* ── EXPRESS DELIVERY ── */}
-        <div className="px-4 pt-4">
+        <div className="px-4 pt-4 py-4">
           <div className="flex gap-3 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
 
             {/* Express Delivery card — blue */}

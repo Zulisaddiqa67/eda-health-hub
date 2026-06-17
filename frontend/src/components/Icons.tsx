@@ -8,6 +8,8 @@ import BubbleIconY from "./svg/dashboard/categories/bubble-Y.svg?react";
 
 import HeartGBWhite from "./svg/dashboard/GreenBG/heart.svg?react";
 import MarkerPin from "./svg/dashboard/GreenBG/marker-pin.svg?react";
+import MarkerPinGrey from "./svg/Ico/pin-grey.svg?react";
+import MarkerPinGreen from "./svg/Track/marker-pin-green.svg?react";
 
 import BubbleQuickBlue from "./svg/dashboard/Quick/Consult-Blue.svg?react";
 import BubbleQuickRed from "./svg/dashboard/Quick/Emergency-Red.svg?react";
@@ -797,6 +799,9 @@ export function MarkerPinIcon({ width, height, className }: { width?: number | s
   return <MarkerPin width={width} height={height} className={className} />;
 }
 
+export function MarkerPinIconGrey({ width, height, className }: { width?: number | string; height?: number | string; className?: string }) {
+  return <MarkerPinGrey width={width} height={height} className={className} />;
+}
 
 // export function MarkerPinIcon({ width, height, className }: { width?: number | string; height?: number | string; className?: string }) {
 //   return <MarkerPin width={width} height={height} className={className} />;
@@ -811,4 +816,53 @@ export function BubbleQuickRedIcon(props: React.SVGProps<SVGSVGElement>) {
 }
 export function BubbleQuickOrangeIcon(props: React.SVGProps<SVGSVGElement>) {
   return <BubbleQuickOrange {...props} />;
+}
+
+/* ═══════════════════════════════════════
+   8. DYNAMIC ICON (path-based)
+   ═══════════════════════════════════════ */
+
+interface DynamicIconProps {
+  /** Absolute or relative URL / imported asset path to the icon file (PNG, SVG, JPG, etc.) */
+  src: string;
+  /** Alt text for accessibility */
+  alt?: string;
+  /** Width of the icon in pixels (default: 24) */
+  width?: number | string;
+  /** Height of the icon in pixels (default: 24) */
+  height?: number | string;
+  /** Additional CSS class names */
+  className?: string;
+  /** Inline style overrides */
+  style?: React.CSSProperties;
+}
+
+/**
+ * Renders any icon by its file path / URL.
+ *
+ * Usage:
+ *   import { DynamicIcon } from "@/components/Icons";
+ *   import myIcon from "./svg/my-icon.svg";          // Vite asset import
+ *
+ *   <DynamicIcon src={myIcon} width={32} height={32} alt="My icon" />
+ *   <DynamicIcon src="/icons/star.png" width={20} alt="Star" />
+ */
+export function DynamicIcon({
+  src,
+  alt = "",
+  width = 24,
+  height = 24,
+  className,
+  style,
+}: DynamicIconProps) {
+  return (
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      className={className}
+      style={{ display: "inline-block", objectFit: "contain", ...style }}
+    />
+  );
 }

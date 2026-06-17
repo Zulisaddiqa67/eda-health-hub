@@ -9,7 +9,7 @@ const ActiveOrderBanner = ({ fixed = true }: { fixed?: boolean }) => {
   if (!isHomeOrHealth) return null;
 
   return (
-    <div className={`${fixed ? "fixed md:hidden z-40" : "absolute z-30"} bottom-20 left-0 right-0 px-4 pb-3`}>
+    <div className={`${fixed ? "fixed md:hidden z-40" : "absolute z-30"} left-0 right-0 px-4 pb-3`} style={{bottom:"6rem"}}>
       <div
         className="max-w-2xl mx-auto flex items-center justify-between gap-3 rounded-3xl px-5 py-1"
         style={{ 
