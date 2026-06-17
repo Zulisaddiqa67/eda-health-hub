@@ -185,8 +185,6 @@ export default function Health() {
           if (t === "profile") return navigate("/profile");
           setTab(t);
         }}
-        cartBadge={2}
-        bgColor="#F7F8FA"
         fixed={false}
       />
     </div>

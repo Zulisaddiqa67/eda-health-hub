@@ -823,8 +823,6 @@ export default function Home() {
           if (t === "health") return navigate("/health");
           setTab(t);
         }} 
-        cartBadge={2}
-        bgColor="#F0F4F3"
         fixed={false}
       />
       {addressOpen && <DeliveryAddress onClose={() => setAddressOpen(false)} />}

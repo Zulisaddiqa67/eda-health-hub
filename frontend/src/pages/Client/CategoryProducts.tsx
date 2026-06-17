@@ -128,10 +128,20 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
         let longitude: number | null = null;
 
         if (savedCoords) {
-          const coords = savedCoords.split(",").map((p) => Number(p.trim()));
-          if (coords.length === 2 && !Number.isNaN(coords[0]) && !Number.isNaN(coords[1])) {
-            latitude = coords[0];
-            longitude = coords[1];
+          try {
+            // First try parsing as JSON (used by Home.tsx)
+            const parsed = JSON.parse(savedCoords);
+            if (parsed && typeof parsed.latitude === "number" && typeof parsed.longitude === "number") {
+              latitude = parsed.latitude;
+              longitude = parsed.longitude;
+            }
+          } catch {
+            // Fallback to comma-separated parsing
+            const coords = savedCoords.split(",").map((p) => Number(p.trim()));
+            if (coords.length === 2 && !Number.isNaN(coords[0]) && !Number.isNaN(coords[1])) {
+              latitude = coords[0];
+              longitude = coords[1];
+            }
           }
         }
 
@@ -145,7 +155,7 @@ export default function CategoryProducts({ category, onBack, onProductTap, onCar
           });
           latitude = position.coords.latitude;
           longitude = position.coords.longitude;
-          localStorage.setItem("client_coordinates", `${latitude},${longitude}`);
+          localStorage.setItem("client_coordinates", JSON.stringify({ latitude, longitude }));
         }
 
         // ✅ Read branchId directly from URL — don't rely on activeBranchId state

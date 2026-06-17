@@ -7,6 +7,7 @@ import {
   CartNavIcon,
   ProfileNavIcon,
 } from "./Icons";
+import { useCart } from "../context/CartContext";
 
 interface Props {
   activeTab?: string;
@@ -34,11 +35,16 @@ function TabIcon({ id, active }: { id: string; active: boolean }) {
 export default function BottomNav({
   activeTab,
   onChange,
-  cartBadge = 2,
+  cartBadge,
   fixed = true,
 }: Props) {
+  const { cartItems } = useCart();
   const location = useLocation();
   const navigate = useNavigate();
+
+  const dynamicCartBadge = cartBadge !== undefined 
+    ? cartBadge 
+    : cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
   const getActiveTabFromPath = (path: string): string => {
     const p = path.toLowerCase();
@@ -261,7 +267,7 @@ export default function BottomNav({
             <div className="relative flex items-center px-1.5 py-2">
               {TABS.map((item, idx) => {
                 const active = item.id === resolvedActiveTab;
-                const badge = item.id === "cart" ? cartBadge : 0;
+                const badge = item.id === "cart" ? dynamicCartBadge : 0;
                 return (
                   <button
                     key={item.id}

@@ -143,7 +143,7 @@ export default function Cart({ onBack, onCheckout }: Props) {
 
   return (
     <div className="flex flex-col bg-white" style={{ height: "844px", fontFamily: "'Inter', system-ui, sans-serif" }}>
-      {/* STATUS BAR */}
+      {/* STATUS BAR
       <div className="flex justify-between items-center px-7 pt-4 pb-1 text-black text-[12px] font-semibold bg-white">
         <span>9:41</span>
         <div className="flex items-center gap-1.5">
@@ -164,7 +164,7 @@ export default function Cart({ onBack, onCheckout }: Props) {
             <path d="M24 4.5v4a2 2 0 0 0 0-4z" fill="#111" fillOpacity="0.4" />
           </svg>
         </div>
-      </div>
+      </div> */}
 
       {/* HEADER */}
       <div className="flex items-center px-4 py-3 bg-white border-b border-gray-100">
@@ -194,7 +194,7 @@ export default function Cart({ onBack, onCheckout }: Props) {
               {/* Pharmacy header */}
               <div className="flex items-center justify-between px-4 py-3" style={{ background: "hsl(var(--primary))" }}>
                 <div className="flex items-center gap-2">
-                  <BasketIcon />
+                  {/* <BasketIcon /> */}
                   <span style={{ color: "white", fontWeight: 700, fontSize: 13 }}>
                     {group.branchName} ({group.items.length})
                   </span>
