@@ -632,23 +632,23 @@ export default function Home() {
                 type="button"
                 onClick={() => navigate("/complete-profile")}
                 className="w-full text-left transition-opacity active:opacity-80 rounded-2xl overflow-hidden"
-                style={{ background: "#FFFDE7", border: "1.5px solid #C5E1A5" }}
+                style={{ background: "#FEF08A", border: "1.5px solid #EAD345" }}
               >
                 <div className="px-4 pt-3 pb-2 flex items-center justify-between">
                   <div className="flex-1">
                     {/* Pill label */}
                     <span
                       className="inline-block text-[12px] font-semibold px-3 py-0.5 rounded-full mb-1.5"
-                      style={{ border: "1px solid #A5C27A", color: "#6B7C3A", background: "transparent" }}
+                      style={{ border: "1px solid #A16207", color: "#A16207", background: "transparent" }}
                     >
                       Incomplete Profile
                     </span>
                     {/* Subtitle */}
-                    <p className="text-[13px] font-semibold" style={{ color: "#C05621" }}>
+                    <p className="text-[13px] font-semibold" style={{ color: "#A16207" }}>
                       Complete your profile for a better experience
                     </p>
                   </div>
-                  <ChevronRight size={17} color="#EA580C" className="flex-shrink-0 ml-3" />
+                  <ChevronRight size={17} color="#A16207" className="flex-shrink-0 ml-3" />
                 </div>
                 {/* Progress bar */}
                 <div className="mx-4 mb-3 rounded-full overflow-hidden" style={{ height: 4, background: "#FECACA" }}>
