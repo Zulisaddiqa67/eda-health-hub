@@ -17,6 +17,7 @@ import {
   RxWarningIcon,
   ExpressDeliveryIcon
 } from "../../components/Icons";
+import IncompleteProfileBanner from "@/components/IncompleteProfileBanner";
 
 const PURPLE = "#6366F1";
 
@@ -418,23 +419,29 @@ export default function Cart({ onBack, onCheckout }: Props) {
 
       {/* FIXED BOTTOM BAR */}
       <div
-        className="absolute bottom-0 left-0 right-0 px-4 pt-3 pb-6 flex items-center justify-between"
+        className="absolute bottom-0 left-0 right-0"
         style={{ background: "white", boxShadow: "0 -4px 20px rgba(0,0,0,0.08)", zIndex: 30 }}
       >
-        <div>
-          <p style={{ fontSize: 11, color: "#9CA3AF", margin: 0 }}>{splitPayment ? "Pay Now (50%)" : "Total Amount"}</p>
-          <p style={{ fontSize: 17, fontWeight: 700, color: splitPayment ? "#2563EB" : "hsl(var(--primary))", margin: 0 }}>
-            SAR {(splitPayment ? grandTotal / 2 : grandTotal).toFixed(2)}
-          </p>
-          {splitPayment && <p style={{ fontSize: 9, color: "#9CA3AF", margin: 0 }}>Remaining SAR {(grandTotal / 2).toFixed(2)} later</p>}
+        {/* Incomplete profile nudge */}
+        <IncompleteProfileBanner className="px-4 pt-3" />
+
+        {/* Total + Checkout row */}
+        <div className="px-4 pt-3 pb-6 flex items-center justify-between">
+          <div>
+            <p style={{ fontSize: 11, color: "#9CA3AF", margin: 0 }}>{splitPayment ? "Pay Now (50%)" : "Total Amount"}</p>
+            <p style={{ fontSize: 17, fontWeight: 700, color: splitPayment ? "#2563EB" : "hsl(var(--primary))", margin: 0 }}>
+              SAR {(splitPayment ? grandTotal / 2 : grandTotal).toFixed(2)}
+            </p>
+            {splitPayment && <p style={{ fontSize: 9, color: "#9CA3AF", margin: 0 }}>Remaining SAR {(grandTotal / 2).toFixed(2)} later</p>}
+          </div>
+          <button
+            onClick={handleCheckout}
+            className="flex items-center justify-center rounded-2xl active:scale-98 transition-all"
+            style={{ background: "hsl(var(--primary))", color: "white", fontSize: 15, fontWeight: 600, paddingLeft: 44, paddingRight: 44, height: 50 }}
+          >
+            Checkout
+          </button>
         </div>
-        <button
-          onClick={handleCheckout}
-          className="flex items-center justify-center rounded-2xl active:scale-98 transition-all"
-          style={{ background: "hsl(var(--primary))", color: "white", fontSize: 15, fontWeight: 600, paddingLeft: 44, paddingRight: 44, height: 50 }}
-        >
-          Checkout
-        </button>
       </div>
 
       {/* <BottomNav
