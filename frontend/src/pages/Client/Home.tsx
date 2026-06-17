@@ -632,7 +632,7 @@ export default function Home() {
                 type="button"
                 onClick={() => navigate("/complete-profile")}
                 className="w-full text-left transition-opacity active:opacity-80 rounded-2xl overflow-hidden"
-                style={{ background: "#FEF08A", border: "1.5px solid #EAD345" }}
+                style={{border: "1.5px solid #EAD345" }}
               >
                 <div className="px-4 pt-3 pb-2 flex items-center justify-between">
                   <div className="flex-1">

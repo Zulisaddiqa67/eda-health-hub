@@ -6,8 +6,8 @@ CREATE TABLE config (
  
  
 INSERT INTO config (
-    config_code,
-    config_value
+    code,
+    value
 )
 VALUES (
     'PHARMA_RADIUS_CIRCLE',
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS `client_addresses` (
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   CONSTRAINT `fk_client_addresses_client` FOREIGN KEY (`client_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
 CREATE TABLE carts (

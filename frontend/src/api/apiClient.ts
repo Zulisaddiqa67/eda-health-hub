@@ -10,7 +10,7 @@ const PORT = import.meta.env.VITE_PORT;
 
 const getApiBaseCandidates = () => {
   const candidates: string[] = [];
-    if (BASE_URL && !PORT) {
+  if (BASE_URL && PORT !== undefined) {
     candidates.push(`${BASE_URL}`);
   }
   if (typeof window !== "undefined") {
