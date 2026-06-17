@@ -631,19 +631,29 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => navigate("/complete-profile")}
-                className="w-full flex items-center justify-between px-4 py-3 rounded-2xl text-left transition-opacity active:opacity-80"
-                style={{ background: "#FFFBF0", border: "1.5px solid #F59E0B" }}
+                className="w-full text-left transition-opacity active:opacity-80 rounded-2xl overflow-hidden"
+                style={{ background: "#FFFDE7", border: "1.5px solid #C5E1A5" }}
               >
-                <div>
-                  <p className="text-[13px] font-bold text-[#B45309] mb-0.5">Incomplete Profile</p>
-                  <p
-                    className="text-[12px] text-[#D97706] font-medium"
-                    style={{ textDecoration: "underline", textDecorationColor: "#F59E0B" }}
-                  >
-                    Complete your profile for a better experience
-                  </p>
+                <div className="px-4 pt-3 pb-2 flex items-center justify-between">
+                  <div className="flex-1">
+                    {/* Pill label */}
+                    <span
+                      className="inline-block text-[12px] font-semibold px-3 py-0.5 rounded-full mb-1.5"
+                      style={{ border: "1px solid #A5C27A", color: "#6B7C3A", background: "transparent" }}
+                    >
+                      Incomplete Profile
+                    </span>
+                    {/* Subtitle */}
+                    <p className="text-[13px] font-semibold" style={{ color: "#C05621" }}>
+                      Complete your profile for a better experience
+                    </p>
+                  </div>
+                  <ChevronRight size={17} color="#EA580C" className="flex-shrink-0 ml-3" />
                 </div>
-                <ChevronRight size={18} color="#D97706" className="flex-shrink-0 ml-2" />
+                {/* Progress bar */}
+                <div className="mx-4 mb-3 rounded-full overflow-hidden" style={{ height: 4, background: "#FECACA" }}>
+                  <div className="h-full rounded-full" style={{ width: "55%", background: "#EA580C" }} />
+                </div>
               </button>
             </div>
           )}
