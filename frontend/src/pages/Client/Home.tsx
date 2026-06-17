@@ -125,6 +125,7 @@ interface NearbyPharmacy {
   time: string;
   open: boolean;
   address: string;
+  rating?: number;
 }
 
 // const buildExpandedCategories = (allCategories: UiCategory[]) => {
@@ -505,6 +506,7 @@ export default function Home() {
             time: etaMinutes != null ? `${etaMinutes} min` : "15 min",
             open: String(status).toLowerCase() === "active",
             address: [branch.address, branch.city].filter(Boolean).join(", "),
+            rating: branch.rating ?? branch.averageRating ?? branch.average_rating ?? undefined,
           };
         });
 
@@ -711,43 +713,77 @@ export default function Home() {
               {showAllNearbyPharmacies ? "Show Less" : "View All"}
             </button>
           </div>
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-3">
             {nearbyPharmacies.map((p) => (
               <button
                 type="button"
                 key={p.id}
-                className="bg-white rounded-2xl px-4 py-3 flex items-center gap-3 text-left"
-                style={{ boxShadow: "0 2px 10px rgba(0,0,0,0.06)", border: "1px solid #F3F4F6" }}
+                className="bg-white flex items-center gap-3 text-left w-full"
+                style={{
+                  boxShadow: "0 1px 8px rgba(0,0,0,0.07)",
+                  border: "1px solid #F0F0F0",
+                  borderRadius: 16,
+                  padding: "12px 14px",
+                }}
                 onClick={() => handleBranchNavigate(p.branchId)}
               >
+                {/* Icon — rounded square */}
                 <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                  style={{ background: `hsl(var(--primary) / 0.08)` }}
+                  className="flex items-center justify-center flex-shrink-0"
+                  style={{
+                    width: 46,
+                    height: 46,
+                    borderRadius: 12,
+                    background: "hsl(var(--primary) / 0.10)",
+                  }}
                 >
                   <PinIcon />
                 </div>
+
+                {/* Content */}
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[13.5px] font-semibold text-gray-800 truncate">{p.name}</span>
+                  {/* Name + badge row */}
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="text-[14px] font-semibold text-gray-800 truncate">{p.name}</span>
                     <span
-                      className="text-[11px] font-bold px-2.5 py-0.5 rounded-full flex-shrink-0"
+                      className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full flex-shrink-0"
                       style={{
-                        background: p.open ? "#D1FAE5" : "#FEE2E2",
-                        color: p.open ? "#059669" : "#DC2626",
+                        background: p.open ? "#DCFCE7" : "#FEE2E2",
+                        color: p.open ? "#16A34A" : "#DC2626",
                       }}
                     >
                       {p.open ? "Open" : "Closed"}
                     </span>
                   </div>
-                  {p.address && <p className="text-[11px] text-gray-400 mt-1 truncate">{p.address}</p>}
-                  <div className="flex items-center gap-2 mt-1">
-                    <div className="flex items-center gap-0.5">
-                      <SolidPinIcon />
-                      <span className="text-[11px] text-gray-500">{p.distance}</span>
+
+                  {/* Meta row: distance · rating · time */}
+                  <div className="flex items-center gap-3">
+                    {/* Distance */}
+                    <div className="flex items-center gap-1">
+                      <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+                        <path d="M6.5 1C4.567 1 3 2.567 3 4.5c0 2.625 3.5 7.5 3.5 7.5S10 7.125 10 4.5C10 2.567 8.433 1 6.5 1zm0 4.75a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z" fill="#9CA3AF"/>
+                      </svg>
+                      <span className="text-[12px] text-gray-500">{p.distance}</span>
                     </div>
-                    <span className="text-gray-300">·</span>
-                    <MiniClockIcon />
-                    <span className="text-[11px] text-gray-500">{p.time}</span>
+
+                    {/* Star rating */}
+                    <div className="flex items-center gap-1">
+                      <svg width="13" height="13" viewBox="0 0 13 13" fill="#FBBF24">
+                        <path d="M6.5 1l1.545 3.13 3.455.502-2.5 2.437.59 3.44L6.5 8.885 4.41 10.51l.59-3.44L2.5 4.632l3.455-.503L6.5 1z"/>
+                      </svg>
+                      <span className="text-[12px] text-gray-500">
+                        {p.rating != null ? p.rating.toFixed(1) : "4.5"}
+                      </span>
+                    </div>
+
+                    {/* Time */}
+                    <div className="flex items-center gap-1">
+                      <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+                        <circle cx="6.5" cy="6.5" r="5" stroke="#9CA3AF" strokeWidth="1.3"/>
+                        <path d="M6.5 3.5V6.5l2 1.5" stroke="#9CA3AF" strokeWidth="1.3" strokeLinecap="round"/>
+                      </svg>
+                      <span className="text-[12px] text-gray-500">{p.time}</span>
+                    </div>
                   </div>
                 </div>
               </button>
