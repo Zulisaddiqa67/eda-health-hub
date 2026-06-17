@@ -190,94 +190,120 @@ export default function Cart({ onBack, onCheckout }: Props) {
           const branchTotal = branchSubtotal + branchDelivery;
 
           return (
-            <div key={group.branchId} className="mx-3 mt-3 rounded-2xl overflow-hidden bg-white" style={{ border: "1.5px dashed #B2E8D9" }}>
+            <div key={group.branchId} className="mx-3 mt-3 rounded-2xl overflow-hidden bg-white" style={{ boxShadow: "0 2px 12px rgba(0,0,0,0.07)", border: "1px solid #F0F0F0" }}>
               {/* Pharmacy header */}
               <div className="flex items-center justify-between px-4 py-3" style={{ background: "hsl(var(--primary))" }}>
-                <div className="flex items-center gap-2">
-                  {/* <BasketIcon /> */}
-                  <span style={{ color: "white", fontWeight: 700, fontSize: 13 }}>
-                    {group.branchName} ({group.items.length})
-                  </span>
-                </div>
+                <span style={{ color: "white", fontWeight: 700, fontSize: 13 }}>
+                  {group.branchName} ({group.items.length})
+                </span>
                 {expressOn && (
                   <div className="flex items-center gap-1 px-3 py-1 rounded-full" style={{ background: "#EEF2FF" }}>
-                    <Zap size={12} fill={PURPLE} color={PURPLE} strokeWidth={0} />
+                    <Zap size={11} fill={PURPLE} color={PURPLE} strokeWidth={0} />
                     <span style={{ color: PURPLE, fontSize: 10, fontWeight: 700 }}>Express Delivery</span>
                   </div>
                 )}
               </div>
 
-              <div className="px-3 py-2">
+              <div className="px-3 py-1">
                 {group.items.map((item, idx) => (
-                  <div key={item.id} className={`flex items-center gap-3 py-3 ${idx < group.items.length - 1 ? "border-b border-gray-100" : ""}`}>
-                    {renderItemImage(item.name, item.imageUrl)}
+                  <div
+                    key={item.id}
+                    className={`flex gap-3 py-3.5 ${idx < group.items.length - 1 ? "border-b border-gray-100" : ""}`}
+                  >
+                    {/* Product image box */}
+                    <div
+                      className="flex-shrink-0 flex items-center justify-center rounded-xl"
+                      style={{ width: 64, height: 64, background: "#F8F9FA", border: "1px solid #EFEFEF" }}
+                    >
+                      {renderItemImage(item.name, item.imageUrl)}
+                    </div>
 
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p style={{ fontSize: 13, fontWeight: 700, color: "#1C1C1E", margin: 0 }} className="truncate">
+                    {/* Info + controls */}
+                    <div className="flex-1 min-w-0 flex flex-col justify-between">
+                      {/* Top row: name + Rx badge */}
+                      <div className="flex items-start justify-between gap-1">
+                        <p style={{ fontSize: 13.5, fontWeight: 700, color: "#1C1C1E", margin: 0, lineHeight: 1.3 }} className="flex-1 truncate">
                           {item.name}
                         </p>
                         {item.requiresPrescription && (
-                          <span className="px-2 py-0.5 rounded-full text-[9px] font-semibold" style={{ color: "#E05C5C", border: "1.5px solid #E05C5C", background: "#FFF0F0", flexShrink: 0 }}>Rx</span>
+                          <span
+                            className="text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ml-1"
+                            style={{ color: "#E05C5C", border: "1.5px solid #E05C5C", background: "#FFF0F0" }}
+                          >
+                            Rx
+                          </span>
                         )}
                       </div>
-                      <p style={{ fontSize: 11, color: "#9CA3AF", margin: "2px 0 6px" }}>{item.format || "Standard Pack"}</p>
-                      <p style={{ fontSize: 14, fontWeight: 700, color: "hsl(var(--primary))", margin: 0 }}>SAR {item.price.toFixed(2)}</p>
-                    </div>
 
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => updateQuantity(item.id, item.branchId, -1)}
-                        className="flex items-center justify-center w-7 h-7 rounded-full transition-colors active:bg-gray-200"
-                        style={{ background: "#F3F4F6" }}
-                      >
-                        {item.quantity <= 1
-                          ? <RxTrashIcon />
-                          : <span style={{ fontSize: 16, color: "#374151", lineHeight: 1 }}>−</span>
-                        }
-                      </button>
-                      <span style={{ fontSize: 14, fontWeight: 700, color: "#1C1C1E", minWidth: 16, textAlign: "center" }}>{item.quantity}</span>
-                      <button
-                        onClick={() => updateQuantity(item.id, item.branchId, 1)}
-                        className="flex items-center justify-center w-7 h-7 rounded-full text-white text-[16px] font-bold transition-all active:scale-95"
-                        style={{ background: "hsl(var(--primary))" }}
-                      >
-                        +
-                      </button>
+                      {/* Subtitle */}
+                      <p style={{ fontSize: 11.5, color: "#9CA3AF", margin: "3px 0 0" }}>
+                        {item.format || "Standard Pack"}
+                      </p>
+
+                      {/* Price + quantity row */}
+                      <div className="flex items-center justify-between mt-2">
+                        <p style={{ fontSize: 14, fontWeight: 700, color: "hsl(var(--primary))", margin: 0 }}>
+                          SAR {item.price.toFixed(2)}
+                        </p>
+
+                        {/* Quantity controls */}
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            onClick={() => updateQuantity(item.id, item.branchId, -1)}
+                            className="flex items-center justify-center transition-colors active:opacity-70"
+                            style={{ width: 30, height: 30, borderRadius: 8, background: "#F3F4F6", border: "1px solid #E5E7EB" }}
+                          >
+                            {item.quantity <= 1
+                              ? <RxTrashIcon />
+                              : <span style={{ fontSize: 17, color: "#374151", lineHeight: 1, fontWeight: 500 }}>−</span>
+                            }
+                          </button>
+                          <span style={{ fontSize: 14, fontWeight: 700, color: "#1C1C1E", minWidth: 20, textAlign: "center" }}>
+                            {item.quantity}
+                          </span>
+                          <button
+                            onClick={() => updateQuantity(item.id, item.branchId, 1)}
+                            className="flex items-center justify-center text-white font-bold transition-all active:scale-95"
+                            style={{ width: 30, height: 30, borderRadius: 8, background: "hsl(var(--primary))", fontSize: 18 }}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 ))}
 
-                {/* Chat with Pharmacy Button */}
-                <div className="flex justify-start pt-1 pb-3 pl-[60px]">
+                {/* Chat with Pharmacy */}
+                <div className="flex justify-center py-2.5 border-t border-gray-100">
                   <button
                     onClick={() => handleChatWithPharmacy(group.branchId)}
-                    className="flex items-center gap-2 text-[12.5px] font-semibold transition-colors"
+                    className="flex items-center gap-1.5 text-[12.5px] font-semibold transition-colors"
                     style={{ color: "#00B887" }}
                   >
-                    <MessageSquare size={16} />
+                    <MessageSquare size={15} />
                     <span>Chat with Pharmacy</span>
                   </button>
                 </div>
 
-                {/* Subtotals for this branch */}
-                <div className="border-t border-gray-100 pt-3 pb-2 space-y-1.5">
+                {/* Subtotals */}
+                <div className="border-t border-gray-100 pt-3 pb-3 space-y-2">
                   <div className="flex justify-between">
-                    <span style={{ fontSize: 12, color: "#9CA3AF" }}>Subtotal</span>
-                    <span style={{ fontSize: 12, color: "#6B7280" }}>SAR {branchSubtotal.toFixed(2)}</span>
+                    <span style={{ fontSize: 12.5, color: "#9CA3AF" }}>Subtotal</span>
+                    <span style={{ fontSize: 12.5, color: "#6B7280" }}>SAR {branchSubtotal.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between">
                     <div className="flex items-center gap-1">
-                      {expressOn ? <Zap size={12} fill={PURPLE} color={PURPLE} strokeWidth={0} /> : null}
-                      <span style={{ fontSize: 12, color: "#9CA3AF" }}>
-                        {expressOn ? "Express Delivery" : "Standard Delivery"}
+                      {expressOn && <Zap size={12} fill={PURPLE} color={PURPLE} strokeWidth={0} />}
+                      <span style={{ fontSize: 12.5, color: "#9CA3AF" }}>
+                        {expressOn ? "Express Delivery" : "Shipping Fees"}
                       </span>
                     </div>
-                    <span style={{ fontSize: 12, color: "#6B7280" }}>SAR {branchDelivery.toFixed(2)}</span>
+                    <span style={{ fontSize: 12.5, color: "#6B7280" }}>SAR {branchDelivery.toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between pt-1 border-t border-gray-100">
-                    <span style={{ fontSize: 13, fontWeight: 700, color: "#1C1C1E" }}>Pharmacy Total</span>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: "hsl(var(--primary))" }}>SAR {branchTotal.toFixed(2)}</span>
+                  <div className="flex justify-between pt-2" style={{ borderTop: "1px solid #F0F0F0" }}>
+                    <span style={{ fontSize: 13.5, fontWeight: 700, color: "#1C1C1E" }}>Pharmacy Total</span>
+                    <span style={{ fontSize: 13.5, fontWeight: 700, color: "hsl(var(--primary))" }}>SAR {branchTotal.toFixed(2)}</span>
                   </div>
                 </div>
               </div>
