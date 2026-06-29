@@ -43,6 +43,8 @@ const Login = () => {
         navigate("/doctor/dashboard");
       } else if (data.user?.role?.includes("BRANCH") || data.user?.role === "CHAIN_ADMIN") {
         navigate("/branch-dashboard");
+      } else if (data.user?.role?.includes("RIDER") || data.user?.role?.includes("DRIVER")) {
+        navigate("/rider");
       } else {
         navigate("/");
       }

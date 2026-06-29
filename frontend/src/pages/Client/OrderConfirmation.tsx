@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Check, Clock, CheckCircle2, Truck, MapPin } from "lucide-react";
 
@@ -56,6 +56,34 @@ const orders: OrderCard[] = [
 
 const OrderConfirmation = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const state = location.state as {
+    orderNumber?: string;
+    paymentMethod?: string;
+    address?: string;
+    eta?: string;
+    itemsCount?: number;
+    subtotal?: number;
+    total?: number;
+  } | null;
+
+  const displayOrders: OrderCard[] = state?.orderNumber
+    ? [
+        {
+          pharmacy: "MediPlus Pharmacy",
+          orderId: state.orderNumber,
+          status: "pending",
+          items: state.itemsCount || 1,
+          subtotal: state.subtotal || 184.97,
+          extraLabel: "Express Delivery",
+          extraValue: 8.00,
+          total: state.total || 192.97,
+          delivery: "Express Delivery",
+          eta: state.eta || "30-45 minutes",
+          address: state.address || "Al Olaya, Riyadh",
+        },
+      ]
+    : orders;
 
   return (
     <div className="min-h-screen bg-[#F5F7FA] pb-8">
@@ -82,7 +110,7 @@ const OrderConfirmation = () => {
           <p className="text-[13px] text-gray-600 mt-0.5">Your orders are being processed</p>
         </motion.div>
 
-        {orders.map((o, idx) => (
+        {displayOrders.map((o, idx) => (
           <motion.div
             key={o.orderId}
             initial={{ opacity: 0, y: 10 }}

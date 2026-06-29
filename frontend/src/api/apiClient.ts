@@ -15,10 +15,7 @@ const getApiBaseCandidates = () => {
   }
   if (typeof window !== "undefined") {
     const { protocol, hostname } = window.location;
-    let SERVER_PORT = PORT;
-    if(hostname.includes("localhost")){
-      SERVER_PORT = "8080";
-    }
+    const SERVER_PORT = PORT || "8080";
     candidates.push(`${protocol}//${hostname}:${SERVER_PORT}`);
   }
   // Keep localhost fallbacks for local development.

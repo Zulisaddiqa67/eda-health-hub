@@ -747,6 +747,16 @@ export function ProfileNavIcon({ active }: { active: boolean }) {
   );
 }
 
+export function MapNavIcon({ active }: { active: boolean }) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"
+        fill={active ? "hsl(var(--primary))" : "none"} stroke={active ? "hsl(var(--primary))" : "#9CA3AF"} strokeWidth="1.8" />
+      <circle cx="12" cy="9" r="2.5" fill={active ? "white" : "#9CA3AF"} />
+    </svg>
+  );
+}
+
 export function EmergencyNavIcon(props: React.ImgHTMLAttributes<HTMLImageElement>) {
   return <img src={EmergencyIcon} alt="Emergency" className="w-full h-full object-contain" {...props} />;
 }

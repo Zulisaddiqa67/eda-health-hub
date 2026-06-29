@@ -30,6 +30,10 @@ public class SecurityConfig {
                     var corsConfiguration = new org.springframework.web.cors.CorsConfiguration();
                     corsConfiguration.setAllowedOriginPatterns(java.util.List.of(
                             "http://localhost:[*]",
+                            "http://127.0.0.1:[*]",
+                            "http://172.22.160.1:[*]",
+                            "http://172.*:[*]",
+                            "http://192.168.*:[*]",
                             "https://edhatech.vjoinlife.com",
                             "http://edhatech.vjoinlife.com"
                     ));
@@ -71,7 +75,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/branch/documents/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN")
                         .requestMatchers("/api/v1/medicines/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN")
                         .requestMatchers("/api/v1/products/**").hasAnyRole("CHAIN_ADMIN", "BRANCH_ADMIN", "BRANCH_STAFF", "SUPER_ADMIN")
-                        .requestMatchers("/api/v1/driver/**").hasAnyRole("DRIVER", "SUPER_ADMIN")
+                        .requestMatchers("/api/v1/driver/**").hasAnyRole("DRIVER", "RIDER", "SUPER_ADMIN")
                         .requestMatchers("/api/v1/admin/**").hasRole("SUPER_ADMIN")
                         
                         .anyRequest().authenticated()

@@ -16,9 +16,9 @@ services:
       - "3600:3600"   # Extra service port
     environment:
       - DB_HOST=host.docker.internal
-      - DB_PORT=3311
+      - DB_PORT=3306
       - DB_USERNAME=root
-      - DB_PASSWORD=root
+      - DB_PASSWORD=zuli1607
       - NODE_ENV=development
       - CHOKIDAR_USEPOLLING=true # Helps with file change detection on Windows
     extra_hosts:
@@ -33,8 +33,8 @@ services:
       - /app/frontend/node_modules
       - /app/backend/target
     command: /app/dev-start.sh
-    # Ensure start.sh and dev-start.sh have correct permissions and line endings
-    entrypoint: ["/bin/bash", "-c", "cp /app/dev-start.sh /tmp/dev-start.sh && sed -i 's/\\r$$//' /tmp/dev-start.sh && chmod +x /tmp/dev-start.sh && /tmp/dev-start.sh"]
+    # Ensure shell scripts and mvnw are normalized before execution
+    entrypoint: ["/bin/bash", "-c", "cp /app/dev-start.sh /tmp/dev-start.sh && sed -i 's/\r$$//' /tmp/dev-start.sh && chmod +x /tmp/dev-start.sh && sed -i 's/\r$$//' /app/backend/mvnw && chmod +x /app/backend/mvnw && sed -i 's/\r$$//' /app/start.sh && chmod +x /app/start.sh && /tmp/dev-start.sh"]
 
 networks:
   default:

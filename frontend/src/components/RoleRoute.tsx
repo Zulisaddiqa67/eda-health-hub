@@ -22,9 +22,14 @@ const RoleRoute: React.FC<RoleRouteProps> = ({ allowedRoles }) => {
     return <Navigate to="/login" replace />;
   }
 
-  if (!allowedRoles.includes(normalizedRole) && !allowedRoles.includes(user.role)) {
+  const effectiveRole = normalizedRole === "DRIVER" ? "RIDER" : normalizedRole;
+
+  if (!allowedRoles.includes(effectiveRole) && !allowedRoles.includes(normalizedRole) && !allowedRoles.includes(user.role)) {
     // Smart redirect based on actual user role
     // This prevents users from getting "stuck" on unauthorized screens if they visit the root URL `/`
+    if (effectiveRole === "RIDER") {
+      return <Navigate to="/rider" replace />;
+    }
     if (normalizedRole.includes("BRANCH") || normalizedRole === "CHAIN_ADMIN") {
       return <Navigate to="/branch-dashboard" replace />;
     }

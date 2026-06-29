@@ -12,6 +12,8 @@ import {
 } from "../../components/Icons";
 import DeliveryAddress from "./DeliveryAddress";
 import apiFetch from "../../api/apiClient";
+import { useCart } from "../../context/CartContext";
+import { useAuth } from "../../context/AuthContext";
 
 interface Props {
   onBack?: () => void;
@@ -26,6 +28,8 @@ const PAYMENT_METHODS = [
 
 export default function PaymentMethod({ onBack }: Props) {
   const navigate = useNavigate();
+  const { cartItems, clearCart } = useCart();
+  const { user } = useAuth();
   const handleBack = onBack ?? (() => navigate(-1));
   const [selected, setSelected] = useState(1);
   const [addressOpen, setAddressOpen] = useState(false);
@@ -88,12 +92,53 @@ export default function PaymentMethod({ onBack }: Props) {
 
   const handlePlaceOrder = () => {
     const selectedMethod = PAYMENT_METHODS.find((m) => m.id === selected);
+    const orderNumber = `ORD-${Math.floor(10000 + Math.random() * 90000)}`;
+
+    // Prepare items list for pharma_orders
+    const itemsList = cartItems.map((item) => ({
+      id: String(item.id),
+      name: item.name,
+      quantity: item.quantity,
+      price: item.price,
+      requiresPrescription: !!item.requiresPrescription
+    }));
+
+    const totalAmount = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+    // Save to pharma_orders array in local storage
+    const savedOrdersStr = localStorage.getItem("pharma_orders");
+    const existingOrders = savedOrdersStr ? JSON.parse(savedOrdersStr) : [];
+    
+    const newOrder = {
+      id: orderNumber,
+      customerName: user?.fullName || "Guest User",
+      customerPhone: user?.email || "+225 07 01 02 03",
+      status: "New",
+      timestamp: new Date().toISOString(),
+      elapsedTime: "Just now",
+      totalAmount: totalAmount,
+      address: deliveryAddress,
+      items: itemsList,
+      prescriptionUrl: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800&q=80"
+    };
+
+    localStorage.setItem("pharma_orders", JSON.stringify([newOrder, ...existingOrders]));
+
+    // Dispatch storage event so dashboard contexts update immediately
+    window.dispatchEvent(new Event("storage"));
+
+    // Clear cart items
+    clearCart();
+
     navigate("/order-success", {
       state: {
-        orderNumber: `ORD-${Math.floor(10000 + Math.random() * 90000)}`,
+        orderNumber: orderNumber,
         paymentMethod: selectedMethod ? selectedMethod.label : "Payment Card",
         address: deliveryAddress,
-        eta: "30-45 minutes"
+        eta: "30-45 minutes",
+        itemsCount: itemsList.length,
+        subtotal: totalAmount,
+        total: totalAmount + 8.00 // base delivery fee
       }
     });
   };

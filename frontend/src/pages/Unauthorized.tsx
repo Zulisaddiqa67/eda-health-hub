@@ -13,6 +13,8 @@ const Unauthorized = () => {
       navigate("/branch-dashboard", { replace: true });
     } else if (user?.role === "DOCTOR") {
       navigate("/doctor/dashboard", { replace: true });
+    } else if (user?.role?.includes("RIDER") || user?.role?.includes("DRIVER")) {
+      navigate("/rider", { replace: true });
     } else {
       navigate("/", { replace: true });
     }

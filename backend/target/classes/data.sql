@@ -11,7 +11,9 @@ INSERT IGNORE INTO `users` VALUES
 ('3','port@edahpharma.com','$2a$10$X7gev74BA8OkYhSS7atMoOh6vvAOGTRkGRUmhpo0ZCKndHskOoAzS','Port Branch Admin','+22501223344','BRANCH_ADMIN',NULL,NULL,'ACTIVE','2026-03-29 12:18:37','2026-04-15 06:37:55'),
 ('4','amara@example.com','$2a$10$X7gev74BA8OkYhSS7atMoOh6vvAOGTRkGRUmhpo0ZCKndHskOoAzS','Amara Koné','+22505556677','CLIENT',NULL,NULL,'ACTIVE','2026-03-29 12:18:37','2026-04-15 06:37:55'),
 ('50','new_user@example.com','$2a$10$X7gev74BA8OkYhSS7atMoOh6vvAOGTRkGRUmhpo0ZCKndHskOoAzS','New User','+22500000000','CLIENT',NULL,NULL,'ACTIVE','2026-03-29 14:05:25','2026-04-15 06:38:07'),
-('62','fresh_user@example.com','$2a$10$X7gev74BA8OkYhSS7atMoOh6vvAOGTRkGRUmhpo0ZCKndHskOoAzS','Fresh User','+22500000000','CLIENT',NULL,NULL,'ACTIVE','2026-03-29 14:29:34','2026-03-29 14:29:34');
+('62','fresh_user@example.com','$2a$10$X7gev74BA8OkYhSS7atMoOh6vvAOGTRkGRUmhpo0ZCKndHskOoAzS','Fresh User','+22500000000','CLIENT',NULL,NULL,'ACTIVE','2026-03-29 14:29:34','2026-03-29 14:29:34'),
+('15','rider@edahpharma.com','$2a$10$X7gev74BA8OkYhSS7atMoOh6vvAOGTRkGRUmhpo0ZCKndHskOoAzS','Test Rider','+22509998877','RIDER',NULL,NULL,'ACTIVE','2026-03-29 12:46:44','2026-04-15 06:37:55');
+
 
 --
 -- Dumping data for table `categories`

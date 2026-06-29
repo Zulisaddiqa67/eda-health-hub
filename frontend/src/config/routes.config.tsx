@@ -73,6 +73,17 @@ import DoctorPatients from "../pages/DoctorPortal/Dashboard/Patients";
 import DoctorNotifications from "../pages/DoctorPortal/Dashboard/Notifications";
 import DoctorSettings from "../pages/DoctorPortal/Dashboard/Settings";
 
+// Rider Flow
+import RiderDashboard from "../pages/Rider/RiderDashboard";
+import RiderProfile from "../pages/Rider/RiderProfile";
+import IncomingOrder from "../pages/Rider/IncomingOrder";
+import OrderDetails from "../pages/Rider/OrderDetails";
+import PickupNavigation from "../pages/Rider/PickupNavigation";
+import PickupConfirmed from "../pages/Rider/PickupConfirmed";
+import CustomerNavigation from "../pages/Rider/CustomerNavigation";
+import OTPVerification from "../pages/Rider/OTPVerification";
+import DeliverySuccess from "../pages/Rider/DeliverySuccess";
+
 export interface SidebarConfig {
   label: string;
   icon?: React.ElementType;
@@ -355,8 +366,21 @@ export const APP_ROUTES: AppRoute[] = [
   },
 
   // =====================
-  // CATCH-ALL
+  // RIDER FLOW
   // =====================
+  { path: "/rider", element: <RiderDashboard />, allowedRoles: ["CLIENT","ADMIN","RIDER", "DRIVER", "SUPER_ADMIN"] },
+  { path: "/rider/profile", element: <RiderProfile />, allowedRoles: ["RIDER", "DRIVER", "SUPER_ADMIN"] },
+  { path: "/rider/ledger", element: <RiderDashboard />, allowedRoles: ["RIDER", "DRIVER", "SUPER_ADMIN"] },
+  { path: "/rider/order", element: <IncomingOrder />, allowedRoles: ["RIDER", "DRIVER", "SUPER_ADMIN"] },
+  { path: "/rider/details", element: <OrderDetails />, allowedRoles: ["RIDER", "DRIVER", "SUPER_ADMIN"] },
+  { path: "/rider/pickup", element: <PickupNavigation />, allowedRoles: ["RIDER", "DRIVER", "SUPER_ADMIN"] },
+  { path: "/rider/pickup-confirm", element: <PickupConfirmed />, allowedRoles: ["RIDER", "DRIVER", "SUPER_ADMIN"] },
+  { path: "/rider/customer", element: <CustomerNavigation />, allowedRoles: ["RIDER", "DRIVER", "SUPER_ADMIN"] },
+  { path: "/rider/otp", element: <OTPVerification />, allowedRoles: ["RIDER", "DRIVER", "SUPER_ADMIN"] },
+  { path: "/rider/success", element: <DeliverySuccess />, allowedRoles: ["RIDER", "DRIVER", "SUPER_ADMIN"] },
+
+  // =====================
+  // CATCH-ALL
   { path: "*", element: <NotFound />, isPublic: true }
 ];
 

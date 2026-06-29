@@ -6,7 +6,8 @@ public enum Role {
     BRANCH_ADMIN,
     BRANCH_STAFF,
     CLIENT,
-    DRIVER;
+    DRIVER,
+    RIDER;
 
     public static Role fromValue(String value) {
         if (value == null) return CLIENT;
